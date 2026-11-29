@@ -2016,6 +2016,26 @@
           },
           "disclosure": {
             "$ref": "#/components/schemas/SelectiveDisclosure"
+          },
+          "anchor": {
+            "type": "object",
+            "description": "Where the document stands on-chain — same derivation as GET /v1/documents/{docHash}. `anchored` always carries `onchainTxHash` (an individual tx, or a submitted bundle's tx); `pending` = a chain write was intended but no tx is confirmed yet; `registered` = recorded in Lemma only.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "anchored",
+                  "pending",
+                  "registered"
+                ]
+              },
+              "onchainTxHash": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ]
           }
         },
         "required": [
@@ -2023,7 +2043,8 @@
           "schema",
           "issuerId",
           "subjectId",
-          "attributes"
+          "attributes",
+          "anchor"
         ],
         "additionalProperties": true
       },
