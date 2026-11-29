@@ -429,6 +429,16 @@ export type VerifiedAttributesQueryResponseItem = Readonly<{
   disclosure?: SelectiveDisclosure | null;
   /** Present when the caller's proof did not satisfy the stored disclosure condition. */
   disclosureError?: "condition_not_met";
+  /**
+   * Where the document stands on-chain — same derivation as `GET /v1/documents/{docHash}`.
+   * `anchored` always carries `onchainTxHash` (an individual tx, or a submitted bundle's tx);
+   * `pending` = a chain write was intended but no tx is confirmed yet;
+   * `registered` = recorded in Lemma only.
+   */
+  anchor: Readonly<{
+    status: "anchored" | "pending" | "registered";
+    onchainTxHash?: string;
+  }>;
 }>;
 
 export type VerifiedAttributesQueryResponse = Readonly<{

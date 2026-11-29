@@ -31,6 +31,7 @@ const makeVerifiedItem = () => ({
   chainId: 8453,
   attributes: { birthYear: 2001, country: "JP" },
   proof: { status: "verified", circuitId: "account-change-v1", chainId: 8453 },
+  anchor: { status: "anchored" as const, onchainTxHash: "0xtx111" },
 });
 
 const makeReceivedItem = () => ({
@@ -40,6 +41,7 @@ const makeReceivedItem = () => ({
   subjectId: "did:example:bob",
   attributes: { birthYear: 1998 },
   proof: { status: "received", circuitId: "account-change-v1" },
+  anchor: { status: "registered" as const },
 });
 
 const makeBaseCanned = (): VerifiedAttributesQueryResponse => ({
