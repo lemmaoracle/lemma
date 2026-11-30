@@ -195,6 +195,21 @@ const DOC = {
   issuerBySchema: {
     "clubs.nippo.v1": "CLUBS",
     "clubs.seal-issuance.v1": "CLUBS",
+    "clubs.report.v1": "CLUBS",
+    "clubs.proofcard.v1": "CLUBS",
+    "clubs.proofcard-revoke.v1": "CLUBS",
+  },
+  // 指紋だけの登録の「種類」（2026-11-30・Mayumi「種類を出す形で」）。API の 1件の応答は
+  // attributes を返さないので、schemaId から決める。知らない schemaId は種類を出さない
+  // （「記録の登録（ゼロ知識証明なし）」のまま）。
+  kindBySchema: {
+    "clubs.nippo.v1": { ja: "日報", en: "Daily report" },
+    "clubs.report.v1": { ja: "作業報告書", en: "Work report" },
+    "clubs.proofcard.v1": { ja: "Proof Card の発行", en: "Proof Card issued" },
+    "clubs.proofcard-revoke.v1": {
+      ja: "Proof Card の取り消し",
+      en: "Proof Card revoked",
+    },
   },
   issuerByFeedId: isJa
     ? {
@@ -258,6 +273,9 @@ const DOC = {
   // 上の「改ざんされていません」が確かめた結果なので、赤くせず種類だけを伝える。
   docOnly: "ⓘ 記録の登録（ゼロ知識証明なし）",
   docOnlyEn: "Record registration (no zero-knowledge proof)",
+  // 種類が分かるとき（kindBySchema）は「ⓘ 日報の記録」のように種類を出す。
+  docOnlyKind: "の記録",
+  docOnlyKindEn: " record",
   docOnlyBody:
     "この記録は、中身の指紋（DOC HASH）と登録日時を Lemma に残す形です。上の「改ざんされていません」が、確かめた結果です。",
   docOnlyBodyEn:
@@ -480,10 +498,18 @@ const DOC = {
     };
 
     // ── 単票モード（?doc=）─────────────────────────────────────
-    // registeredAt は API から ISO8601 UTC で来る。JST に整形して表示する。
+    // registeredAt は API から UTC で来るが、「2026-11-30 10:58:00」のようにタイムゾーンの
+    // 印が無い形（D1 の datetime）のことがある。そのまま new Date に渡すと見ている人の
+    // 時刻として読まれ、日本では9時間早く出ていた（2026-11-30）。印が無ければ UTC として読む
+    // （集計の fmtTime と同じ）。JST に整形して表示する。
     function fmtJst(iso) {
       if (!iso) return "";
-      const d = new Date(iso);
+      const s0 = String(iso);
+      const d = new Date(
+        /[zZ]$|[+-]\d{2}:?\d{2}$/.test(s0)
+          ? s0
+          : s0.replace(" ", "T") + "Z",
+      );
       if (Number.isNaN(d.getTime())) return "";
       const s = d.toLocaleString("ja-JP", {
         timeZone: "Asia/Tokyo",
@@ -629,9 +655,14 @@ const DOC = {
         return;
       }
       if (state === "docOnly") {
+        // 種類が分かる記録は「ⓘ 日報の記録」のように種類を出す（kindBySchema）。
+        const kind =
+          data && data.schemaId ? DOC.kindBySchema[data.schemaId] : null;
+        const mark = kind ? "ⓘ " + esc(kind.ja) + DOC.docOnlyKind : DOC.docOnly;
+        const markEn = kind ? esc(kind.en) + DOC.docOnlyKindEn : DOC.docOnlyEn;
         el.innerHTML = `<div class="pv-status none" role="status">
-          <span class="pv-mark">${DOC.docOnly}</span>
-          <span class="en">${DOC.docOnlyEn}</span>
+          <span class="pv-mark">${mark}</span>
+          <span class="en">${markEn}</span>
           <p class="pv-err">${DOC.docOnlyBody}<span class="en">${DOC.docOnlyBodyEn}</span></p>
         </div>`;
         return;
@@ -646,7 +677,7 @@ const DOC = {
       </div>`;
     }
 
-    async function verifyProof(docHash) {
+    async function verifyProof(docHash, schemaId) {
       setProofVerifyState("verifying");
       try {
         const gr = await fetch(
@@ -655,7 +686,7 @@ const DOC = {
         );
         if (gr.status === 404) {
           // proof の無い登録は失敗ではない（ドキュメントの指紋だけの記録）。
-          setProofVerifyState("docOnly");
+          setProofVerifyState("docOnly", { schemaId });
           return;
         }
         if (!gr.ok) {
@@ -731,7 +762,7 @@ const DOC = {
         });
         // 登録済みなら描画直後に proof verify を自動実行（初期表示は「検証中…」）。
         if (j.status === "registered" || j.status === "anchored") {
-          verifyProof(hash);
+          verifyProof(hash, j.schemaId ?? null);
         }
       } catch (e) {
         renderDoc({ status: "not_found" });
