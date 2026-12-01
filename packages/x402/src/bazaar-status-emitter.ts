@@ -125,7 +125,7 @@ const STATUS_MAP: Readonly<Record<string, BazaarStatusEvent["status"]>> = {
 export const parseBazaarStatus = (
   headerValue: string
 ): BazaarStatusEvent["status"] => {
-  const match = /(?:^|[\s,;])status\s*=\s*"?([a-z_-]+)?"?/i.exec(headerValue);
+  const match = /(?:^|[\s,;])status\s*=\s*"?([a-z0-9_-]+)"?(?=$|[\s,;])/i.exec(headerValue);
   return match?.[1]
     ? (STATUS_MAP[match[1].toLowerCase()] ?? "unknown")
     : "unknown";
