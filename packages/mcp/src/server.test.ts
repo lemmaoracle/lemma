@@ -150,4 +150,60 @@ describe("createLemmaMcpServer", () => {
 
     await close();
   });
+
+  it("serves lemma_get_circuit through the configured client", async () => {
+    const seen: Seen = [];
+    const circuitMeta = {
+      circuitId: "account-change-v1",
+      schema: "kyc-v1",
+      description: "Account change circuit",
+      inputs: ["docHash", "birthYear"],
+    };
+    stubFetch(() => new Response(JSON.stringify(circuitMeta), { status: 200 }), seen);
+    const { client, close } = await connectServer();
+
+    const result = await client.callTool({
+      name: "lemma_get_circuit",
+      arguments: { circuitId: "account-change-v1" },
+    });
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.url).toBe(`${API_BASE}/v1/circuits/account-change-v1`);
+    expect(seen[0]?.init?.method).toBe("GET");
+    expect((seen[0]?.init?.headers as Readonly<Record<string, string>>)["x-api-key"]).toBe(API_KEY);
+
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toEqual(circuitMeta);
+    const text = (result.content as ReadonlyArray<{ text: string }>)[0]?.text;
+    expect(JSON.parse(String(text))).toEqual(circuitMeta);
+
+    await close();
+  });
+
+  it("serves lemma_get_generator through the doc-generators endpoint", async () => {
+    const seen: Seen = [];
+    const generatorMeta = {
+      generatorId: "kyc-v2",
+      schema: "kyc-v1",
+      description: "KYC document generator",
+      language: "rust",
+      source: { type: "url", uri: "https://github.com/lemmaoracle/kyc-generator" },
+    };
+    stubFetch(() => new Response(JSON.stringify(generatorMeta), { status: 200 }), seen);
+    const { client, close } = await connectServer();
+
+    const result = await client.callTool({
+      name: "lemma_get_generator",
+      arguments: { generatorId: "kyc-v2" },
+    });
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.url).toBe(`${API_BASE}/v1/doc-generators/kyc-v2`);
+    expect(seen[0]?.init?.method).toBe("GET");
+    expect((seen[0]?.init?.headers as Readonly<Record<string, string>>)["x-api-key"]).toBe(API_KEY);
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toEqual(generatorMeta);
+
+    await close();
+  });
 });
