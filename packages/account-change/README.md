@@ -8,21 +8,21 @@ Circuit ID: `account-change-v1` · Circom + Groth16 / BN254
 ## Statement
 
 > A representative who (a) is registered in the verifier's vendor
-> registry *before* the change request was received, and (b) holds the
-> account-change role, approves *this* old → new account change,
-> for *this* verifier (audience) and *this* gate-issued challenge.
+> registry _before_ the change request was received, and (b) holds the
+> account-change role, approves _this_ old → new account change,
+> for _this_ verifier (audience) and _this_ gate-issued challenge.
 > The new account is held in the vendor's own registered legal name and
 > is bound to bank-side account-control evidence.
 
 ## Bindings
 
-| # | Binding | Mechanism |
-|---|---------|-----------|
-| 1 | Subject | Credential leaf inclusion in `registryRoot` (depth-20 Poseidon Merkle, boolean-constrained checker from `listing-binding`) + knowledge of the representative secret (`Poseidon1(secret)` inside the leaf) |
-| 2 | Content | `oldAccountHash` / `newAccountHash` are gate-fixed public inputs; the prover opens `newAccountHash = Poseidon6(1101, bankCode, branchCode, accountType, accountNumber, holderNameHash)` from the real account fields |
-| 3 | Holder | `holderNameHash === legalNameHash` (the legal name inside the registered credential). A leaked representative key cannot divert funds to a third-party-named account |
-| 4 | Context | `contextHash` is derived **in-circuit** from its public components (audience, request digest, challenge window, registry root, policy hash) and is an output, never a prover-supplied input. `nullifier = Poseidon2(credentialCommitment, challengeId)` is the gate's audit-linkage key for a (credential, challenge) pair — Groth16 proofs are re-randomizable, so proof bytes cannot serve that role. It does **not** detect a resubmission under a *new* challenge for the same request; that is prevented by challenge consumption plus the gate's request record (see Gate policy) |
-| 5 | Execution | Gate policy (below) |
+| #   | Binding        | Mechanism                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Subject        | Credential leaf inclusion in `registryRoot` (depth-20 Poseidon Merkle, boolean-constrained checker from `listing-binding`) + knowledge of the representative secret (`Poseidon1(secret)` inside the leaf)                                                                                                                                                                                                                                                                                                                                                                               |
+| 2   | Content (v1.1) | The account fingerprints are **not** public. The prover opens `newAccountHash` and `oldAccountHash` in-circuit from the real account fields; the old account is bound to the gate by `oldAccountAtRest = Poseidon3(1104, oldAccountHash, bindingSalt)` (gate-fixed public input, registry leaf carries the same material), and the new account is bound through the challenge-bound audit value (see #3/#5). A bank/branch-fixed search over the public signals cannot recover an account number                                                                                        |
+| 3   | Holder         | `holderNameHash === legalNameHash` (the legal name inside the registered credential). A leaked representative key cannot divert funds to a third-party-named account                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 4   | Context        | `contextHash` is derived **in-circuit** from its public components (audience, request digest, challenge window, registry root, policy hash) and is an output, never a prover-supplied input. `nullifier = Poseidon2(credentialCommitment, challengeId)` is the gate's audit-linkage key for a (credential, challenge) pair — Groth16 proofs are re-randomizable, so proof bytes cannot serve that role. It does **not** detect a resubmission under a _new_ challenge for the same request; that is prevented by challenge consumption plus the gate's request record (see Gate policy) |
+| 5   | Execution      | Gate policy (below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Credential leaf (`leaf == credentialCommitment`), following the
 `agent-identity` sub-hash layout:
@@ -46,7 +46,10 @@ Every time value (private and public) is range-bound with
 the form `r-k` wraps through the comparators' internal decomposition
 and reads as a very small timestamp.
 
-`isFirst` is not a free flag: it must equal `IsZero(oldAccountHash)`.
+`isFirst` is not a free flag (v1.1): `oldAccountHash` is no longer public, so
+`isFirst` is tied to the gate-fixed `oldAccountAtRest` — `isFirst = 1` ⇒
+`oldAccountAtRest = 0` (first registration, old fields ignored), `isFirst = 0` ⇒
+`oldAccountAtRest ≠ 0` and the binding opens in-circuit from the real old fields + the nonce.
 
 ## Operational definitions (normative for gate/registry implementers)
 
@@ -58,7 +61,7 @@ and reads as a very small timestamp.
   `2666895405497814583936866908763331297856096727475110877642173956138533085004`
   (pinned by a test). Do not substitute the raw-bytes convention used
   by some circuit test helpers (UTF-8 bytes as a big-endian integer);
-  it derives a different value. The value is a *policy* decision by
+  it derives a different value. The value is a _policy_ decision by
   the gate operator; changing it is a policy change and must be
   reflected in `policyHash`. Registry and gate must be configured
   with the same value — the test fixture uses this operational value.
@@ -74,7 +77,7 @@ and reads as a very small timestamp.
   which does not preserve identity.
 - **Normalization**: account fields are parsed as fixed-width decimals
   off-circuit (leading zeros preserved). The holder name must be
-  normalized (kana width, legal-name form) by *one* shared normalizer
+  normalized (kana width, legal-name form) by _one_ shared normalizer
   used by both the registry (for `legalNameHash`) and the prover (for
   `holderNameHash`); that normalizer is not part of this package yet.
   A mismatch causes false rejections (an availability failure), not a
@@ -93,11 +96,12 @@ The circuit alone is not acceptance. The gate must:
    request digest, timestamps, policy hash) — never take them from the
    prover.
 2. Deliver the challenge only via the contact channel registered
-   *before* the change request. Knowing the challenge is not evidence
+   _before_ the change request. Knowing the challenge is not evidence
    of identity; key possession is.
-3. Verify the bank evidence itself (`bankEvidenceHash` is a
-   prover-supplied ProvenInput; the circuit binds its hash into the
-   attestation but does not prove its truth).
+3. Verify the bank evidence itself. v1.1: `bankEvidenceHash` is a private
+   witness, folded into the audit value `auditRef` (it is not public). The
+   gate recomputes `auditRef` from its own plaintext + the nonce and checks
+   it against the output; it does not prove the evidence's truth.
 4. Judge expiry at the gate-recorded submission time. Set
    `challengeExpiresAt` so it also encodes any procedural waiting
    period (e.g. the month-end payment procedure's rule that a change
@@ -148,6 +152,34 @@ The circuit alone is not acceptance. The gate must:
 - Nullifier's role corrected: deduplication key, not replay
   prevention by itself.
 
+## v1.1 — challenge-bound audit (issue #1244)
+
+The earlier self-issued "v1.1" above kept the raw account fingerprints in
+the public inputs, so a bank/branch-fixed search could recover an account
+number. This change (interface v1.1) replaces that without any master
+salted secret:
+
+- `oldAccountHash` / `newAccountHash` / `bankEvidenceHash` / `requestDigest`
+  removed from the public inputs; they are private witnesses.
+- A per-request nonce `bindingSalt` (r) is issued and kept by the gate's
+  request record, delivered to the prover via `GET /api/gate-card/{ref}`,
+  and **never** becomes a public signal, an D1 value, or verifier-side state.
+- The old account is bound in-circuit: the new public input
+  `oldAccountAtRest = Poseidon3(1104, oldAccountHash, r)` opens from the
+  real old fields, and the registry leaf carries the same binding material
+  (stake the old account into the leaf and rebuild the tree).
+- One audit output `auditRef = Poseidon5(1105, r, newAccountHash,
+oldAccountHash, bankEvidenceHash)` replaces the public hashes; only the
+  gate (plaintext + r) can recompute it for a post-hoc check.
+- `requestDigest` folded into the context as `Poseidon2(requestDigest, r)`.
+- Public signals: **16** (4 outputs + 12 inputs). Only high-entropy values
+  (root, commitment, role, vendor, nonce-bound old-account value, times,
+  policy) remain public.
+- `isFirst` is tied to `oldAccountAtRest` rather than to a now-private
+  `oldAccountHash`.
+
+The daily-proof circuit (`clubs.nippo.v1`) is out of scope.
+
 ## Post-review fixes (Kilo review of PR #1171)
 
 - Root `pnpm-lock.yaml` updated with this package's importer (CI was
@@ -180,7 +212,7 @@ root (after a workspace `pnpm install` and building `@lemmaoracle/sdk` /
 ```
 circuits/src/account-change.circom        the circuit
 circuits/src/derivations.ts               TS mirror of the leaf/tree derivations (shared by test + seed)
-circuits/src/prover.ts                    prover input build + the 18 expected public signals
+circuits/src/prover.ts                    prover input build + the 16 expected public signals (v1.1)
 circuits/test/account-change.test.ts      positive + negative cases
 circuits/test/prover.test.ts              prover-input checks + a real proof (when built)
 circuits/scripts/build.sh                 compile + groth16 setup
@@ -197,33 +229,32 @@ The CLUBS-side implementation lives in a separate PR (clubsx). **The
 submission page (web UI) is a follow-up task** — this section covers only
 the core (circuit, scripts, contract).
 
-### Public signal order (18 signals)
+### Public signal order (16 signals, v1.1)
 
-snarkjs `publicSignals` are ordered **3 outputs → declaration order in
-`main { public [...] }`** (the `SIG` table in
-`circuits/test/account-change.test.ts` pins the same order; if they
-disagree, the circuit wins):
+snarkjs `publicSignals` are ordered **4 outputs → declaration order in
+`main { public [...] }`**. v1.1 (issue #1244) removes the account
+fingerprints and the bank-evidence hash from the public set: only
+high-entropy values remain. The nonce `bindingSalt` is a **private** input
+and never appears here.
 
-| index | signal | kind |
-| ----- | ------ | ---- |
-| 0 | `contextHash` | output (derived in-circuit; not prover-supplied) |
-| 1 | `attestationCommitment` | output |
-| 2 | `nullifier` | output (= Poseidon2(credentialCommitment, challengeId)) |
-| 3 | `registryRoot` | GateInput |
-| 4 | `credentialCommitment` | prover-chosen (bound by Merkle inclusion in `registryRoot`) |
-| 5 | `requiredRoleHash` | GateInput |
-| 6 | `vendorId` | GateInput |
-| 7 | `oldAccountHash` | GateInput (0 for a first registration) |
-| 8 | `newAccountHash` | GateInput |
-| 9 | `isFirst` | GateInput (bound to IsZero(oldAccountHash)) |
-| 10 | `audienceHash` | GateInput |
-| 11 | `requestDigest` | GateInput |
-| 12 | `requestReceivedAt` | GateInput |
-| 13 | `challengeId` | GateInput |
-| 14 | `challengeIssuedAt` | GateInput |
-| 15 | `challengeExpiresAt` | GateInput |
-| 16 | `policyHash` | GateInput |
-| 17 | `bankEvidenceHash` | ProvenInput (prover-supplied; the gate verifies the original) |
+| index | signal                  | kind                                                                            |
+| ----- | ----------------------- | ------------------------------------------------------------------------------- |
+| 0     | `contextHash`           | output (derived in-circuit; folds `Poseidon2(requestDigest, r)`)                |
+| 1     | `attestationCommitment` | output (= Poseidon3(contextHash, credentialCommitment, auditRef))               |
+| 2     | `auditRef`              | output (= Poseidon5(1105, r, newAccountHash, oldAccountHash, bankEvidenceHash)) |
+| 3     | `nullifier`             | output (= Poseidon2(credentialCommitment, challengeId))                         |
+| 4     | `registryRoot`          | GateInput                                                                       |
+| 5     | `credentialCommitment`  | prover-chosen (bound by Merkle inclusion in `registryRoot`)                     |
+| 6     | `requiredRoleHash`      | GateInput                                                                       |
+| 7     | `vendorId`              | GateInput                                                                       |
+| 8     | `oldAccountAtRest`      | GateInput (= Poseidon3(1104, oldAccountHash, r); 0 for a first registration)    |
+| 9     | `isFirst`               | GateInput (tied to oldAccountAtRest, see above)                                 |
+| 10    | `audienceHash`          | GateInput                                                                       |
+| 11    | `requestReceivedAt`     | GateInput                                                                       |
+| 12    | `challengeId`           | GateInput                                                                       |
+| 13    | `challengeIssuedAt`     | GateInput                                                                       |
+| 14    | `challengeExpiresAt`    | GateInput                                                                       |
+| 15    | `policyHash`            | GateInput                                                                       |
 
 ### CLUBS-side endpoints (implemented on the CLUBS side)
 
@@ -250,7 +281,9 @@ disagree, the circuit wins):
         "challengeId": "…",
         "challengeIssuedAt": 1760000000,
         "challengeExpiresAt": 1760100000,
-        "isFirst": true
+        "isFirst": true,
+        "bindingSalt": "<decimal field element: the per-request nonce r>",
+        "oldAccountAtRest": "<decimal field element: 0 for a first registration>"
       }
     }
   }
@@ -260,12 +293,13 @@ disagree, the circuit wins):
     prover side converts them to field elements with the SDK's
     `commitments.toScalar` (string = SHA-256 mod r) and then builds
     `audienceHash` / `policyHash` / `requestDigest`.
-  - `oldAccountHash` / `newAccountHash` are not sent from CLUBS. The
-    prover side derives them from its own inputs as
-    `Poseidon6(1101, bankCode, branchCode, accountType, accountNumber, holderNameHash)`
-    (numeric fields are parsed as fixed-width decimals; the account name
-    goes through the same normalizer on both sides — see "Operational
-    definitions" above).
+  - **v1.1**: `bindingSalt` (the per-request nonce) and
+    `oldAccountAtRest` are the gate's private-to-the-prover handoff. The
+    nonce is delivered through this endpoint only (never a public signal,
+    never in D1, never stored verifier-side — the gate keeps it in its own
+    request record). `newAccountHash` / `bankEvidenceHash` are never sent;
+    the prover derives all account hashes from its own plaintext.
+
 - `POST /api/gate-card/{ref}` with body `{ proof, publicSignals }` →
   `{ ok: true }` or 4xx. `publicSignals` is a string array in the order
   above.
@@ -274,13 +308,14 @@ disagree, the circuit wins):
 
 1. **stage 1 — proof verification**: `POST {workers}/v1/proofs/verify`
    with `{circuitId, proof, publicSignals}` → valid.
-2. **stage 2 — original-evidence check**: match `bankEvidenceHash`
-   against the bank-side evidence (the challenge code attached to the
-   new account's statement). Do this **before consuming the challenge**
-   (the circuit only binds the hash; it does not prove its truth).
+2. **stage 2 — original-evidence + audit check (v1.1)**: recompute
+   `auditRef = Poseidon5(1105, r, newAccountHash, oldAccountHash, bankEvidenceHash)`
+   from the gate's own plaintext and the nonce `r`, and require it to equal
+   signal [2]; match the bank evidence against the bank-side record. Do this
+   **before consuming the challenge**. This is the only place the plaintext
+   account meets the proof — the gate's request record.
 3. Once both pass, atomically consume the challenge, record the
-   `nullifier`, and register **exactly** the account proven as
-   `newAccountHash`.
+   `nullifier`, and register **exactly** the account bound by `auditRef`.
 
 ### Operational order
 
@@ -311,7 +346,7 @@ disagree, the circuit wins):
 
 `scripts/prove-account-change.ts` turns the demo bundle + a CLUBS proof
 card + the vendor's new account + bank evidence into a real Groth16
-proof. It refuses to write a proof whose 18 signals differ from the
+proof. It refuses to write a proof whose 16 signals differ from the
 values it derives, and verifies the result against the local vkey before
 writing.
 
@@ -392,12 +427,12 @@ tests.
 
 Public values the CLUBS (gate) side fixes from this bundle:
 
-| value | origin |
-| --- | --- |
-| `registryRoot` | root of a depth-20 Poseidon Merkle tree (a single leaf = credentialCommitment, at index 0) |
-| `vendorId` | `Poseidon1(toScalar("lemma:vendor:demo"))` (a fixed demo tag; the circuit accepts any value) |
-| `requiredRoleHash` | `Poseidon1(toScalar("lemma:role:account-change"))` (the golden value in the circuit tests; asserted by the script) |
-| `oldAccountHash` | `Poseidon6(1101, …)` over the `oldAccount` fields — the gate records this as `oldAccountHash` until the first submission |
+| value              | origin                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `registryRoot`     | root of a depth-20 Poseidon Merkle tree (a single leaf = credentialCommitment, at index 0)                               |
+| `vendorId`         | `Poseidon1(toScalar("lemma:vendor:demo"))` (a fixed demo tag; the circuit accepts any value)                             |
+| `requiredRoleHash` | `Poseidon1(toScalar("lemma:role:account-change"))` (the golden value in the circuit tests; asserted by the script)       |
+| `oldAccountHash`   | `Poseidon6(1101, …)` over the `oldAccount` fields — the gate records this as `oldAccountHash` until the first submission |
 
 Environment variables (all with defaults; TEST-ONLY): `DEMO_VENDOR_SECRET` /
 `DEMO_VENDOR_SALT` / `DEMO_ROLE_NAME` / `DEMO_LEGAL_NAME` / `DEMO_OLD_BANK` /
