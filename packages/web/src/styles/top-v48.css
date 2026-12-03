@@ -997,3 +997,7 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .keep3 b{font-size:15px !important;white-space:nowrap}
 .top48 .so2,.top48 .cs2g{max-width:960px}
 @media(max-width:900px){.top48 .hin{grid-template-columns:1fr !important}.top48 .keep3 b{white-space:normal}}
+
+/* ソリューションの2段：「詳しく見る」を主のボタンに（Proof Gate のバナーは、子ページにだけ置く） */
+.top48 .sec.sdark .soc .more{display:inline-flex !important;align-items:center;margin-top:24px !important;padding:14px 26px !important;border-radius:4px;background:var(--ok);color:#12140e !important;font-size:14.5px !important;font-weight:700;border-bottom:0 !important;line-height:1;transition:transform .15s,box-shadow .15s}
+.top48 .sec.sdark .soc .more:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(168,224,16,.7)}
