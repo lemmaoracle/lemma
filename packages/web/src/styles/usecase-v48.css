@@ -879,7 +879,7 @@ body:has(main.uc48) .lemma-brand-bar{display:none}
 .uc48 .term{margin-top:16px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(10,14,11,.78);overflow:hidden;box-shadow:0 0 90px -20px rgba(168,224,16,.28)}
 .uc48 .term .th{display:flex;justify-content:space-between;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-size:12px;color:#9aa790}
 .uc48 .term .th span:last-child{font-family:var(--sans)}
-.uc48 .term pre{margin:0;padding:22px 22px 24px;font-family:var(--mono);font-size:12.5px;line-height:2;color:#e6eadf;white-space:pre;overflow:hidden}
+.uc48 .term pre{margin:0;padding:22px 22px 24px;font-family:var(--mono);font-size:12.5px;line-height:2;color:#e6eadf;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;overflow-x:auto;max-width:100%}
 .uc48 .term .c{color:#7f8b78}.uc48 .term .k{color:#ff5c8a}.uc48 .term .f{color:#c9f26b}.uc48 .term .s{color:#f2d974}
 .uc48 .term .hl{display:block;margin:0 -22px;padding:0 22px;background:rgba(168,224,16,.13);box-shadow:inset 3px 0 0 var(--ok)}
 .uc48 .term .out{display:flex;gap:12px;padding:12px 22px;border-top:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-size:12.5px;color:var(--ok)}
