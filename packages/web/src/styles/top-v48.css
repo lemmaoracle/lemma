@@ -1012,3 +1012,15 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .soc .sot .slab:first-letter{font-size:1em}
 .top48 .soc .sot .slab b.n{font-family:var(--num);font-size:34px;line-height:1;color:var(--ok);letter-spacing:-.02em}
 @media(max-width:900px){.top48 .soc{padding:22px 18px 26px !important}}
+
+/* 「詳しく見る」を押しやすく：大きく・行き先の名前入り・上に余白。面のどこを押しても子ページへ（2026-12-03） */
+.top48 .sec.sdark .soc .more{margin-top:34px !important;padding:0 8px 0 26px !important;height:56px;min-width:300px;justify-content:space-between;gap:20px;font-size:15.5px !important;border-radius:6px;box-shadow:0 12px 28px -14px rgba(168,224,16,.75)}
+.top48 .sec.sdark .soc .more i{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;background:#12140e;color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:15px;transition:transform .2s}
+.top48 .sec.sdark .soc .more:after{content:"";position:absolute;inset:0}
+.top48 .soc{transition:border-color .2s,background .2s;cursor:pointer}
+.top48 .soc:hover{border-color:rgba(168,224,16,.55) !important;background:rgba(255,255,255,.07) !important}
+.top48 .soc:hover .more i{transform:translateX(4px)}
+.top48 .soc .sot{position:static}
+/* 札は、ボタンと競わないよう、どれも落ち着いた色に */
+.top48 .sec.sdark .soc .pill.g{background:rgba(255,255,255,.1) !important;color:#e8ecdf !important}
+@media(max-width:900px){.top48 .sec.sdark .soc .more{min-width:0;width:100%}}
