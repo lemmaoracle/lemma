@@ -189,8 +189,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
         ja: "来歴証明 — データの出所を暗号的に証明 | Lemma",
       },
       description: {
-        en: "Lemma's Verifiable Origin carves data provenance onto a tamper-evident layer at the moment of publication, so any downstream system can verify origin independently — the data-lineage axis of Lemma's trust infrastructure.",
-                ja: "Lemma の来歴証明は、発行時点で来歴を改ざん耐性のあるレイヤーに刻み、下流のシステムが発行元に問い合わせずに独立検証できるようにします — Lemma の信頼インフラを構成する「データ来歴」の軸。",      },
+        en: "Lemma's Verifiable Origin carves data provenance onto a tamper-evident layer at the moment of publication, so any downstream system can verify origin independently — the data-lineage axis of Lemma's proof infrastructure.",
+                ja: "Lemma の来歴証明は、発行時点で来歴を改ざん耐性のあるレイヤーに刻み、下流のシステムが発行元に問い合わせずに独立検証できるようにします — Lemma の信頼基盤を構成する「データ来歴」の軸。",      },
     },
     conceptHub: {
       intro: {
@@ -360,8 +360,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
           label: { ja: "Specs", en: "Specs" },
           title: { ja: "Lemma 仕様書", en: "Lemma specs" },
           desc: {
-            ja: "信頼インフラの技術仕様。",
-            en: "Technical specification of the trust infrastructure.",
+            ja: "信頼基盤の技術仕様。",
+            en: "Technical specification of the proof infrastructure.",
           },
           href: "/guides/",
         },
@@ -424,8 +424,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
         ja: "検証可能 AI — AI 判断を後から検証可能に | Lemma",
       },
       description: {
-        en: "Lemma's Verifiable AI records every AI decision — inputs, retrieved sources, applied rules, model generation — as a tamper-evident attestation that outlives model upgrades. The AI-decision axis of Lemma's trust infrastructure.",
-                ja: "Lemma の検証可能 AI は、AI 判断ごとの入力・参照ソース・適用ルール・モデル世代を改ざん耐性のあるアテステーションとして記録し、モデル更新後も監査トレイルが残ります — Lemma の信頼インフラを構成する「AI 判断」の軸。",      },
+        en: "Lemma's Verifiable AI records every AI decision — inputs, retrieved sources, applied rules, model generation — as a tamper-evident attestation that outlives model upgrades. The AI-decision axis of Lemma's proof infrastructure.",
+                ja: "Lemma の検証可能 AI は、AI 判断ごとの入力・参照ソース・適用ルール・モデル世代を改ざん耐性のあるアテステーションとして記録し、モデル更新後も監査トレイルが残ります — Lemma の信頼基盤を構成する「AI 判断」の軸。",      },
     },
     conceptHub: {
       intro: {
@@ -586,8 +586,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
           label: { ja: "Specs", en: "Specs" },
           title: { ja: "Lemma 仕様書", en: "Lemma specs" },
           desc: {
-            ja: "信頼インフラの技術仕様。",
-            en: "Technical specification of the trust infrastructure.",
+            ja: "信頼基盤の技術仕様。",
+            en: "Technical specification of the proof infrastructure.",
           },
           href: "/guides/",
         },
@@ -657,8 +657,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
     tags: ["agent", "x402", "mcp", "authority-proof", "agentic-payments"],
     seo: {
       title: {
-        en: "Agent Authority Proof — Agentic Payments Trust Infrastructure | Lemma",
-                ja: "エージェント権限証明 — エージェント決済の信頼インフラ | Lemma",      },
+        en: "Agent Authority Proof — Agentic Payments Proof Infrastructure | Lemma",
+                ja: "エージェント権限証明 — エージェント決済の信頼基盤 | Lemma",      },
       description: {
         en: "Agentic payments need more than a payment rail. Lemma's Agent Authority Proof makes autonomous agent authority, spend limits, and provenance cryptographically verifiable across x402 and MCP.",
         ja: "エージェント決済 (agentic payments) には決済レール以上のものが必要です。Lemma のエージェント権限証明は、自律エージェントの権限・支払い限度・来歴を x402 や MCP を横断して暗号的に検証可能にします。",
@@ -670,17 +670,17 @@ const PILLARS: ReadonlyArray<Pillar> = [
         ja: "エージェント決済",
       },
       heading: {
-        en: "Agent Authority Proof and Trust402 — where the trust infrastructure fits in agentic payments",
+        en: "Agent Authority Proof and Trust402 — where the proof infrastructure fits in agentic payments",
         ja: "エージェント権限証明と Trust402 — エージェント決済のどこに入るか",
       },
       paragraphs: {
         en: [
-          "Lemma proposes Agent Authority Proof as the trust infrastructure that sits in front of the agent payment step. Rather than handing agents API keys and hoping prompt-engineered guardrails hold, the layer issues authority, spending limits, and provenance as cryptographic attestations — verifiable on-chain or by any counterparty, before the transaction settles. <strong>Trust402 is Lemma's product that realizes this layer at the protocol level for x402-style agent payments.</strong>",
+          "Lemma proposes Agent Authority Proof as the proof infrastructure that sits in front of the agent payment step. Rather than handing agents API keys and hoping prompt-engineered guardrails hold, the layer issues authority, spending limits, and provenance as cryptographic attestations — verifiable on-chain or by any counterparty, before the transaction settles. <strong>Trust402 is Lemma's product that realizes this layer at the protocol level for x402-style agent payments.</strong>",
           "Why this layer is needed now: agentic payments — transactions executed autonomously by AI agents — became a real category in 2024–2025 with x402, the Stripe Agent SDK, and MCP-driven tool use. The payment rail problem is largely solved. What remains is the trust question — who is the agent acting for, how much can it spend, and is the data underlying the payment authentic.",
           'The delegated-treasury, multi-agent-workflows, and x402-commerce use cases linked above show how Trust402 and the surrounding pieces compose. For the broader conceptual scope of agentic payments, see the <a href="/glossary/agentic-payments/">glossary entry</a>.',
         ],
         ja: [
-          "Lemma が提唱するエージェント権限証明は、エージェント決済の前段に置かれる信頼インフラです。エージェントに API キーを渡してプロンプト側のガードレールに頼るのではなく、権限・支払い限度・来歴を暗号的アテステーションとして発行し、オンチェーン、または任意の取引相手側で、決済確定の前に検証できる構造を指します。<strong>Trust402 は、この層を x402 型エージェント決済向けにプロトコルレベルで実装した Lemma の製品です。</strong>",
+          "Lemma が提唱するエージェント権限証明は、エージェント決済の前段に置かれる信頼基盤です。エージェントに API キーを渡してプロンプト側のガードレールに頼るのではなく、権限・支払い限度・来歴を暗号的アテステーションとして発行し、オンチェーン、または任意の取引相手側で、決済確定の前に検証できる構造を指します。<strong>Trust402 は、この層を x402 型エージェント決済向けにプロトコルレベルで実装した Lemma の製品です。</strong>",
           "なぜ今このレイヤーが必要か。エージェント決済 (agentic payments) — AI エージェントが自律的に実行する取引 — は、2024〜2025 年の x402・Stripe Agent SDK・MCP 駆動のツール使用によって現実のカテゴリになりました。決済レールの問題はほぼ解けています。残っているのは信頼の問題 — そのエージェントは誰の代理か、いくらまで使えるか、支払いの根拠データは真正か。",
           "上記の delegated-treasury / multi-agent-workflows / x402-commerce ユースケースが、Trust402 と各部品の組み合わせ方を示します。エージェント決済そのものの広い概念整理は <a href=\"/ja/glossary/agentic-payments/\">用語集</a> を参照してください。",
         ],
@@ -887,7 +887,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
           label: { ja: "Product", en: "Product" },
           title: { ja: "Trust402", en: "Trust402" },
           desc: {
-            ja: "x402 上のエージェント信頼インフラ。",
+            ja: "x402 上のエージェント信頼基盤。",
             en: "Trust layer for agents on x402.",
           },
           href: "/trust402/",
@@ -896,8 +896,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
           label: { ja: "Specs", en: "Specs" },
           title: { ja: "Lemma 仕様書", en: "Lemma specs" },
           desc: {
-            ja: "信頼インフラの技術仕様。",
-            en: "Technical specification of the trust infrastructure.",
+            ja: "信頼基盤の技術仕様。",
+            en: "Technical specification of the proof infrastructure.",
           },
           href: "/guides/",
         },
@@ -955,8 +955,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
         ja: "規制属性証明 — データを共有せずに規制適合を証明 | Lemma",
       },
       description: {
-        en: "Lemma's Regulatory Attribute Proof issues compliance as cryptographic attestations — regulators verify the attribute itself (KYC passed, CBAM-compliant, AI Act met) without the underlying data leaving the enterprise. The regulatory axis of Lemma's trust infrastructure.",
-                ja: "Lemma の規制属性証明は、コンプライアンスを暗号的アテステーションとして発行 — 「KYC 通過」「CBAM 適合」「AI Act 要件達成」を原本データを企業外に出さずに証明できます — Lemma の信頼インフラを構成する「規制適合」の軸。",      },
+        en: "Lemma's Regulatory Attribute Proof issues compliance as cryptographic attestations — regulators verify the attribute itself (KYC passed, CBAM-compliant, AI Act met) without the underlying data leaving the enterprise. The regulatory axis of Lemma's proof infrastructure.",
+                ja: "Lemma の規制属性証明は、コンプライアンスを暗号的アテステーションとして発行 — 「KYC 通過」「CBAM 適合」「AI Act 要件達成」を原本データを企業外に出さずに証明できます — Lemma の信頼基盤を構成する「規制適合」の軸。",      },
     },
     conceptHub: {
       intro: {
@@ -1116,8 +1116,8 @@ const PILLARS: ReadonlyArray<Pillar> = [
           label: { ja: "Specs", en: "Specs" },
           title: { ja: "Lemma 仕様書", en: "Lemma specs" },
           desc: {
-            ja: "信頼インフラの技術仕様。",
-            en: "Technical specification of the trust infrastructure.",
+            ja: "信頼基盤の技術仕様。",
+            en: "Technical specification of the proof infrastructure.",
           },
           href: "/guides/",
         },
