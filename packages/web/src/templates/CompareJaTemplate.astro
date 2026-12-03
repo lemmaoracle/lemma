@@ -37,11 +37,13 @@ const L = (path: string) => localePath(base, path);
 
 const metaTitle = "電子署名・タイムスタンプとの違い ｜ Lemma";
 const metaDescription =
-  "署名の手続きに乗らない大量の記録に証明を付ける。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いを整理します。";
+  "Lemma は、情報の真正性を証明する基盤です。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いと、来歴ラベル（C2PA）・発信者の認証・秘密計算・電子透かしとの組み合わせ方を整理します。";
 
 /**
- * FAQ 7問。画面表示と FAQPage JSON-LD の両方をこの配列から作る
- * （受け入れ基準:「JSON-LD が全7問を含み、画面にも同じ内容が表示されている」）。
+ * FAQ 8問。画面表示と FAQPage JSON-LD の両方をこの配列から作る
+ * （受け入れ基準:「JSON-LD が全問を含み、画面にも同じ内容が表示されている」）。
+ * 8問目（スクリーンショット・改変・漏えい）は、できないことを先に書くための問い
+ * （2026-12-03 追加）。
  */
 const faq = [
   {
@@ -71,6 +73,10 @@ const faq = [
   {
     q: "データを預ける必要はありますか？",
     a: "ありません。Lemma が受け取るのはハッシュだけで、記録の本文は保持しません。データは御社の手元に残ります。",
+  },
+  {
+    q: "スクリーンショットや、改変された画像にも効きますか？",
+    a: "効きません。証明が示すのは、<strong>「このデータは、この原本から、この条件で、この時刻に」</strong>までです。画面を撮り直した画像や、手を加えられた画像が元と似ているかを判定する仕組みではありません。そこは近似性の判定や電子透かしの領域で、組み合わせて使います。<br/>また、<strong>情報の漏えいそのものを防ぐものでもありません。</strong>Lemma が引き受けるのは、渡された記録が本物かどうかを、受け取った側が確かめられるようにすることです。",
   },
 ] as const;
 
@@ -135,6 +141,37 @@ const cmpRows = [
     esig: "x",
     ts: "t",
     lemma: "APIで自動発行",
+  },
+] as const;
+
+/**
+ * 補完表（組み合わせて使う手段）。競合ではなく、示すものが違う手段を並べる。
+ * 個別サービスは名指しせず、規格名・手段の種類で書く。記述は 2026-12-03 に
+ * 一次ソースで確認（C2PA Explainer 2.2: 来歴の記録・メタデータは外せる・
+ * 内容の真偽は判定しない／Originator Profile 技術研究組合: ファクトではなく
+ * 「誰が作成・発信したか」を第三者機関が確認）。
+ */
+const pairRows = [
+  {
+    label: "来歴ラベル（C2PA）",
+    shows:
+      "いつ・どの機器やソフトで作られ、編集されたか。署名つきでファイルに付く",
+    pair: "来歴は来歴ラベルで。権利や契約の条件を満たすことは Lemma で",
+  },
+  {
+    label: "発信者の認証（Originator Profile）",
+    shows: "その記事や広告を、誰が作成・発信したか。第三者機関が確認する",
+    pair: "発信者は発信者の認証で。データそのものの条件と、加工の経過は Lemma で",
+  },
+  {
+    label: "秘密計算",
+    shows: "データを見せ合わずに、複数の組織で計算する",
+    pair: "計算は秘密計算で。入力が本物であることと、結果が書き換えられていないことは Lemma で",
+  },
+  {
+    label: "電子透かし",
+    shows: "画像や映像に印を埋め込み、撮り直しや再圧縮のあとも追跡する",
+    pair: "流出したあとの追跡は電子透かしで。渡す前の「本物かどうか」は Lemma で",
   },
 ] as const;
 
@@ -400,7 +437,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       <!-- 03 そのほかの手段 -->
       <section class="isec">
         <div class="isec-h">
-          <span>03 — Other approaches</span><b>よく並べて語られる、2つの手段。</b>
+          <span>03 — Other approaches</span><b>よく並べて語られる手段。</b>
         </div>
         <div class="others">
           <div class="other">
@@ -461,6 +498,32 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
               >効きます。両者は競合しません——検出を外す必要はなく、その前段に一層を足す構成になります。
             </p>
           </div>
+        </div>
+        <div class="pairhead">置き換えではなく、組み合わせて使う手段</div>
+        <div class="cmpwrap">
+          <table class="cmp3">
+            <thead>
+              <tr>
+                <th>手段</th><th>示すもの</th><th class="lem"
+                  >Lemma との組み合わせ</th
+                >
+              </tr>
+            </thead>
+            <tbody>
+              {
+                pairRows.map((r) => (
+                  <tr>
+                    <th>{r.label}</th>
+                    <td>{r.shows}</td>
+                    <td class="lem">{r.pair}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span>※ 仕様は規格の版・サービス・事業者により異なります</span>
         </div>
       </section>
 
@@ -1154,6 +1217,59 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     margin-top: 10px;
   }
 
+  /* 補完表（03 の下段）。比較表 .cmp2 と同じ罫線・Lemma 列の地で、
+     記号ではなく文で書くので左寄せ・上揃えにする。 */
+  .pairhead {
+    margin: 26px 0 8px;
+    font-family: var(--font-serif-jp);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--tx);
+  }
+  .cmp3 {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.2px;
+    line-height: 1.8;
+  }
+  .cmp3 th,
+  .cmp3 td {
+    padding: 13px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  .cmp3 thead th {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--tx-soft);
+    padding: 12px 16px;
+    white-space: nowrap;
+  }
+  .cmp3 thead th.lem {
+    background: var(--ok);
+    color: var(--ink);
+    font-weight: 700;
+    border-radius: 9px 9px 0 0;
+  }
+  .cmp3 tbody th {
+    font-weight: 500;
+    color: var(--tx);
+    width: 210px;
+  }
+  .cmp3 td {
+    color: var(--tx-soft);
+  }
+  .cmp3 td.lem {
+    background: rgba(168, 224, 16, 0.07);
+    width: 42%;
+  }
+  .cmp3 tbody tr:last-child td.lem {
+    border-radius: 0 0 9px 9px;
+  }
+
   /* ---- 04 無料の理由 ----
      freewrap は上揃え（図が本文より背が高いとき、center だと本文の
      上下に大きな空きが出る）。figure はブラウザ既定 margin を潰す。 */
@@ -1355,12 +1471,16 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     .cmp2 td {
       width: auto;
     }
+    .cmp3 tbody th {
+      width: 150px;
+    }
   }
   @media (max-width: 760px) {
     .iwrap {
       padding: 0 24px;
     }
-    .cmp2 {
+    .cmp2,
+    .cmp3 {
       min-width: 620px;
     }
     .artcta {
