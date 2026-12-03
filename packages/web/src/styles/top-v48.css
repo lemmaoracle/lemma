@@ -928,3 +928,24 @@ body:has(main.top48) .lemma-brand-bar{display:none}
   .top48 .sot{padding:22px 20px 26px}
   .top48 h2.sh{font-size:26px !important}
 }
+
+/* ユースケースの主役2つは、縦に2段（字と絵を横に。2段目は左右を入れ替える）。導入事例は、ユースケースと同じ絵の形に（2026-12-03） */
+.top48 .so2{grid-template-columns:1fr !important;gap:72px;margin-top:52px}
+.top48 .soc{display:grid !important;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center;background:none !important;border:0 !important;border-radius:0;overflow:visible}
+.top48 .soc .sot{order:1;padding:0 !important}
+.top48 .soc .fig{order:2;border-radius:8px !important;min-height:430px;padding:44px 40px 0;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 90px -10px rgba(168,224,16,.28),0 30px 70px -30px rgba(0,0,0,.7) !important}
+.top48 .soc:nth-child(even){grid-template-columns:1.1fr .9fr}
+.top48 .soc:nth-child(even) .sot{order:2}
+.top48 .soc:nth-child(even) .fig{order:1}
+.top48 .soc .sot h2{font-size:clamp(26px,3vw,40px) !important;line-height:1.4}
+.top48 .soc .sot .lead{font-size:16px !important;max-width:30em}
+.top48 .soc .apil{white-space:normal;font-size:12px}
+.top48 .sot .pgxb{max-width:440px}
+.top48 .cfig{min-height:430px}
+.top48 .cfig:after{display:none}
+@media(max-width:900px){
+  .top48 .soc,.top48 .soc:nth-child(even){grid-template-columns:1fr !important;gap:22px}
+  .top48 .soc .sot,.top48 .soc:nth-child(even) .sot{order:2}
+  .top48 .soc .fig,.top48 .soc:nth-child(even) .fig{order:1;padding:20px 16px 0 !important;min-height:0}
+  .top48 .so2{gap:48px}
+}
