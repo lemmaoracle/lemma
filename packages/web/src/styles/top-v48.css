@@ -715,3 +715,29 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 @media(max-width:900px){.top48 .ev3,.top48 .bcs,.top48 .lat3{grid-template-columns:1fr}.top48 .ev3 a{border-right:0;border-bottom:1px solid var(--line);margin-right:0;padding-right:0}.top48 .bintro{padding:24px 20px}}
 .top48 .bintro{background:#fff;border:1px solid var(--line)}
 .top48 .bc{background:var(--lite);border-color:transparent}
+
+/* トーンの見直し（2026-12-03）：蛍光ペンの線と薄い黄緑の面をやめ、白・墨・黄緑の3つで組む。
+   黄緑は「点」と「濃い面の上の字」にだけ使う。灰色の地は白に近づけ、説明の字は濃くする。 */
+.top48{--lite:#f8f8f6;--mu:#454a40;--line:#d9dcd3}
+.top48 h2{letter-spacing:-.01em}
+.top48 h2 em,.top48 .vfnote b,.top48 .apt span em{box-shadow:none !important}
+.top48 .slab{color:var(--tx);font-weight:700}
+.top48 .slab:before{content:"";display:inline-block;width:8px;height:8px;background:var(--ok);margin-right:10px;vertical-align:1px}
+.top48 .hero .slab:before,.top48 .case .slab:before,.top48 .cta .slab:before{display:none}
+.top48 .case .slab,.top48 .sec.pdark .slab{color:#c9d2bd}
+.top48 .pill.g,.top48 .bw i,.top48 .pd .pt b i{background:var(--tx) !important;color:var(--ok) !important}
+.top48 .rs.ok,.top48 .vs .new,.top48 .arec .af{background:var(--tx) !important;color:#fff !important}
+.top48 .vs .new small{color:var(--ok) !important}
+.top48 .give3{background:var(--tx) !important;border-bottom:0 !important}
+.top48 .give3 small{color:var(--ok) !important}
+.top48 .give3 b{color:#fff;box-shadow:none !important;padding:0}
+.top48 .give3 span{color:#c9d2bd !important}
+.top48 .cband{background:#12140e !important;border-bottom:0 !important;color:#fff}
+.top48 .cband b{background:var(--ok);color:#12140e}
+.top48 .cband small{color:#aab59e}
+.top48 .cband a{border-bottom-color:rgba(255,255,255,.5)}
+.top48 .fig:after{display:none}
+.top48 .apl .cir code,.top48 .meta3 code{background:none !important;border:1px solid var(--line);color:var(--tx) !important}
+.top48 .sec{border-top:1px solid var(--line)}
+.top48 .sec.pdark{border-top:0}
+.top48 .ev3 small,.top48 .vf3 small{color:var(--tx)}
