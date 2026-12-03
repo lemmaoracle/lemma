@@ -35,7 +35,7 @@
 <div class="ag">
 <div>
 <div class="spc">
-<div><small>回路</small><span><code>account-change-v1</code>（認証＋権限を1本で）</span></div>
+<div><small>回路</small><span><code>account-change-v1</code>（本人・役割・依頼を1本で結ぶ）</span></div>
 <div><small>証明の生成</small><span>依頼する人のブラウザ。鍵は手元から出ない</span></div>
 <div><small>呼び出し</small><span><code>POST /v1/proofs/verify</code> → <code>POST /v1/proofs</code></span></div>
 <div><small>検証の費用</small><span>無料。鍵もアカウントも要らない</span></div>
@@ -55,7 +55,7 @@
 <div>
 <div class="flowx"><div><b>依頼する人</b>手元で証明を作る</div><span>→</span><div><b>御社のシステム</b>実行の前に検証</div><span>→</span><div class="lm"><b>Lemma</b>検証して記録</div></div>
 <div class="term"><div class="th"><span>payment-gate.ts</span><span>御社のシステム側</span></div>
-<pre><span class="c">// 送金を実行する前に、依頼に付いた証明を検証する</span><br><span class="k">const</span> { valid } = <span class="k">await</span> <span class="f">verify</span>({<br><span class="hl">  circuitId: <span class="s">"account-change-v1"</span>,</span>  proof,<br>  publicSignals,<br>});<br><br><span class="k">if</span> (!valid) <span class="k">return</span> <span class="f">reject</span>(request);   <span class="c">// ここで止まる</span><br><br><span class="k">await</span> <span class="f">executeTransfer</span>(request);         <span class="c">// 通ったものだけ実行</span><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, { docHash, circuitId, proof, inputs });</pre>
+<pre><span class="c">// 送金を実行する前に、依頼に付いた証明を検証する</span><br><span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">"https://workers.lemma.workers.dev/v1/proofs/verify"</span>, {<br>  method: <span class="s">"POST"</span>,<br>  headers: { <span class="s">"content-type"</span>: <span class="s">"application/json"</span> },<br><span class="hl">  body: JSON.stringify({ circuitId: <span class="s">"account-change-v1"</span>, proof, publicSignals }),</span><br>});<br><span class="k">const</span> { valid } = <span class="k">await</span> res.<span class="f">json</span>();<br><br><span class="k">if</span> (!valid) <span class="k">return</span> <span class="f">reject</span>(request);   <span class="c">// ここで止まる</span><br><br><span class="k">await</span> <span class="f">executeTransfer</span>(request);         <span class="c">// 通ったものだけ実行</span><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, { docHash, circuitId: <span class="s">"account-change-v1"</span>, proof, inputs });</pre>
 <div class="out"><span>→</span><span>{ "valid": false }　実行されない ・ 理由を記録</span></div></div>
 
 </div>

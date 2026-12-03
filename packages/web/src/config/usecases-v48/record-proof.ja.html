@@ -45,7 +45,7 @@
 <div>
 <div class="flowx"><div><b>作る人</b>指紋を登録</div><span>→</span><div class="lm"><b>Lemma</b>指紋だけ</div><span>→</span><div><b>受け取る相手</b>手元のファイルで照合</div></div>
 <div class="term"><div class="th"><span>register.ts</span><span>@lemmaoracle/sdk</span></div>
-<pre><span class="c">// 作ったとき：ファイルの指紋を登録する（中身は送らない）</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  schema,<br><span class="hl">  docHash,                  <span class="c">// 指紋</span></span>});<br><br><span class="c">// 受け取った相手：手元のファイルの指紋で、照会する</span><br><span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">`/v1/documents/${docHash}`</span>);</pre>
+<pre><span class="c">// 作ったとき：ファイルの指紋を登録する（中身は送らない）</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  docHash,<br><span class="hl">  schema, cid, issuerId, subjectId, commitments,</span><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="c">// 受け取った相手：手元のファイルの指紋で、照会する</span><br><span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">`https://workers.lemma.workers.dev/v1/documents/${docHash}`</span>).<span class="f">then</span>(r =&gt; r.<span class="f">json</span>());</pre>
 <div class="out"><span>→</span><span>{ status: "registered" }　登録された記録と一致</span></div></div>
 </div>
 </div>
