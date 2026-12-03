@@ -1188,3 +1188,15 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .cta.ctac .wrap{display:grid !important;grid-template-columns:minmax(0,1fr) 320px !important;gap:56px !important;align-items:center !important;max-width:1080px !important;text-align:left !important}
 .top48 .cta.ctac .ctl,.top48 .cta.ctac .ctr{min-width:0}
 @media(max-width:900px){.top48 .cta.ctac .wrap{grid-template-columns:1fr !important;gap:26px !important}}
+
+/* 製品の節：公共インフラ・自治体向けの CLUBS for PUBLIC（3枚の下の1行）（2026-12-03） */
+.top48 .pdp{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;margin-top:16px;padding:22px 26px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;transition:background .2s,border-color .2s}
+.top48 .pdp:hover{background:rgba(255,255,255,.1);border-color:rgba(168,224,16,.55)}
+.top48 .pdp .pdk{font-size:11.5px;font-weight:700;color:#12140e;background:var(--ok);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.top48 .pdp .pdt{display:flex;flex-direction:column;gap:2px}
+.top48 .pdp .pdt b{font-family:var(--serif);font-size:20px}
+.top48 .pdp .pdt em{font-style:normal;font-size:13.5px;color:#c9d2bd;line-height:1.7}
+.top48 .pdp u{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.top48 .pdp u s{text-decoration:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;transition:.2s}
+.top48 .pdp:hover u s{background:var(--ok);border-color:var(--ok);color:#12140e}
+@media(max-width:900px){.top48 .pdp{grid-template-columns:1fr;gap:12px;padding:20px}.top48 .pdp .pdk{justify-self:start}}
