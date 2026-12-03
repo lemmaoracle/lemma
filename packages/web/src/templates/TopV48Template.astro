@@ -17,16 +17,10 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/top-v48.ja.html?raw";
-import { getCollection } from "astro:content";
-import { isVisibleBrief } from "../lib/briefDrafts";
 import { byDateDesc, getAllPosts, postInCategory, type BlogPost } from "../data/blog";
-import { getEnBriefMap } from "../data/getEnBriefMap";
 import { resolveCoverImage } from "../lib/coverPhoto";
 import { coverArtwork, COVER_WIDTH, COVER_HEIGHT } from "../lib/blogCover";
-import { briefCardSvg } from "../lib/briefCover";
 import { caseStudyCardSvg } from "../lib/caseStudyCover";
-import { categoryLabel } from "../data/criticalBriefs";
-import type { CategorySlug } from "../data/criticalBriefs";
 import { blogArticlePath } from "../lib/urls";
 import "../styles/top-v48.css";
 
@@ -100,16 +94,6 @@ const pickedPost =
     ? bizPostsDesc.find((p) => p.slug !== slot1.slug)
     : pickedCandidate;
 
-// 枠2: Brief は JA コレクションを軸に、EN では訳がある分だけ差し替える
-// （/critical/briefs/ の一覧と同じ選び方・同じ並び）。
-const enBriefById = isJa ? null : await getEnBriefMap();
-const latestBrief = [...(await getCollection("critical-briefs", isVisibleBrief))]
-  .map((ja) => enBriefById?.get(ja.id) ?? ja)
-  .sort((a, b) => {
-    const diff = b.data.published.getTime() - a.data.published.getTime();
-    return diff !== 0 ? diff : b.data.brief_no - a.data.brief_no;
-  })[0];
-
 // 一文と「読む →」の間。JA は句点で切れるので詰め、EN は空白で分ける。
 const latSep = isJa ? "" : " ";
 const LAT = isJa
@@ -159,89 +143,13 @@ const postCardHtml = (p: BlogPost, label: string): string =>
         <span>${esc(clip(firstSentence(p.abstract), isJa ? 54 : 116))}${latSep}${LAT.readPost}</span>
       </div></div></a>`;
 
-const briefCardHtml = (b: NonNullable<typeof latestBrief>): string => {
-  // 見出しは og_lead（≈30〜45字の一文リード）を使う。Brief の title は
-  // 「主題：詳細 — 補足」で長く、3列カードでは他の2枚と釣り合わないため。
-  const lead = isJa
-    ? (b.data.og_lead_ja ?? b.data.title)
-    : (b.data.og_lead_en ?? b.data.title_en);
-  // カバーは業界ページ枠2 と同じ生成カバー（lib/briefCover の C-3 プリセット・
-  // 主役は番号）。版面は 1200x630 で、この枠は 16:9 なので切られ方も近い。
-  const cover = briefCardSvg({
-    no: String(b.data.brief_no).padStart(3, "0"),
-    threat: categoryLabel(b.data.primary_category as CategorySlug, locale),
-    locale: isJa ? "ja" : "en",
-    key: `top-${b.id}`,
-  });
-  return `<a href="${base}/critical/briefs/${b.id}/"><div class="card"><figure class="latimg">${cover}</figure><div class="cbody">
-        <div class="lb">${LAT.brief}</div>
-        <b>${esc(clip(lead, isJa ? 62 : 104))}</b>
-        <span>${LAT.briefLead}${latSep}${LAT.readBrief}</span>
-      </div></div></a>`;
-};
-
 const latestHtml = [
   slot1 ? postCardHtml(slot1, LAT[slot1Label]) : "",
-  latestBrief ? briefCardHtml(latestBrief) : "",
+  latestAnnouncement && latestAnnouncement.slug !== pickedPost?.slug ? postCardHtml(latestAnnouncement, LAT.announce) : "",
   pickedPost ? postCardHtml(pickedPost, LAT.blog) : "",
 ]
   .filter(Boolean)
   .join("\n      ");
-
-/* ── Critical Brief の紹介（2026-10-25）──────────────────────────────
- * 「なぜ、いま」の下。事例として小さく見せるだけにし、詳しくは Brief で読んでもらう。
- * 3本は「なぜ、いま」の3枚と、5つの証明のどれで照合するかが分かるものを選んだ（手動）。
- * 件数・国の数・開始月はコレクションから数える（一覧ページと同じ数え方）。 */
-const allBriefs = await getCollection("critical-briefs", isVisibleBrief);
-const briefCount = allBriefs.length;
-const briefCountries = new Set(
-  allBriefs.flatMap((b) => (b.data.countries as string[] | undefined) ?? []).filter((c) => c !== "global"),
-).size;
-const briefSince = allBriefs.reduce(
-  (min, b) => (b.data.published < min ? b.data.published : min),
-  allBriefs[0]?.data.published ?? new Date(),
-);
-const BRIEF_PICKS = [
-  {
-    id: "044-arcadia-speecan-raiden-disaster-mail-spoofing",
-    ja: ["なりすまし · 日本", "防災メールと同じ送信元で、<br>偽メールが届いた", "02 認証"],
-    en: ["Impersonation · Japan", "A fake email arrived from the same sender as disaster alerts", "02 Authentication"],
-  },
-  {
-    id: "130-atlassian-rovo-instruction-provenance",
-    ja: ["AI の悪用 · 世界", "文書に隠した一文を、<br>AI が指示として実行しうる", "03 権限"],
-    en: ["AI misuse · Global", "A line hidden in a document could be run by AI as an instruction", "03 Authority"],
-  },
-  {
-    id: "035-boeing-787-inspection-records",
-    ja: ["記録 · 米国", "検査は「完了」と記録されたが、<br>実施されていなかった", "01 来歴"],
-    en: ["Records · US", "Inspections were recorded as complete but never performed", "01 Provenance"],
-  },
-] as const;
-const BR = isJa
-  ? {
-      h: "サイバー攻撃と、AI・記録の事故を、毎週分析しています。",
-      p: "公開された発表や一次資料から、何が起きたか、何を確認していれば気づけたかをまとめています。",
-      st: `${briefCount} 本 ・ ${briefCountries} の国・地域 ・ ${briefSince.getFullYear()} 年 ${briefSince.getMonth() + 1} 月から毎週`,
-      go: "Critical Brief を読む →",
-      pf: "照合に使う証明",
-    }
-  : {
-      h: "Cyber attacks, and AI and record failures, analyzed every week.",
-      p: "From public disclosures and primary sources, we set out what happened and what check would have caught it.",
-      st: `${briefCount} cases · ${briefCountries} countries and regions · weekly since ${briefSince.toLocaleString("en-US", { month: "long", year: "numeric" })}`,
-      go: "Read Critical Brief →",
-      pf: "Proof to match with",
-    };
-const briefsHtml = `<div class="bintro">
-      <div class="bh"><div><span class="eyb">LEMMA CRITICAL BRIEF</span><h3>${BR.h}</h3><p>${BR.p}<span class="bst">${BR.st}</span></p></div><a class="go" href="${base}/critical/briefs/">${BR.go}</a></div>
-      <div class="bcs">${BRIEF_PICKS.filter((p) => allBriefs.some((b) => b.id === p.id))
-        .map((p) => {
-          const [tag, title, proof] = isJa ? p.ja : p.en;
-          return `<a class="bc" href="${base}/critical/briefs/${p.id}/"><span class="bt">${tag}</span><b>${title}</b><span class="bp">${BR.pf}<i>${proof}</i></span></a>`;
-        })
-        .join("")}</div>
-    </div>`;
 
 /* 導入事例の帯（v47 と同じ記事・同じ文）。 */
 const caseBarHtml = `<div class="cband"><div class="wrap"><b>導入事例</b><small>2026.08.05</small><a href="${base}/blog/metawater-mizudako-resident-record-proof/" data-top-ev="top_case_bar">上下水道の住民参加の現場で、住民の活動記録を、個人情報を出さずに証明 →</a></div></div>`;
@@ -254,7 +162,6 @@ const body = bodyJa
   .replace("<!--CASEBAR-->", caseBarHtml)
   .replace("<!--CASELINK-->", caseLinkHtml)
   .replace("<!--EVCASE-->", evCaseHtml)
-  .replace("<!--BRIEFS-->", briefsHtml)
   .replace("<!--LATEST-->", latestHtml);
 
 const API_BASE = "https://workers.lemma.workers.dev/v1";
