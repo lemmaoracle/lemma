@@ -17,6 +17,17 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/top-v48.ja.html?raw";
+import { getCollection } from "astro:content";
+import { isVisibleBrief } from "../lib/briefDrafts";
+import { byDateDesc, getAllPosts, postInCategory, type BlogPost } from "../data/blog";
+import { getEnBriefMap } from "../data/getEnBriefMap";
+import { resolveCoverImage } from "../lib/coverPhoto";
+import { coverArtwork, COVER_WIDTH, COVER_HEIGHT } from "../lib/blogCover";
+import { briefCardSvg } from "../lib/briefCover";
+import { caseStudyCardSvg } from "../lib/caseStudyCover";
+import { categoryLabel } from "../data/criticalBriefs";
+import type { CategorySlug } from "../data/criticalBriefs";
+import { blogArticlePath } from "../lib/urls";
 import "../styles/top-v48.css";
 
 export interface TopV48TemplateProps {
@@ -27,10 +38,224 @@ export interface TopV48TemplateProps {
 
 const { locale, t, base } = Astro.props as TopV48TemplateProps;
 
+
+/* ── 以下は v47 と同じ取り方（最近の動き・Critical Brief の紹介）。 ── */
+const isJa = locale === "ja";
+
+const esc = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** n 字で詰める。空白がある言語（EN）は語の途中で切らない。 */
+const clip = (v: string, n: number) => {
+  if (v.length <= n) return v;
+  const cut = v.slice(0, n);
+  const sp = cut.lastIndexOf(" ");
+  return `${(sp > n * 0.6 ? cut.slice(0, sp) : cut).trimEnd()}…`;
+};
+/** カードの一文。JA は最初の「。」まで、EN は最初の「. 」までで切る。 */
+const firstSentence = (v: string): string => {
+  const ja = v.indexOf("。");
+  if (ja >= 0) return v.slice(0, ja + 1);
+  const en = v.match(/^[\s\S]*?\.(?=\s|$)/);
+  return en ? en[0] : v;
+};
+
+const postsDesc = [...(await getAllPosts(locale))].sort(byDateDesc);
+
+/** 枠1 に出す導入事例の slug（下の「最近の動き」で使う）。 */
+const CASE_STUDY_SLUG = "metawater-mizudako-resident-record-proof";
+const caseStudy = postsDesc.find((p) => p.slug === CASE_STUDY_SLUG);
+
+// ヒーロー CTA 直下の NEW ティッカー。最新の Announcements 記事を1本だけ出す
+// (mock v5.9 の .ticker。モックはハードコードだったので実データに接続)。
+// 導入事例は category:Announcements でありながら下の枠1 にも出るので、
+// ここでは除く——同じ1本をティッカーと枠1 の2箇所に出すと枠が死ぬ。
+const latestAnnouncement = postsDesc.find(
+  (p) => postInCategory(p, "Announcements") && p.slug !== caseStudy?.slug,
+);
+
+/* ── 最近の動き（Latest news 出し分け設計 v1 §4.1）────────────────────
+ * fragment の LATEST 節はモック由来の静的プレースホルダ（社外リリースへの
+ * 仮リンク・空のプレス枠・Brief No.105 直書き）だったので `<!--LATEST-->`
+ * に畳み、ここで実データを流し込む。3枠の性格は固定し、新着順で競争させない。
+ *   枠1 実績     — 導入事例の記事（手動）。無ければ最新の「お知らせ」へ
+ *   枠2 論点     — Critical Brief の最新1本（自動。毎週の鮮度はこの枠が担う）
+ *   枠3 読みもの — `audience: business` からの選抜1本（手動・月次で見直す）
+ */
+
+/* 枠1 は実績の枠なので、お知らせより導入事例を優先する（記事が取り下げられても
+   枠が空かないよう、見つからなければ最新の「お知らせ」へ落ちる）。 */
+const slot1 = caseStudy ?? latestAnnouncement;
+const slot1Label = caseStudy ? "caseStudy" : "announce";
+
+/** 枠3 に出す記事の slug（`audience: business` のもの）。月次で見直す。
+ *  見つからなければ business の最新へ自動フォールバックし、枠を空けない。 */
+const TOP_PICK_SLUG = "ai-financial-cybersecurity-akamai-2026";
+
+const bizPostsDesc = postsDesc.filter((p) => p.audience === "business");
+const pickedCandidate = bizPostsDesc.find((p) => p.slug === TOP_PICK_SLUG) ?? bizPostsDesc[0];
+// 枠1 と同じ記事が枠3 にも来ないようにする（両枠が同じ1本を指すと枠が死ぬ）。
+// 導入事例は audience:business なので、枠1 に出た場合ここに再登場しうる。
+const pickedPost =
+  pickedCandidate && pickedCandidate.slug === slot1?.slug
+    ? bizPostsDesc.find((p) => p.slug !== slot1.slug)
+    : pickedCandidate;
+
+// 枠2: Brief は JA コレクションを軸に、EN では訳がある分だけ差し替える
+// （/critical/briefs/ の一覧と同じ選び方・同じ並び）。
+const enBriefById = isJa ? null : await getEnBriefMap();
+const latestBrief = [...(await getCollection("critical-briefs", isVisibleBrief))]
+  .map((ja) => enBriefById?.get(ja.id) ?? ja)
+  .sort((a, b) => {
+    const diff = b.data.published.getTime() - a.data.published.getTime();
+    return diff !== 0 ? diff : b.data.brief_no - a.data.brief_no;
+  })[0];
+
+// 一文と「読む →」の間。JA は句点で切れるので詰め、EN は空白で分ける。
+const latSep = isJa ? "" : " ";
+const LAT = isJa
+  ? {
+      announce: "お知らせ",
+      caseStudy: "導入事例",
+      blog: "ブログ",
+      // カバーが「CRITICAL BRIEF」を大きく出すので、チップは語を重ねない
+      // （業界ページ枠2 と同じ扱い）。
+      brief: "事案分析",
+      readPost: "記事を読む →",
+      readBrief: "Brief を読む →",
+      briefLead: "いま争点になっていることを、事実から追う。",
+    }
+  : {
+      announce: "Announcement",
+      caseStudy: "Case study",
+      blog: "Blog",
+      brief: "Case analysis",
+      readPost: "Read the article →",
+      readBrief: "Read the brief →",
+      briefLead: "Following what is contested now, from the facts.",
+    };
+
+/* カバーはブログ一覧と同じ扱い: 写真が public/ に実在すれば写真、無ければ
+   カテゴリ由来の抽象パターン（lib/blogCover）。モックのドットグリッドは
+   「質感は図解の枠だけ」（指示 第6部-3）に従い通常カードには載せない。 */
+const postCoverHtml = (p: BlogPost): string => {
+  /* 導入事例は Brief と同じ生成カバー（写真用の処理はライムを潰すため）。 */
+  if (p.tags?.includes("case-study") ?? false) {
+    return caseStudyCardSvg({
+      lines: p.coverLines ?? [],
+      locale: isJa ? "ja" : "en",
+      key: `top-${p.slug}`,
+    });
+  }
+  const photo = resolveCoverImage(p);
+  return photo
+    ? `<span class="lat-photo"><img src="${esc(photo)}" alt="" loading="lazy"/></span>`
+    : `<svg viewBox="0 0 ${COVER_WIDTH} ${COVER_HEIGHT}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${coverArtwork(p.category, p.slug)}</svg>`;
+};
+
+const postCardHtml = (p: BlogPost, label: string): string =>
+  `<a href="${blogArticlePath(base, p.slug)}"><div class="card"><figure class="latimg">${postCoverHtml(p)}</figure><div class="cbody">
+        <div class="lb">${esc(label)}</div>
+        <b>${esc(clip(p.title, isJa ? 44 : 72))}</b>
+        <span>${esc(clip(firstSentence(p.abstract), isJa ? 54 : 116))}${latSep}${LAT.readPost}</span>
+      </div></div></a>`;
+
+const briefCardHtml = (b: NonNullable<typeof latestBrief>): string => {
+  // 見出しは og_lead（≈30〜45字の一文リード）を使う。Brief の title は
+  // 「主題：詳細 — 補足」で長く、3列カードでは他の2枚と釣り合わないため。
+  const lead = isJa
+    ? (b.data.og_lead_ja ?? b.data.title)
+    : (b.data.og_lead_en ?? b.data.title_en);
+  // カバーは業界ページ枠2 と同じ生成カバー（lib/briefCover の C-3 プリセット・
+  // 主役は番号）。版面は 1200x630 で、この枠は 16:9 なので切られ方も近い。
+  const cover = briefCardSvg({
+    no: String(b.data.brief_no).padStart(3, "0"),
+    threat: categoryLabel(b.data.primary_category as CategorySlug, locale),
+    locale: isJa ? "ja" : "en",
+    key: `top-${b.id}`,
+  });
+  return `<a href="${base}/critical/briefs/${b.id}/"><div class="card"><figure class="latimg">${cover}</figure><div class="cbody">
+        <div class="lb">${LAT.brief}</div>
+        <b>${esc(clip(lead, isJa ? 62 : 104))}</b>
+        <span>${LAT.briefLead}${latSep}${LAT.readBrief}</span>
+      </div></div></a>`;
+};
+
+const latestHtml = [
+  slot1 ? postCardHtml(slot1, LAT[slot1Label]) : "",
+  latestBrief ? briefCardHtml(latestBrief) : "",
+  pickedPost ? postCardHtml(pickedPost, LAT.blog) : "",
+]
+  .filter(Boolean)
+  .join("\n      ");
+
+/* ── Critical Brief の紹介（2026-10-25）──────────────────────────────
+ * 「なぜ、いま」の下。事例として小さく見せるだけにし、詳しくは Brief で読んでもらう。
+ * 3本は「なぜ、いま」の3枚と、5つの証明のどれで照合するかが分かるものを選んだ（手動）。
+ * 件数・国の数・開始月はコレクションから数える（一覧ページと同じ数え方）。 */
+const allBriefs = await getCollection("critical-briefs", isVisibleBrief);
+const briefCount = allBriefs.length;
+const briefCountries = new Set(
+  allBriefs.flatMap((b) => (b.data.countries as string[] | undefined) ?? []).filter((c) => c !== "global"),
+).size;
+const briefSince = allBriefs.reduce(
+  (min, b) => (b.data.published < min ? b.data.published : min),
+  allBriefs[0]?.data.published ?? new Date(),
+);
+const BRIEF_PICKS = [
+  {
+    id: "044-arcadia-speecan-raiden-disaster-mail-spoofing",
+    ja: ["なりすまし · 日本", "防災メールと同じ送信元で、<br>偽メールが届いた", "02 認証"],
+    en: ["Impersonation · Japan", "A fake email arrived from the same sender as disaster alerts", "02 Authentication"],
+  },
+  {
+    id: "130-atlassian-rovo-instruction-provenance",
+    ja: ["AI の悪用 · 世界", "文書に隠した一文を、<br>AI が指示として実行しうる", "03 権限"],
+    en: ["AI misuse · Global", "A line hidden in a document could be run by AI as an instruction", "03 Authority"],
+  },
+  {
+    id: "035-boeing-787-inspection-records",
+    ja: ["記録 · 米国", "検査は「完了」と記録されたが、<br>実施されていなかった", "01 来歴"],
+    en: ["Records · US", "Inspections were recorded as complete but never performed", "01 Provenance"],
+  },
+] as const;
+const BR = isJa
+  ? {
+      h: "サイバー攻撃と、AI・記録の事故を、毎週分析しています。",
+      p: "公開された発表や一次資料から、何が起きたか、何を確認していれば気づけたかをまとめています。",
+      st: `${briefCount} 本 ・ ${briefCountries} の国・地域 ・ ${briefSince.getFullYear()} 年 ${briefSince.getMonth() + 1} 月から毎週`,
+      go: "Critical Brief を読む →",
+      pf: "照合に使う証明",
+    }
+  : {
+      h: "Cyber attacks, and AI and record failures, analyzed every week.",
+      p: "From public disclosures and primary sources, we set out what happened and what check would have caught it.",
+      st: `${briefCount} cases · ${briefCountries} countries and regions · weekly since ${briefSince.toLocaleString("en-US", { month: "long", year: "numeric" })}`,
+      go: "Read Critical Brief →",
+      pf: "Proof to match with",
+    };
+const briefsHtml = `<div class="bintro">
+      <div class="bh"><div><span class="eyb">LEMMA CRITICAL BRIEF</span><h3>${BR.h}</h3><p>${BR.p}<span class="bst">${BR.st}</span></p></div><a class="go" href="${base}/critical/briefs/">${BR.go}</a></div>
+      <div class="bcs">${BRIEF_PICKS.filter((p) => allBriefs.some((b) => b.id === p.id))
+        .map((p) => {
+          const [tag, title, proof] = isJa ? p.ja : p.en;
+          return `<a class="bc" href="${base}/critical/briefs/${p.id}/"><span class="bt">${tag}</span><b>${title}</b><span class="bp">${BR.pf}<i>${proof}</i></span></a>`;
+        })
+        .join("")}</div>
+    </div>`;
+
 /* 導入事例の帯（v47 と同じ記事・同じ文）。 */
 const caseBarHtml = `<div class="cband"><div class="wrap"><b>導入事例</b><small>2026.08.05</small><a href="${base}/blog/metawater-mizudako-resident-record-proof/" data-top-ev="top_case_bar">上下水道の住民参加の現場で、住民の活動記録を、個人情報を出さずに証明 →</a></div></div>`;
 
-const body = bodyJa.replace("<!--CASEBAR-->", caseBarHtml);
+const caseHref = caseStudy ? blogArticlePath(base, caseStudy.slug) : "";
+const caseLinkHtml = caseStudy ? `<a href="${caseHref}" data-top-ev="top_case_article">事例を読む →</a>` : "";
+const evCaseHtml = `<a href="${caseHref || base + "/blog/"}"><small>共同開発</small><b>MizuDAkO</b><span>メタウォーターと共同で開発した、上下水道の住民参加のコミュニティ。活動の記録に、Lemma を組み込んでいます。</span><i>事例を読む →</i></a>`;
+
+const body = bodyJa
+  .replace("<!--CASEBAR-->", caseBarHtml)
+  .replace("<!--CASELINK-->", caseLinkHtml)
+  .replace("<!--EVCASE-->", evCaseHtml)
+  .replace("<!--BRIEFS-->", briefsHtml)
+  .replace("<!--LATEST-->", latestHtml);
 
 const API_BASE = "https://workers.lemma.workers.dev/v1";
 const VERIFY_PATH = `${base}/verify/`;
