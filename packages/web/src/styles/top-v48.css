@@ -808,3 +808,16 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .mix small{font-family:var(--sans);font-size:11.5px;color:#9aa790;margin-right:6px}
 .top48 .mix b{border:1px solid rgba(168,224,16,.6);color:var(--ok);border-radius:4px;padding:3px 10px;font-weight:400}
 .top48 .mix i{font-style:normal;color:#9aa790}
+
+/* ほかのユースケース（小さいカード4枚・状態を正直に書き分ける） */
+.top48 .moreh{margin:44px 0 0;font-size:13px;font-weight:700;color:#c9d2bd;letter-spacing:.04em}
+.top48 .uc4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:14px;border-top:1px solid rgba(255,255,255,.22)}
+.top48 .uc4 a{display:flex;flex-direction:column;padding:20px 20px 4px 0;margin-right:20px;border-right:1px solid rgba(255,255,255,.12);color:#fff}
+.top48 .uc4 a:last-child{border-right:0;margin-right:0}
+.top48 .uc4 small{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-family:var(--mono);font-size:10.5px;color:#9aa790}
+.top48 .uc4 small em{font-style:normal;font-family:var(--sans);font-weight:700;font-size:10.5px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:1px 9px;color:#c9d2bd}
+.top48 .uc4 small em.on{background:var(--ok);border-color:var(--ok);color:#12140e}
+.top48 .uc4 b{font-size:17px;line-height:1.5;margin:10px 0 6px}
+.top48 .uc4 span{font-size:13px;color:#c9d2bd;line-height:1.75;flex:1}
+.top48 .uc4 i{align-self:flex-start;font-style:normal;font-weight:700;font-size:12.5px;margin-top:12px;border-bottom:2px solid var(--ok);padding-bottom:2px}
+@media(max-width:900px){.top48 .uc4{grid-template-columns:1fr 1fr}.top48 .uc4 a{border-right:0;margin-right:0;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:16px}}
