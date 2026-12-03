@@ -136,12 +136,9 @@ const postCoverHtml = (p: BlogPost): string => {
     : `<svg viewBox="0 0 ${COVER_WIDTH} ${COVER_HEIGHT}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${coverArtwork(p.category, p.slug)}</svg>`;
 };
 
+/* 最近の動きは、字の一覧で出す（2026-12-03。カードの絵は使わない）。日付・種類・題・矢印。 */
 const postCardHtml = (p: BlogPost, label: string): string =>
-  `<a href="${blogArticlePath(base, p.slug)}"><div class="card"><figure class="latimg">${postCoverHtml(p)}</figure><div class="cbody">
-        <div class="lb">${esc(label)}</div>
-        <b>${esc(clip(p.title, isJa ? 44 : 72))}</b>
-        <span>${esc(clip(firstSentence(p.abstract), isJa ? 54 : 116))}${latSep}${LAT.readPost}</span>
-      </div></div></a>`;
+  `<a href="${blogArticlePath(base, p.slug)}"><time>${esc(String(p.date).slice(0, 10))}</time><span>${esc(label)}</span><b>${esc(clip(p.title, 60))}</b><i>→</i></a>`;
 
 const latestHtml = [
   slot1 ? postCardHtml(slot1, LAT[slot1Label]) : "",

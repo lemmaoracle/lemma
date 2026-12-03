@@ -103,9 +103,10 @@
 <section class="sec cs2"><div class="wrap">
 <div class="cs2g">
 <div>
-<p class="cs2k"><b>導入事例</b><small>公共インフラ ・ 上下水道</small></p>
+<p class="cs2k"><b>導入事例</b><small>MizuDAkO</small></p>
 <h3>個人情報を明かさずに、住民の活動の記録を、証明つきで残す。</h3>
 <p class="cs2p">上下水道の運営管理に住民が参加する「MizuDAkO」（メタウォーターと共同開発）。水源の巡回などの活動を、誰がしたかを明かさないまま、確かな記録として残す仕組みを組み込んでいます。</p>
+<ul class="cs2c"><li>住民の名簿は、町の中に置いたまま</li><li>記録に残すのは、活動したことだけ</li><li>誰が参加したかは、Lemma に送らない</li></ul>
 <div class="cs2f"><div>共同開発<b>メタウォーター（東証 9551）</b></div><div>Lemma の組み込み<b>2026年8月〜</b></div></div>
 <p class="cs2l"><!--CASELINK--></p>
 </div>
@@ -184,15 +185,15 @@
 <p class="ucm"><span><b>ここに無いユースケースも、ご相談ください。</b>業務を伺って、証明の組み合わせからご提案します。</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9" target="_blank" rel="noopener">相談する →</a></p>
 </div></section>
 
-<!-- PRODUCTS -->
+<!-- PRODUCTS：いますぐ試せるもの -->
 <section class="sec pdark"><div class="wrap">
-<span class="slab">BUILT WITH LEMMA</span>
-<h2>この証明で、作った製品。</h2>
-<p class="lead">同じ API から生まれた製品です。そのまま使うことも、御社のシステムに組み込むこともできます。</p>
+<span class="slab">TRY IT</span>
+<h2>いますぐ、<em>試せます。</em></h2>
+<p class="lead">同じ証明で動いている製品です。触って確かめてから、御社のシステムへの組み込みをご相談いただけます。</p>
 <div class="pd">
-<a href="/ja/trust402/"><div class="pt"><small>エージェント決済 ・ 権限の証明</small><b>Trust402<i>オープンソース</i></b><span>AI エージェントが支払う前に、任された上限の内かを証明で確かめます。AGNTCon + MCPCon Japan 2026（The Linux Foundation）で発表。</span></div><div class="pv"><span class="k">const</span> proofFetch = <span class="f">wrapFetchWithProof</span>(fetch, options);<br><span class="c">// 証明が通らなければ、支払いは実行されない</span></div><div class="pg">Trust402 を見る →</div></a>
-<a href="https://dashboard.lemma.workers.dev" target="_blank" rel="noopener" class="hot"><div class="pt"><small>ログイン ・ 認証の証明</small><b>Seal<i class="try">いま試せます</i></b><span>証明でログインします。鍵もパスワードも、相手には送りません。Lemma のダッシュボードと CLUBS で、実際に動いています。</span></div><div class="pv"><span class="c">// 送るのは証明だけ。鍵は手元から出ない</span><br>circuitId: <span class="f">"seal-identity-v2.2"</span></div><div class="pg"><u class="pri">ダッシュボードで試す →</u><u>CLUBS で試す ↗</u></div></a>
-<a href="https://clubs.place/" target="_blank" rel="noopener"><div class="pt"><small>業務基盤 ・ 来歴の証明</small><b>CLUBS</b><span>日報や作業報告書に証明を付け、受け取った相手が自分で確かめられます。なりすましの依頼を止めるゲートも、ここに入っています。</span></div><div class="pv"><span class="c">// 証明つき記録 ・ Proof Gate</span><br>circuitId: <span class="f">"data-commitment-v1"</span></div><div class="pg"><u>CLUBS で試す ↗</u></div></a>
+<a href="https://trust402.lemma.workers.dev" target="_blank" rel="noopener" data-top-ev="top_try_trust402"><div class="pt"><small>エージェント決済 ・ 権限の証明</small><b>Trust402<i>オープンソース</i></b><span>AI エージェントが支払う前に、任された上限の内かを証明で確かめます。デモで、通る支払いと止まる支払いを試せます。</span></div><div class="pv"><span class="k">const</span> proofFetch = <span class="f">wrapFetchWithProof</span>(fetch, options);<br><span class="c">// 証明が通らなければ、支払いは実行されない</span></div><div class="pg"><u class="pri">デモを試す<s>↗</s></u></div></a>
+<a href="https://dashboard.lemma.workers.dev" target="_blank" rel="noopener" data-top-ev="top_try_seal"><div class="pt"><small>ログイン ・ 認証の証明</small><b>Seal</b><span>証明でログインします。鍵もパスワードも、相手には送りません。ダッシュボードのログインで、そのまま試せます。</span></div><div class="pv"><span class="c">// 送るのは証明だけ。鍵は手元から出ない</span><br>circuitId: <span class="f">"seal-identity-v2.2"</span></div><div class="pg"><u class="pri">ダッシュボードで試す<s>↗</s></u></div></a>
+<a href="https://clubs.place/" target="_blank" rel="noopener" data-top-ev="top_try_clubs"><div class="pt"><small>業務基盤 ・ 来歴の証明</small><b>CLUBS</b><span>日報や作業報告書に証明を付け、受け取った相手が自分で確かめられます。なりすましの依頼を止める Proof Gate も、ここで動いています。</span></div><div class="pv"><span class="c">// 証明つき記録 ・ Proof Gate</span><br>circuitId: <span class="f">"data-commitment-v1"</span></div><div class="pg"><u class="pri">CLUBS で試す<s>↗</s></u></div></a>
 </div>
 </div></section>
 
@@ -200,7 +201,7 @@
 <section class="sec alt"><div class="wrap">
 <span class="slab">LATEST</span>
 <h2>最近の動き</h2>
-<div class="lat3">
+<div class="latl">
 <!--LATEST-->
 </div>
 </div></section>
@@ -217,10 +218,14 @@
 </div>
 </div></section>
 
-<section class="cta"><div class="wrap">
-<h2>データを渡さずに、<em>確かめる仕組みへ。</em><br>まずは、ご相談ください。</h2>
+<section class="cta ctac"><div class="wrap">
+<div class="ctl">
+<h2>データを渡さずに、<em>確かめる仕組みへ。</em></h2>
 <div class="ctaline" aria-hidden="true"><i class="bar"></i><i class="head"></i></div>
-<p class="d">証明のあるものだけが、先へ進みます。業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。</p>
-<div class="row"><a class="btn lime" data-top-ev="top_cta_enterprise" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%82%BA%E7%9B%B8%E8%AB%87" target="_blank" rel="noopener">エンタープライズ相談　→</a></div>
-<p class="sm2">まずは30分ほどのご相談から ・ <a href="/ja/blog/lemma-oracle-specs/" style="color:#c6d0bb;border-bottom:1px solid rgba(255,255,255,.3)">仕様書を読む</a>　・　<a href="https://clubs.place/" target="_blank" rel="noopener" style="color:#c6d0bb;border-bottom:1px solid rgba(255,255,255,.3)">CLUBS で試す ↗</a></p>
+<p class="d">業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。</p>
+</div>
+<div class="ctr">
+<a class="btn lime" data-top-ev="top_cta_enterprise" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%82%BA%E7%9B%B8%E8%AB%87" target="_blank" rel="noopener"><span>エンタープライズ相談</span><i>→</i></a>
+<p class="sm2">まずは、30分ほどのご相談から。</p>
+</div>
 </div></section>

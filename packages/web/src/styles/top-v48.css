@@ -1126,3 +1126,65 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 @media(min-width:901px){
   .top48 .api3 .apt{position:sticky !important;top:96px;z-index:1}
 }
+
+/* 導入事例：面に入れて、中身を足す（3つのチェック・事実・ボタン）（2026-12-03） */
+.top48 .cs2g{background:var(--lite);border:1px solid var(--line);border-radius:12px;padding:48px 52px;grid-template-columns:1fr 430px !important;gap:56px !important;position:relative;overflow:hidden}
+.top48 .cs2g:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tx)}
+.top48 .cs2k{align-items:center !important;gap:12px !important;margin-bottom:16px !important}
+.top48 .cs2k b{font-size:12.5px !important;background:var(--tx);color:var(--ok);border-radius:999px;padding:5px 14px;letter-spacing:.04em;line-height:1.4}
+.top48 .cs2k small{font-family:var(--serif);font-size:15px !important;color:var(--tx) !important}
+.top48 .cs2 h3{font-family:var(--serif);font-size:clamp(22px,2.3vw,30px) !important;line-height:1.5 !important;letter-spacing:-.01em}
+.top48 .cs2p{font-size:15px !important;margin-top:14px !important}
+.top48 .cs2c{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.top48 .cs2c li{position:relative;padding-left:30px;font-size:14.5px;font-weight:700;line-height:1.6}
+.top48 .cs2c li:before{content:"✓";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#12140e;font-size:11px;display:flex;align-items:center;justify-content:center}
+.top48 .cs2f{margin-top:24px !important}
+.top48 .cs2l{margin-top:26px !important}
+.top48 .cs2l a{display:inline-flex;align-items:center;height:50px;padding:0 24px;border-radius:6px;background:var(--tx);color:#fff !important;border-bottom:0 !important;font-size:14.5px !important}
+.top48 .cs2l a:hover{background:#000}
+.top48 .cfig{zoom:.86 !important;background:#fff !important}
+/* 製品：「試せる」を前に。ボタンを主役にする */
+.top48 .pd>a{display:flex;flex-direction:column}
+.top48 .pd .pt{flex:1}
+.top48 .pd .pg{padding:18px 22px 22px !important;border-top:0 !important}
+.top48 .pd .pg u.pri{display:flex !important;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 22px;border-radius:6px;background:var(--ok) !important;color:#12140e !important;font-weight:700;font-size:15px;text-decoration:none;border:0 !important}
+.top48 .pd .pg u.pri s{text-decoration:none;width:36px;height:36px;border-radius:50%;background:#12140e;color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .2s}
+.top48 .pd>a:hover .pg u.pri s{transform:translate(2px,-2px)}
+.top48 .pd>a{transition:transform .2s,box-shadow .2s}
+.top48 .pd>a:hover{transform:translateY(-3px);box-shadow:0 24px 44px -24px rgba(0,0,0,.7)}
+/* 最近の動き：字の一覧 */
+.top48 .latl{margin-top:28px;border-top:2px solid var(--tx)}
+.top48 .latl a{display:grid;grid-template-columns:110px 96px 1fr 28px;gap:20px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);color:var(--tx);transition:background .2s,padding .2s}
+.top48 .latl a:hover{background:#fff;padding-left:12px}
+.top48 .latl time{font-family:var(--mono);font-size:12px;color:var(--mu)}
+.top48 .latl span{font-size:11.5px;font-weight:700;color:var(--mu);border:1px solid var(--line);border-radius:999px;padding:2px 10px;justify-self:start;background:#fff}
+.top48 .latl b{font-size:16px;line-height:1.6;font-weight:700}
+.top48 .latl i{font-style:normal;font-weight:700}
+@media(max-width:900px){
+  .top48 .cs2g{grid-template-columns:1fr !important;padding:26px 20px !important;gap:26px !important}
+  .top48 .cfig{zoom:1 !important}
+  .top48 .latl a{grid-template-columns:auto 1fr;gap:6px 12px}
+  .top48 .latl b{grid-column:1 / -1}
+  .top48 .latl i{display:none}
+}
+
+/* 締め：小さな帯に（左に言葉、右にボタン）。出ていくリンクは置かない（2026-12-03） */
+.top48 .cta.ctac{padding:64px 0 !important;text-align:left !important}
+.top48 .cta.ctac .wrap{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
+.top48 .cta.ctac h2{font-size:clamp(24px,2.6vw,34px) !important;line-height:1.42 !important;margin:0 !important;text-align:left}
+.top48 .cta.ctac .ctaline{margin:16px 0 0 !important;width:120px}
+.top48 .cta.ctac .d{margin:16px 0 0 !important;max-width:36em;text-align:left;font-size:15px}
+.top48 .cta.ctac .ctr{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.top48 .cta.ctac .ctr .btn{display:flex !important;align-items:center;justify-content:space-between;gap:24px;height:60px;padding:0 10px 0 28px !important;min-width:300px;font-size:16px !important;border-radius:6px}
+.top48 .cta.ctac .ctr .btn i{font-style:normal;width:42px;height:42px;border-radius:50%;background:#12140e;color:var(--ok);display:flex;align-items:center;justify-content:center}
+.top48 .cta.ctac .sm2{margin:0 !important;text-align:center;font-size:12.5px;color:#aab59e}
+/* 導入事例：事実は2つ・題は少し小さく */
+.top48 .cs2 h3{font-size:clamp(21px,2.1vw,27px) !important}
+.top48 .cs2f div{white-space:nowrap}
+/* 製品：ボタンは幅いっぱい */
+.top48 .pd .pg{display:block !important}
+.top48 .pd .pg u.pri{width:100%;box-sizing:border-box}
+@media(max-width:900px){.top48 .cta.ctac .wrap{grid-template-columns:1fr;gap:26px}.top48 .cta.ctac .ctr .btn{min-width:0}.top48 .cs2f div{white-space:normal}}
+.top48 .cta.ctac .wrap{display:grid !important;grid-template-columns:minmax(0,1fr) 320px !important;gap:56px !important;align-items:center !important;max-width:1080px !important;text-align:left !important}
+.top48 .cta.ctac .ctl,.top48 .cta.ctac .ctr{min-width:0}
+@media(max-width:900px){.top48 .cta.ctac .wrap{grid-template-columns:1fr !important;gap:26px !important}}
