@@ -1,0 +1,120 @@
+---
+/**
+ * トップページ v48 — `/ja/`（JA）。EN（`/`）は v47 のまま。
+ *
+ * 見本「案12」（2026-12-03）から起こした。v47 と同じ fragment
+ * （config/top-v48.ja.html）＋ scoped CSS（styles/top-v48.css, .top48）方式。
+ * ナビ・フッターは共通コンポーネント。
+ *
+ *   - 数字の枠は、表示のたびに GET /v1/counters。失敗時は推定で埋めない（v47 と同じ表記）。
+ *   - 検証センターの帯と「実際の証明を見る」は、為替フィードの最新の docHash を取り、
+ *     /verify/?doc= に埋める。取れないときは /verify/ のまま。
+ *   - 5つの証明の切り替えは CSS だけ（radio）。動きは図とコードの中だけ。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import HubSpotDrawer from "../components/HubSpotDrawer.astro";
+import bodyJa from "../config/top-v48.ja.html?raw";
+import "../styles/top-v48.css";
+
+export interface TopV48TemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+
+const { locale, t, base } = Astro.props as TopV48TemplateProps;
+
+/* 導入事例の帯（v47 と同じ記事・同じ文）。 */
+const caseBarHtml = `<div class="cband"><div class="wrap"><b>導入事例</b><small>2026.08.05</small><a href="${base}/blog/metawater-mizudako-resident-record-proof/" data-top-ev="top_case_bar">上下水道の住民参加の現場で、住民の活動記録を、個人情報を出さずに証明 →</a></div></div>`;
+
+const body = bodyJa.replace("<!--CASEBAR-->", caseBarHtml);
+
+const API_BASE = "https://workers.lemma.workers.dev/v1";
+const VERIFY_PATH = `${base}/verify/`;
+const PERR = "レジストリに到達できません。推定値では埋めません。";
+
+const metaTitle = "Lemma｜データを渡さずに、本物を証明する基盤";
+const metaDescription =
+  "Lemma は、情報の真正性を証明する基盤です。原本も個人情報も手元に置いたまま、ゼロ知識証明で「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策と、持たないデータ基盤を、御社のシステムに。来歴・認証・権限・推論・属性の5つの証明。";
+const ogDescription =
+  "見せずに、確かめる。渡すのは、証明だけ。原本も個人情報も、手元に置いたまま。証明があると、実行の前に照合できます。";
+---
+
+<Layout
+  locale={locale}
+  metaType="home"
+  title={metaTitle}
+  description={metaDescription}
+  ogDescription={ogDescription}
+  ogImage={`https://lemma.frame00.com/og/home/${locale}.png`}
+>
+  <Navigation locale={locale} t={t.nav} base={base} />
+  <HubSpotDrawer />
+  <main class="top48" set:html={body} />
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+
+  <script is:inline define:vars={{ API_BASE, VERIFY_PATH, PERR }}>
+    (function () {
+      /* 入口が押された数を GA へ（DESIGN.md「トップのファーストビュー」） */
+      document.querySelectorAll("[data-top-ev]").forEach(function (a) {
+        a.addEventListener("click", function () {
+          if (typeof window.gtag !== "function") return;
+          window.gtag("event", a.getAttribute("data-top-ev"), { destination: a.getAttribute("href") });
+        });
+      });
+
+      var $ = function (id) { return document.getElementById(id); };
+      var fmt = function (n) { return Number(n).toLocaleString("ja-JP"); };
+      var setBar = function (el, part, whole) {
+        if (!el || !whole) return;
+        var pct = Math.max(2, Math.min(100, (part / whole) * 100));
+        el.style.setProperty("--w", pct.toFixed(1) + "%");
+      };
+
+      /* 数字の枠：GET /v1/counters。失敗したら、推定で埋めない。 */
+      fetch(API_BASE + "/counters", { headers: { accept: "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(function (j) {
+          var v = j && j.verified, is = j && j.issued;
+          if (!v || typeof v.count !== "number") throw new Error("shape");
+          $("t48-v").textContent = fmt(v.count);
+          var by = {};
+          (v.bySource || []).forEach(function (s) { by[s.source] = s.count; });
+          var feeds = (by["feeds"] || 0) + (by["jp-holidays"] || 0) + (by["jp-postal-codes"] || 0);
+          var api = by["api_verify"] || 0;
+          $("t48-n1").textContent = fmt(feeds); setBar($("t48-b1"), feeds, v.count);
+          $("t48-n2").textContent = fmt(api); setBar($("t48-b2"), api, v.count);
+          if (is && typeof is.count === "number") { $("t48-n3").textContent = fmt(is.count); setBar($("t48-b3"), is.count, v.count); }
+          if (v.updatedAt) {
+            var d = new Date(v.updatedAt);
+            if (!isNaN(d.getTime())) {
+              $("t48-up").textContent = "最終更新 " + d.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+            }
+          }
+        })
+        .catch(function () {
+          $("t48-v").textContent = "———";
+          $("t48-up").textContent = PERR;
+          var live = $("t48-live"); if (live) { live.textContent = "OFFLINE"; live.classList.add("off"); }
+        });
+
+      /* 検証センターの帯：為替フィードの最新の記録。取れなければ、リンクは /verify/ のまま。 */
+      fetch(API_BASE + "/suites/feeds/forex/composite/latest", { headers: { accept: "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(function (j) {
+          var h = String((j && j.docHash) || "");
+          if (!/^0x[0-9a-f]{16,}$/i.test(h)) throw new Error("shape");
+          var rec = $("t48-rec");
+          if (rec) rec.textContent = h.slice(0, 18) + "…" + h.slice(-14) + "　" + String(j.schema || "") + "　" + String(j.createdAt || "").slice(0, 16) + " UTC";
+          var href = VERIFY_PATH + "?doc=" + encodeURIComponent(h);
+          [].forEach.call(document.querySelectorAll(".js-doclink"), function (a) { a.setAttribute("href", href); });
+        })
+        .catch(function () {
+          var rec = $("t48-rec"); if (rec) rec.textContent = PERR;
+        });
+    })();
+  </script>
+</Layout>
