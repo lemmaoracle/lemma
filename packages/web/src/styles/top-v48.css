@@ -877,3 +877,21 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .ucl .uk code{font-family:var(--mono);font-size:11.5px;color:#9aa790}
 .top48 .ucl a>i{font-style:normal;justify-self:end;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#12140e;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 @media(max-width:900px){.top48 .ucl a{grid-template-columns:40px 1fr 24px;gap:14px}.top48 .ucl .uk{display:none}}
+
+/* ほかのユースケース：横に4つ。それぞれが行き先へのリンク。乗せた1つを明るく塗る（2026-12-03） */
+.top48 .ucr{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04)}
+.top48 .ucr a{display:flex;flex-direction:column;min-height:220px;padding:22px 22px 20px;border-right:1px solid rgba(255,255,255,.12);color:#fff;position:relative;transition:background .22s,color .22s}
+.top48 .ucr a:last-child{border-right:0}
+.top48 .ucr a:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--ok);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.top48 .ucr small{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:#9aa790}
+.top48 .ucr b{font-size:19px;line-height:1.45;margin:16px 0 10px;letter-spacing:-.01em}
+.top48 .ucr em{font-style:normal;font-size:13px;line-height:1.8;color:#c9d2bd;flex:1}
+.top48 .ucr i{font-style:normal;display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:12.5px;font-weight:700}
+.top48 .ucr i u{text-decoration:none}
+.top48 .ucr i s{text-decoration:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;transition:background .22s,color .22s,border-color .22s}
+.top48 .ucr a:hover{background:#f8f8f6;color:#12140e}
+.top48 .ucr a:hover:before{transform:scaleX(1)}
+.top48 .ucr a:hover small{color:var(--ok-light)}
+.top48 .ucr a:hover em{color:var(--mu)}
+.top48 .ucr a:hover i s{background:#12140e;border-color:#12140e;color:var(--ok)}
+@media(max-width:900px){.top48 .ucr{grid-template-columns:1fr 1fr}.top48 .ucr a{border-bottom:1px solid rgba(255,255,255,.12);min-height:0}}
