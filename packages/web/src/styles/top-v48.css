@@ -741,3 +741,18 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .sec{border-top:1px solid var(--line)}
 .top48 .sec.pdark{border-top:0}
 .top48 .ev3 small,.top48 .vf3 small{color:var(--tx)}
+
+/* 配分の見直し（2026-12-03）：見せる面（ソリューション）は墨、読む面は白。 */
+.top48 .sec.sdark{background:#141915;border-top:0;position:relative}
+.top48 .sec.sdark+.sec.sdark{border-top:1px solid rgba(255,255,255,.09)}
+.top48 .sec.sdark:before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.045) 1.2px,transparent 1.2px) 0 0/34px 34px;pointer-events:none}
+.top48 .sec.sdark .wrap{position:relative}
+.top48 .sec.sdark h2{color:#fff}
+.top48 .sec.sdark h2 em{color:var(--ok)}
+.top48 .sec.sdark .lead{color:#d9dfd0}
+.top48 .sec.sdark .slab{color:#c9d2bd}
+.top48 .sec.sdark .pill{background:rgba(255,255,255,.1) !important;color:#e8ecdf !important}
+.top48 .sec.sdark .pill.g{background:var(--ok) !important;color:#12140e !important}
+.top48 .sec.sdark .more{color:#fff}
+.top48 .sec.sdark .fig{border-color:transparent;box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
+.top48 .case{border-top:1px solid rgba(255,255,255,.09)}
