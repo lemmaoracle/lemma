@@ -30,10 +30,46 @@ const bodies = import.meta.glob("../config/usecases-v48/*.ja.html", {
 }) as Record<string, string>;
 const body = bodies[`../config/usecases-v48/${slug}.ja.html`];
 if (!body) throw new Error(`usecases-v48: no fragment for ${slug}`);
-const [title, description] = (meta as Record<string, [string, string]>)[slug];
+const m = (meta as Record<string, { name: string; title: string; description: string; ogTitle: string; ogDescription: string }>)[slug];
+if (!m) throw new Error(`usecases-v48: no meta for ${slug}`);
+const SITE = "https://lemma.frame00.com";
+const pagePath = `/solutions/${slug}/`;
+const pageUrl = `${SITE}${base}${pagePath}`;
+/* 画面に出ている事実だけを入れる（パンくずと、このページそのもの）。 */
+const jsonLd = [
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Lemma", item: `${SITE}${base}/` },
+      { "@type": "ListItem", position: 2, name: "ユースケース", item: `${SITE}${base}/#usecases` },
+      { "@type": "ListItem", position: 3, name: m.name, item: pageUrl },
+    ],
+  },
+  {
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: m.title,
+    description: m.description,
+    inLanguage: "ja",
+    isPartOf: { "@id": `${SITE}/#website` },
+    publisher: { "@id": `${SITE}/#organization` },
+  },
+];
 ---
 
-<Layout locale={locale} title={title} description={description}>
+<Layout
+  locale={locale}
+  metaType="page"
+  pagePath={pagePath}
+  localesAvailable={["ja"]}
+  title={m.title}
+  description={m.description}
+  ogTitle={`${m.ogTitle}｜Lemma`}
+  ogDescription={m.ogDescription}
+  ogImage={`${SITE}/og/solutions/${slug}.png`}
+  jsonLd={jsonLd}
+>
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
   <main class="uc48" set:html={body} />

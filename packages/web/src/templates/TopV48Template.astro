@@ -167,17 +167,42 @@ const API_BASE = "https://workers.lemma.workers.dev/v1";
 const VERIFY_PATH = `${base}/verify/`;
 const PERR = "レジストリに到達できません。推定値では埋めません。";
 
-const metaTitle = "Lemma｜データを渡さずに、本物を証明する基盤";
+const metaTitle = "Lemma｜ゼロ知識証明で、情報の真正性を証明する基盤";
+const ogTitle = "見せずに、確かめる。渡すのは、証明だけ。｜Lemma";
 const metaDescription =
-  "Lemma は、情報の真正性を証明する基盤です。原本も個人情報も手元に置いたまま、ゼロ知識証明で「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策と、持たないデータ基盤を、御社のシステムに。来歴・認証・権限・推論・属性の5つの証明。";
+  "Lemma は、ゼロ知識証明で情報の真正性を証明する基盤です。原本も個人情報も手元に置いたまま、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策、持たないデータ基盤（データレス）、AI エージェントの権限などに。来歴・認証・権限・推論・属性の5つの証明。";
 const ogDescription =
-  "見せずに、確かめる。渡すのは、証明だけ。原本も個人情報も、手元に置いたまま。証明があると、実行の前に照合できます。";
+  "原本も個人情報も、手元に置いたまま。ゼロ知識証明で、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策と、持たないデータ基盤に。";
+/* 画面に出ているユースケース6つ（主役2つ＋ほかの4つ）を、一覧として渡す。 */
+const SITE = "https://lemma.frame00.com";
+const UC: ReadonlyArray<[string, string]> = [
+  ["impersonation", "なりすまし対策"],
+  ["dataless", "持たないデータ基盤"],
+  ["agent-authority", "AI エージェントの権限"],
+  ["attribute-check", "本人・年齢・資格の確認"],
+  ["origin-check", "公式発信の発信元の確認"],
+  ["record-proof", "記録・書類の証明"],
+];
+const jsonLd = [
+  {
+    "@type": "ItemList",
+    name: "Lemma のユースケース",
+    itemListElement: UC.map(([slug, name], n) => ({
+      "@type": "ListItem",
+      position: n + 1,
+      name,
+      url: `${SITE}${base}/solutions/${slug}/`,
+    })),
+  },
+];
 ---
 
 <Layout
   locale={locale}
   metaType="home"
   title={metaTitle}
+  ogTitle={ogTitle}
+  jsonLd={jsonLd}
   description={metaDescription}
   ogDescription={ogDescription}
   ogImage={`https://lemma.frame00.com/og/home/${locale}.png`}
