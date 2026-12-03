@@ -949,3 +949,8 @@ body:has(main.top48) .lemma-brand-bar{display:none}
   .top48 .soc .fig,.top48 .soc:nth-child(even) .fig{order:1;padding:20px 16px 0 !important;min-height:0}
   .top48 .so2{gap:48px}
 }
+
+/* 並べ替え（2026-12-03）：「実行の前に照合」をユースケースの前へ。ユースケースの2段は少し詰める */
+.top48 .so2{gap:56px !important;margin-top:44px !important}
+.top48 .soc .fig,.top48 .cfig{min-height:400px !important}
+.top48 .sec.sdark{padding-top:76px;padding-bottom:72px}

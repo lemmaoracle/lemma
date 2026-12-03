@@ -31,6 +31,29 @@
 <a class="go js-doclink" data-top-ev="top_verify_center" href="/ja/verify/">この記録を開く →</a>
 </div></section>
 
+<!-- VERIFY -->
+<section class="sec vf"><div class="wrap">
+<span class="slab">WHY LEMMA</span>
+<h2>証明があると、<br><em>実行の前に照合できます。</em></h2>
+<p class="lead">見た目や文面で判断するのではなく、決めた条件に合っているかを、証明で照らし合わせます。あとからログで調べるのではなく、動く前に。</p>
+<div class="vf3">
+<div><div class="t"><small>01</small><b>本人からのものか</b><p>登録された担当者や持ち主が出した依頼かを、照合します。本物そっくりの文面でも、証明が無ければ分かります。</p></div>
+<div class="g ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#12140e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="22" r="10"/><path d="M8 54c0-10 8-17 18-17 4 0 7 1 10 3"/><g class="bd"><circle cx="46" cy="44" r="12" fill="#a8e010" stroke="#12140e"/><path class="ck" pathLength="1" d="M40.5 44.5l4 4 7-8"/></g></svg><span>証明のある本人だけを通す</span></div></div>
+<div><div class="t"><small>02</small><b>任せた範囲の内か</b><p>役割・上限・期限を超えていないかを、照合します。AI エージェントに、鍵を丸ごと渡す必要はありません。</p></div>
+<div class="g" aria-hidden="true"><div class="chk3">
+<div><span>役割</span><span class="rl">購買の担当者</span><em>✓</em></div>
+<div><span>上限</span><i class="tk" data-l="上限" style="--m:72%"><b style="--w:46%"></b></i><em>✓</em></div>
+<div><span>期限</span><i class="tk" data-l="期限" style="--m:84%"><b style="--w:60%"></b></i><em>✓</em></div>
+</div></div></div>
+<div><div class="t"><small>03</small><b>最新で、変わっていないか</b><p>承認された最新の資料か、出したときのままかを、照合します。原本を預けずに、指紋と証明で確かめます。</p></div>
+<div class="g" aria-hidden="true">
+<div class="vers"><div class="ver old"><b>第1版</b>古い版<code>0x91c2…</code></div><div class="ver old"><b>第2版</b>古い版<code>0x4e07…</code></div><div class="ver cur"><b>第3版</b>承認済み<code>0xf8c3…</code></div></div>
+<div class="verf"><span>AI が使った資料　<code style="font-family:var(--mono);font-weight:400">0xf8c3…</code></span><span class="chip p">一致 ・ 通す</span></div>
+</div></div>
+</div>
+<p class="vfnote">合うものは、<b>人の確認を待たずに次の工程へ</b>。合わないものは、進む前に、理由の記録つきで止められます。</p>
+</div></section>
+
 <!-- SOLUTIONS：2つを1つの節に並べる（上の画面と同じ「左に字・右に絵」をくり返さない） -->
 <section class="sec sdark" id="usecases"><div class="wrap">
 <span class="slab">USE CASES</span>
@@ -111,29 +134,6 @@
 <div class="apil"><span>POST /v1/documents</span><i>{ docHash }</i><i>→</i><b>個人情報は送らない</b></div>
 </div>
 </div>
-</div></section>
-
-<!-- VERIFY -->
-<section class="sec vf"><div class="wrap">
-<span class="slab">WHY LEMMA</span>
-<h2>証明があると、<br><em>実行の前に照合できます。</em></h2>
-<p class="lead">見た目や文面で判断するのではなく、決めた条件に合っているかを、証明で照らし合わせます。あとからログで調べるのではなく、動く前に。</p>
-<div class="vf3">
-<div><div class="t"><small>01</small><b>本人からのものか</b><p>登録された担当者や持ち主が出した依頼かを、照合します。本物そっくりの文面でも、証明が無ければ分かります。</p></div>
-<div class="g ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#12140e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="22" r="10"/><path d="M8 54c0-10 8-17 18-17 4 0 7 1 10 3"/><g class="bd"><circle cx="46" cy="44" r="12" fill="#a8e010" stroke="#12140e"/><path class="ck" pathLength="1" d="M40.5 44.5l4 4 7-8"/></g></svg><span>証明のある本人だけを通す</span></div></div>
-<div><div class="t"><small>02</small><b>任せた範囲の内か</b><p>役割・上限・期限を超えていないかを、照合します。AI エージェントに、鍵を丸ごと渡す必要はありません。</p></div>
-<div class="g" aria-hidden="true"><div class="chk3">
-<div><span>役割</span><span class="rl">購買の担当者</span><em>✓</em></div>
-<div><span>上限</span><i class="tk" data-l="上限" style="--m:72%"><b style="--w:46%"></b></i><em>✓</em></div>
-<div><span>期限</span><i class="tk" data-l="期限" style="--m:84%"><b style="--w:60%"></b></i><em>✓</em></div>
-</div></div></div>
-<div><div class="t"><small>03</small><b>最新で、変わっていないか</b><p>承認された最新の資料か、出したときのままかを、照合します。原本を預けずに、指紋と証明で確かめます。</p></div>
-<div class="g" aria-hidden="true">
-<div class="vers"><div class="ver old"><b>第1版</b>古い版<code>0x91c2…</code></div><div class="ver old"><b>第2版</b>古い版<code>0x4e07…</code></div><div class="ver cur"><b>第3版</b>承認済み<code>0xf8c3…</code></div></div>
-<div class="verf"><span>AI が使った資料　<code style="font-family:var(--mono);font-weight:400">0xf8c3…</code></span><span class="chip p">一致 ・ 通す</span></div>
-</div></div>
-</div>
-<p class="vfnote">合うものは、<b>人の確認を待たずに次の工程へ</b>。合わないものは、進む前に、理由の記録つきで止められます。</p>
 </div></section>
 
 <!-- API -->
