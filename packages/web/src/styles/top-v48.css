@@ -801,3 +801,10 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .soc .apil{white-space:nowrap;overflow:hidden;font-size:11px}
 .top48 .rtab .rf b{font-size:12.5px;white-space:nowrap}
 .top48 .cs2 h3{font-weight:700}
+
+/* ユースケース＝API を組み合わせたパッケージ（2026-12-03）：どの証明を組んだかを見せる */
+.top48 .sec.sdark .shl{margin-top:14px;max-width:38em}
+.top48 .mix{margin:18px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.top48 .mix small{font-family:var(--sans);font-size:11.5px;color:#9aa790;margin-right:6px}
+.top48 .mix b{border:1px solid rgba(168,224,16,.6);color:var(--ok);border-radius:4px;padding:3px 10px;font-weight:400}
+.top48 .mix i{font-style:normal;color:#9aa790}
