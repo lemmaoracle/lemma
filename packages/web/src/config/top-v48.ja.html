@@ -31,15 +31,12 @@
 <a class="go js-doclink" data-top-ev="top_verify_center" href="/ja/verify/">この記録を開く →</a>
 </div></section>
 
-<!-- 01 -->
-<section class="sec sdark"><div class="wrap so">
-<div>
-<span class="slab">SOLUTION 01　なりすまし対策</span>
-<h2><span style="white-space:nowrap">本物そっくりの依頼を、</span><br><em style="white-space:nowrap">実行の直前で止める。</em></h2>
-<p class="lead">「登録された本人が、任された範囲で出した依頼か」を、お金や大事な情報が動く前に、証明で確かめます。</p>
-<p style="margin:18px 0 0"><span class="pill">送金 ・ 振込先の変更 ・ 権限の操作</span><span class="pill g">CLUBS の Proof Gate で実証済み</span></p>
-<a class="more" data-top-ev="top_sol_spoof" href="https://tally.so/r/EkBqDX?source=top_spoof">なりすまし対策を相談する →</a>
-</div>
+<!-- SOLUTIONS：2つを1つの節に並べる（上の画面と同じ「左に字・右に絵」をくり返さない） -->
+<section class="sec sdark"><div class="wrap">
+<span class="slab">SOLUTIONS</span>
+<h2 class="sh">御社のシステムに入れる、<em>2つのソリューション。</em></h2>
+<div class="so2">
+<div class="soc">
 <div class="fig">
 <div class="stk">
 <div class="pc bk"><div class="ph">送金指示<small>承認待ち</small></div><div class="pr"><b>B社</b></div><div class="pr"><b>1,280,000 円</b></div><div class="pr"><b>代表者</b></div></div>
@@ -48,10 +45,15 @@
 </div>
 <div class="apil"><span>POST /v1/proofs/verify</span><i>account-change-v1</i><i>→</i><b>{ "valid": false }</b></div>
 </div>
-</div></section>
-
-<!-- 02 -->
-<section class="sec sdark"><div class="wrap so rev">
+<div class="sot">
+<span class="slab">SOLUTION 01　なりすまし対策</span>
+<h2><span style="white-space:nowrap">本物そっくりの依頼を、</span><br><em style="white-space:nowrap">実行の直前で止める。</em></h2>
+<p class="lead">「登録された本人が、任された範囲で出した依頼か」を、お金や大事な情報が動く前に、証明で確かめます。</p>
+<p style="margin:18px 0 0"><span class="pill">送金 ・ 振込先の変更 ・ 権限の操作</span><span class="pill g">CLUBS の Proof Gate で実証済み</span></p>
+<a class="more" data-top-ev="top_sol_spoof" href="https://tally.so/r/EkBqDX?source=top_spoof">なりすまし対策を相談する →</a>
+</div>
+</div>
+<div class="soc">
 <div class="fig">
 <div class="stk">
 <div class="pc bk"><div class="ph">会員データベース<small>御社の中 ・ そのまま</small></div><div class="pr"><b>生年月日　••••••••</b></div><div class="pr"><b>住所　••••••••</b></div><div class="pr"><b>資格の番号　••••••••</b></div></div>
@@ -60,32 +62,36 @@
 </div>
 <div class="apil"><span>POST /v1/documents</span><i>{ docHash, commitments }</i><i>→</i><b>原本は送らない</b></div>
 </div>
-<div>
+<div class="sot">
 <span class="slab">SOLUTION 02　持たないデータ基盤</span>
 <h2>預からずに、<br><em style="white-space:nowrap">条件だけを確かめる。</em></h2>
 <p class="lead">原本は手元に置いたまま。相手に渡るのは、「条件を満たす」という事実だけです。持たないことを、設計から。</p>
-<p style="margin:18px 0 0"><span class="pill" style="background:#fff">本人確認 ・ 資格 ・ 取引先への開示</span><span class="pill g">公共インフラの現場に導入</span></p>
+<p style="margin:18px 0 0"><span class="pill">本人確認 ・ 資格 ・ 取引先への開示</span><span class="pill g">公共インフラの現場に導入</span></p>
 <a class="more" data-top-ev="top_sol_dataless" href="https://tally.so/r/EkBqDX?source=top_dataless">持たないデータ基盤を相談する →</a>
+</div>
+</div>
 </div>
 </div></section>
 
-<!-- CASE -->
-<section class="case"><div class="wrap">
+<!-- CASE：導入事例（小さめ・白い面） -->
+<section class="sec cs2"><div class="wrap">
+<div class="cs2g">
 <div>
-<span class="slab">CASE　公共インフラ</span>
-<h2>個人情報を明かさずに、<br>住民の活動の記録を、<br><em>証明つきで残す。</em></h2>
-<p>上下水道の運営管理に住民が参加する「MizuDAkO」（メタウォーターと共同開発）。水源の巡回などの活動を、誰がしたかを明かさないまま、確かな記録として残す仕組みを組み込んでいます。</p>
-<div class="cfacts"><div>分野<b>上下水道 ・ 公共インフラ</b></div><div>共同開発<b>メタウォーター（東証 9551）</b></div><div>Lemma の組み込み<b>2026年8月〜</b></div></div>
-<p class="clinks"><!--CASELINK--><a href="https://prerelease.clubs.place/verify?doc=0xbb0b0e86a28e9734b267c98badc81f597e55f8e85624e59516eb5ce36eb9c235&amp;kind=activity" target="_blank" rel="noopener" data-top-ev="top_case_verify">活動の記録を検証する ↗<small>検証環境の記録</small></a></p>
+<p class="cs2k"><b>導入事例</b><small>公共インフラ ・ 上下水道</small></p>
+<h3>個人情報を明かさずに、住民の活動の記録を、証明つきで残す。</h3>
+<p class="cs2p">上下水道の運営管理に住民が参加する「MizuDAkO」（メタウォーターと共同開発）。水源の巡回などの活動を、誰がしたかを明かさないまま、確かな記録として残す仕組みを組み込んでいます。</p>
+<div class="cs2f"><div>共同開発<b>メタウォーター（東証 9551）</b></div><div>Lemma の組み込み<b>2026年8月〜</b></div></div>
+<p class="cs2l"><!--CASELINK--><a href="https://prerelease.clubs.place/verify?doc=0xbb0b0e86a28e9734b267c98badc81f597e55f8e85624e59516eb5ce36eb9c235&amp;kind=activity" target="_blank" rel="noopener" data-top-ev="top_case_verify">活動の記録を検証する ↗<small>検証環境の記録</small></a></p>
 </div>
-<div class="arec">
-<div class="ah"><div><b>活動の記録</b><small>MizuDAkO</small></div><span class="pill ok">✓ 証明つき</span></div>
-<div class="ar"><span>活動</span><b>水源の巡回</b></div>
-<div class="ar"><span>参加した住民</span><b class="h">••••••••</b></div>
-<div class="ar"><span>連絡先</span><b class="h">••••••••</b></div>
-<div class="ar"><span>記録</span><b>ブロックチェーンに登録</b></div>
-<div class="af">活動したことは確かめられる。誰かは、明かさない。</div>
-<a class="atx" href="https://sepolia.basescan.org/tx/0xc482f9aa7c4d3162d50fae39a89fd15f0a206c4507623d97cb553ad2e2acd551" target="_blank" rel="noopener">0xc482f9aa…acd551　チェーン上の記録を見る ↗<small>検証環境 ・ テストネット</small></a>
+<div class="rtab">
+<div class="rh"><b>住民の活動の記録</b><small>MizuDAkO ・ 表示は例です</small></div>
+<div class="rr hd"><span>活動</span><span>参加した住民</span><span>連絡先</span><span>証明</span></div>
+<div class="rr"><span>水源の巡回</span><b class="h">●●　●●</b><b class="h">●●●-●●●●</b><em>✓ 証明つき</em></div>
+<div class="rr"><span>水源の巡回</span><b class="h">●●●　●●</b><b class="h">●●●-●●●●</b><em>✓ 証明つき</em></div>
+<div class="rr"><span>水源の巡回</span><b class="h">●●　●●●</b><b class="h">●●●-●●●●</b><em>✓ 証明つき</em></div>
+<div class="rr"><span>水源の巡回</span><b class="h">●●　●●</b><b class="h">●●●-●●●●</b><em>✓ 証明つき</em></div>
+<div class="rf"><b>活動したことは確かめられる。誰かは、明かさない。</b><a href="https://sepolia.basescan.org/tx/0xc482f9aa7c4d3162d50fae39a89fd15f0a206c4507623d97cb553ad2e2acd551" target="_blank" rel="noopener">チェーン上の記録 ↗<small>テストネット</small></a></div>
+</div>
 </div>
 </div></section>
 
