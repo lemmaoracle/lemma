@@ -740,3 +740,15 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .sec.sdark .more{color:#fff}
 .top48 .sec.sdark .fig{border-color:transparent;box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
 .top48 .case{border-top:1px solid rgba(255,255,255,.09)}
+
+/* 墨の面に光を足す（2026-12-03）：地を少し持ち上げ、絵の後ろに黄緑の光、上の端に細い光の線。 */
+.top48 .sec.sdark{background:
+  radial-gradient(46% 70% at 76% 46%,rgba(168,224,16,.17),transparent 68%),
+  radial-gradient(60% 80% at 0% 0%,rgba(255,255,255,.06),transparent 60%),
+  linear-gradient(172deg,#252d26,#1a201b 60%,#161b17)}
+.top48 .sec.sdark+.sec.sdark{background:
+  radial-gradient(46% 70% at 24% 50%,rgba(168,224,16,.17),transparent 68%),
+  radial-gradient(60% 80% at 100% 0%,rgba(255,255,255,.06),transparent 60%),
+  linear-gradient(188deg,#252d26,#1a201b 60%,#161b17);border-top:0}
+.top48 .sec.sdark:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,224,16,.55) 30%,rgba(168,224,16,.55) 70%,transparent);opacity:.6}
+.top48 .sec.sdark .fig{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 90px -10px rgba(168,224,16,.28),0 30px 70px -30px rgba(0,0,0,.7)}
