@@ -752,3 +752,13 @@ body:has(main.top48) .lemma-brand-bar{display:none}
   linear-gradient(188deg,#252d26,#1a201b 60%,#161b17);border-top:0}
 .top48 .sec.sdark:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,224,16,.55) 30%,rgba(168,224,16,.55) 70%,transparent);opacity:.6}
 .top48 .sec.sdark .fig{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 90px -10px rgba(168,224,16,.28),0 30px 70px -30px rgba(0,0,0,.7)}
+
+/* 濃い面を1つのトーンに（2026-12-03）：チャコールグレーをやめ、墨＋黄緑の光にそろえる。
+   面ごとに、光の位置だけを変える。 */
+.top48 .hero,.top48 .case,.top48 .cta,.top48 .sec.pdark{background:linear-gradient(172deg,#252d26,#1a201b 60%,#161b17) !important}
+.top48 .hero:before{background:radial-gradient(48% 78% at 80% 44%,rgba(168,224,16,.2),transparent 68%),radial-gradient(60% 80% at 0% 0%,rgba(255,255,255,.07),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1.2px,transparent 1.2px) 0 0/34px 34px !important}
+.top48 .case:before{background:radial-gradient(44% 72% at 78% 50%,rgba(168,224,16,.17),transparent 68%),radial-gradient(60% 80% at 0% 100%,rgba(255,255,255,.05),transparent 60%),radial-gradient(rgba(255,255,255,.045) 1.2px,transparent 1.2px) 0 0/34px 34px !important}
+.top48 .cta:before{background:radial-gradient(52% 90% at 50% 100%,rgba(168,224,16,.2),transparent 66%),radial-gradient(rgba(255,255,255,.05) 1.2px,transparent 1.2px) 0 0/34px 34px !important}
+.top48 .sec.pdark:before{background:radial-gradient(70% 60% at 50% 0%,rgba(168,224,16,.13),transparent 66%),radial-gradient(rgba(255,255,255,.045) 1.2px,transparent 1.2px) 0 0/34px 34px}
+.top48 .case{border-top:0}
+.top48 .case:after,.top48 .sec.pdark:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,224,16,.55) 30%,rgba(168,224,16,.55) 70%,transparent);opacity:.6}
