@@ -895,3 +895,9 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .ucr a:hover em{color:var(--mu)}
 .top48 .ucr a:hover i s{background:#12140e;border-color:#12140e;color:var(--ok)}
 @media(max-width:900px){.top48 .ucr{grid-template-columns:1fr 1fr}.top48 .ucr a{border-bottom:1px solid rgba(255,255,255,.12);min-height:0}}
+
+/* ここに無いユースケースの相談（一覧の下の1行） */
+.top48 .ucm{margin:16px 0 0;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px;color:#c9d2bd}
+.top48 .ucm b{color:#fff;margin-right:10px}
+.top48 .ucm a{font-weight:700;color:#fff;border-bottom:2px solid var(--ok);padding-bottom:2px;white-space:nowrap}
+.top48 .pgxb .pgxt small,.top48 .pgxb .pgxt b{white-space:nowrap}
