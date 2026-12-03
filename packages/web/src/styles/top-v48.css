@@ -1122,3 +1122,7 @@ body:has(main.top48) .lemma-brand-bar{display:none}
   .top48 .api3 .apr .hd{padding-left:30px !important;padding-right:30px !important}
   .top48 .api3 .apr .rt{padding-left:30px !important}
 }
+/* 5つの証明：左の一覧は、右の面を読むあいだ画面に付いてくる（PC） */
+@media(min-width:901px){
+  .top48 .api3 .apt{position:sticky !important;top:96px;z-index:1}
+}
