@@ -1024,3 +1024,83 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 /* 札は、ボタンと競わないよう、どれも落ち着いた色に */
 .top48 .sec.sdark .soc .pill.g{background:rgba(255,255,255,.1) !important;color:#e8ecdf !important}
 @media(max-width:900px){.top48 .sec.sdark .soc .more{min-width:0;width:100%}}
+
+/* ════ そろえる決まり（2026-12-03）════
+   1. 節の上下の余白は、どの節も同じ（PC 88px・スマホ 56px）
+   2. 節の見出しは1つの大きさ（最大 34px）。最初の画面と締めだけ、別に大きい
+   3. 見出し（と説明）から中身までは 40px
+   4. 中身は、枠の左右いっぱいにそろえる（節ごとに幅を変えない）
+   5. カードの角は 12px。カードどうしのすき間は 16px */
+.top48 .sec,.top48 .sec.sdark,.top48 .sec.cs2,.top48 .sec.pdark,.top48 .sec.vf,.top48 .sec.api3{padding:88px 0 !important}
+.top48 .sec h2,.top48 .sec.sdark h2.sh{font-size:clamp(24px,2.6vw,34px) !important;line-height:1.42 !important;margin:14px 0 0 !important}
+.top48 .sec .lead,.top48 .sec.sdark .shl{font-size:15.5px !important;line-height:1.9;margin:14px 0 0 !important;max-width:40em}
+.top48 .vf3,.top48 .so2,.top48 .api3 .ap,.top48 .pd,.top48 .hs,.top48 .lat3,.top48 .ucr.lt{margin-top:40px !important}
+.top48 .so2,.top48 .cs2g{max-width:none !important}
+.top48 .vf3,.top48 .pd,.top48 .hs,.top48 .lat3{gap:16px !important}
+.top48 .vf3>div,.top48 .pd>a,.top48 .pd>div,.top48 .hs>a,.top48 .soc,.top48 .lat3 .card,.top48 .ucr{border-radius:12px !important}
+.top48 .so2{gap:16px !important}
+.top48 .api3 .aph{display:block !important}
+.top48 .api3 .ap5{display:none}
+/* 2段の中の見出しは、節の見出しより一段小さい */
+.top48 .soc .sot h2{font-size:clamp(22px,2.2vw,28px) !important;margin:10px 0 12px !important}
+.top48 .cs2 h3{font-size:19px}
+/* 照合の3枚：題は1行に収め、絵の高さをそろえる（題が折れた1枚に合わせて、ほかの絵が伸びていた） */
+.top48 .vf3 .t{flex:1 1 auto !important;padding:24px 24px 20px !important}
+.top48 .vf3 .t b{font-size:19px !important;white-space:nowrap}
+.top48 .vf3 .g{flex:0 0 auto !important;height:176px !important;min-height:0 !important}
+.top48 .vfnote{margin-top:24px !important}
+@media(max-width:900px){
+  .top48 .sec,.top48 .sec.sdark,.top48 .sec.cs2,.top48 .sec.pdark,.top48 .sec.vf,.top48 .sec.api3{padding:56px 0 !important}
+  .top48 .vf3,.top48 .so2,.top48 .api3 .ap,.top48 .pd,.top48 .hs,.top48 .lat3,.top48 .ucr.lt{margin-top:28px !important}
+  .top48 .vf3 .t b{white-space:normal}
+}
+
+/* 5つの証明：左に縦の一覧（名前を大きく）、右に選んだ1つの中身（PC だけ。スマホは横のタブのまま） */
+@media(min-width:901px){
+  .top48 .api3 .ap{display:grid !important;grid-template-columns:250px minmax(0,1fr);column-gap:32px;align-items:start}
+  .top48 .api3 .ap>input{position:absolute;opacity:0;pointer-events:none}
+  .top48 .api3 .apt{grid-column:1;grid-row:1 / span 8;display:flex !important;flex-direction:column;border:0 !important;border-top:2px solid var(--tx) !important;border-radius:0 !important;background:none !important;overflow:visible !important}
+  .top48 .api3 .apt .cnt{display:none !important}
+  .top48 .api3 .apt label{display:grid !important;grid-template-columns:30px 1fr;align-items:baseline;padding:18px 0 !important;border:0 !important;border-bottom:1px solid var(--line) !important;background:none !important;color:#a3a89b;cursor:pointer;transition:color .2s,padding .2s}
+  .top48 .api3 .apt label small{font-family:var(--num);font-weight:700;font-size:13px;color:inherit !important}
+  .top48 .api3 .apt label b{font-size:26px !important;line-height:1.3;margin:0 !important;color:inherit !important}
+  .top48 .api3 .apt label u{grid-column:2;margin-top:4px !important;color:inherit !important;font-size:12.5px !important;opacity:.9}
+  .top48 .api3 .apt label:hover{color:var(--tx)}
+  .top48 .api3 #q1:checked~.apt label[for=q1],.top48 .api3 #q2:checked~.apt label[for=q2],.top48 .api3 #q3:checked~.apt label[for=q3],.top48 .api3 #q4:checked~.apt label[for=q4],.top48 .api3 #q5:checked~.apt label[for=q5]{color:var(--tx) !important;padding-left:14px !important;box-shadow:inset 4px 0 0 var(--ok);background:none !important}
+  .top48 .api3 .app{grid-column:2;border:1px solid var(--line);border-radius:12px !important;overflow:hidden;background:#fff;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr) !important}
+  .top48 .api3 .apf{grid-column:2;margin-top:12px;border:1px solid var(--line) !important;border-radius:12px !important}
+  .top48 .api3 .apr pre{font-size:11.5px !important;overflow:hidden}
+  .top48 .api3 .apl{padding:0 24px 22px !important}
+  .top48 .api3 .give3{margin:0 -24px 18px !important;padding:16px 24px !important}
+}
+@media(min-width:901px){
+  .top48 .api3 .ap{grid-template-columns:220px minmax(0,1fr) !important;column-gap:28px !important}
+  .top48 .api3 .use2{display:block !important}
+  .top48 .api3 .use2 small{display:block;margin-bottom:6px}
+  .top48 .api3 .use2 p{margin:0 0 12px !important;font-size:14px !important;line-height:1.75}
+  .top48 .api3 .use2 a{display:inline-block}
+  .top48 .api3 .cmp{grid-template-columns:1fr !important}
+  .top48 .api3 .cmp .o{border-right:0 !important;border-bottom:1px solid var(--line)}
+  .top48 .api3 .st3{font-size:18px !important;line-height:1.55}
+  .top48 .api3 .apt label b{font-size:24px !important}
+}
+@media(min-width:901px){
+  .top48 .api3 .apt{grid-row:1 / span 2 !important;align-self:start}
+  .top48 .api3 .ap{grid-template-rows:auto auto}
+}
+
+/* ソリューションの2つは、横に2列（絵が上・字が下）。面・番号・ボタンの作りはそのまま（2026-12-03） */
+@media(min-width:901px){
+  .top48 .so2{grid-template-columns:1fr 1fr !important;gap:16px !important}
+  .top48 .soc,.top48 .soc:nth-child(even){display:flex !important;flex-direction:column;padding:0 !important;gap:0 !important}
+  .top48 .soc .fig,.top48 .soc:nth-child(even) .fig{order:1 !important;zoom:.9;border-radius:0 !important;box-shadow:none !important;min-height:380px !important;padding:36px 34px 0 !important}
+  .top48 .soc .sot,.top48 .soc:nth-child(even) .sot{order:2 !important;padding:32px 36px 36px !important;flex:1;display:flex;flex-direction:column}
+  .top48 .soc .apil{white-space:nowrap;overflow:hidden;font-size:11px}
+  .top48 .soc:before{width:100%;height:4px;bottom:auto;right:0;z-index:2}
+  .top48 .sec.sdark .soc .more{margin-top:auto !important;align-self:flex-start}
+  .top48 .soc .sot>p:last-of-type{margin-bottom:30px !important}
+}
+@media(min-width:901px){
+  .top48 .soc .fig,.top48 .soc:nth-child(even) .fig{zoom:1 !important;width:100%;min-height:372px !important;padding:34px 30px 0 !important}
+  .top48 .soc .fig .stk{zoom:.92}
+}
