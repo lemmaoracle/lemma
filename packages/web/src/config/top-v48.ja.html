@@ -31,34 +31,11 @@
 <a class="go js-doclink" data-top-ev="top_verify_center" href="/ja/verify/">この記録を開く →</a>
 </div></section>
 
-<!-- VERIFY -->
-<section class="sec vf"><div class="wrap">
-<span class="slab">WHY LEMMA</span>
-<h2>証明があると、<br><em>実行の前に照合できます。</em></h2>
-<p class="lead">見た目や文面で判断するのではなく、決めた条件に合っているかを、証明で照らし合わせます。あとからログで調べるのではなく、動く前に。</p>
-<div class="vf3">
-<div><div class="t"><small>01</small><b>本人からのものか</b><p>登録された担当者や持ち主が出した依頼かを、照合します。本物そっくりの文面でも、証明が無ければ分かります。</p></div>
-<div class="g ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#12140e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="22" r="10"/><path d="M8 54c0-10 8-17 18-17 4 0 7 1 10 3"/><g class="bd"><circle cx="46" cy="44" r="12" fill="#a8e010" stroke="#12140e"/><path class="ck" pathLength="1" d="M40.5 44.5l4 4 7-8"/></g></svg><span>証明のある本人だけを通す</span></div></div>
-<div><div class="t"><small>02</small><b>任せた範囲の内か</b><p>役割・上限・期限を超えていないかを、照合します。AI エージェントに、鍵を丸ごと渡す必要はありません。</p></div>
-<div class="g" aria-hidden="true"><div class="chk3">
-<div><span>役割</span><span class="rl">購買の担当者</span><em>✓</em></div>
-<div><span>上限</span><i class="tk" data-l="上限" style="--m:72%"><b style="--w:46%"></b></i><em>✓</em></div>
-<div><span>期限</span><i class="tk" data-l="期限" style="--m:84%"><b style="--w:60%"></b></i><em>✓</em></div>
-</div></div></div>
-<div><div class="t"><small>03</small><b>最新で、変わっていないか</b><p>承認された最新の資料か、出したときのままかを、照合します。原本を預けずに、指紋と証明で確かめます。</p></div>
-<div class="g" aria-hidden="true">
-<div class="vers"><div class="ver old"><b>第1版</b>古い版<code>0x91c2…</code></div><div class="ver old"><b>第2版</b>古い版<code>0x4e07…</code></div><div class="ver cur"><b>第3版</b>承認済み<code>0xf8c3…</code></div></div>
-<div class="verf"><span>AI が使った資料　<code style="font-family:var(--mono);font-weight:400">0xf8c3…</code></span><span class="chip p">一致 ・ 通す</span></div>
-</div></div>
-</div>
-<p class="vfnote">合うものは、<b>人の確認を待たずに次の工程へ</b>。合わないものは、進む前に、理由の記録つきで止められます。</p>
-</div></section>
-
 <!-- SOLUTIONS：2つを1つの節に並べる（上の画面と同じ「左に字・右に絵」をくり返さない） -->
 <section class="sec sdark" id="usecases"><div class="wrap">
-<span class="slab">USE CASES</span>
-<h2 class="sh">API を組み合わせた、<em>ユースケース。</em></h2>
-<p class="lead shl">5つの証明を、業務の場面に合わせて組んだパッケージです。御社のシステムに、そのまま入れられます。</p>
+<span class="slab">SOLUTIONS</span>
+<h2 class="sh">なりすましを止める。<em>データを持たない。</em></h2>
+<p class="lead shl">見分けのつかない依頼と、持つほど重くなる個人情報。どちらにも、証明で備えます。</p>
 <div class="so2">
 <div class="soc">
 <div class="fig">
@@ -70,7 +47,7 @@
 <div class="apil"><span>POST /v1/proofs/verify</span><i>account-change-v1</i><i>→</i><b>{ "valid": false }</b></div>
 </div>
 <div class="sot">
-<span class="slab">USE CASE 01　なりすまし対策</span>
+<span class="slab">01　なりすまし対策</span>
 <h2><span style="white-space:nowrap">本物そっくりの依頼を、</span><br><em style="white-space:nowrap">実行の直前で止める。</em></h2>
 <p class="lead">「登録された本人が、任された範囲で出した依頼か」を、お金や大事な情報が動く前に、証明で確かめます。</p>
 <p class="mix"><small>組み合わせる証明</small><b>02 認証</b><i>＋</i><b>03 権限</b></p>
@@ -96,7 +73,7 @@
 <div class="apil"><span>POST /v1/documents</span><i>{ docHash, commitments }</i><i>→</i><b>原本は送らない</b></div>
 </div>
 <div class="sot">
-<span class="slab">USE CASE 02　持たないデータ基盤</span>
+<span class="slab">02　持たないデータ基盤</span>
 <h2>預からずに、<br><em style="white-space:nowrap">条件だけを確かめる。</em></h2>
 <p class="lead">原本は手元に置いたまま。相手に渡るのは、「条件を満たす」という事実だけです。持たないことを、設計から。</p>
 <p class="mix"><small>組み合わせる証明</small><b>01 来歴</b><i>＋</i><b>02 認証</b><i>＋</i><b>05 属性</b></p>
@@ -105,14 +82,29 @@
 </div>
 </div>
 </div>
-<p class="moreh">ほかのユースケース</p>
-<div class="ucr">
-<a href="/ja/solutions/agent-authority/" data-top-ev="top_uc_agent"><small>USE CASE 03</small><b>AI エージェントの権限</b><em>AI が支払う・操作する前に、任された上限の内かを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
-<a href="/ja/solutions/attribute-check/" data-top-ev="top_uc_attr"><small>USE CASE 04</small><b>本人・年齢・資格の確認</b><em>年齢や資格を、値を見せずに確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
-<a href="/ja/solutions/origin-check/" data-top-ev="top_uc_origin"><small>USE CASE 05</small><b>公式発信の発信元の確認</b><em>お知らせや記事が、出したときのままかを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
-<a href="/ja/solutions/record-proof/" data-top-ev="top_uc_record"><small>USE CASE 06</small><b>記録・書類の証明</b><em>報告書や書類に証明を付け、受け取った相手が自分で確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+</div></section>
+
+<!-- VERIFY -->
+<section class="sec vf"><div class="wrap">
+<span class="slab">WHY LEMMA</span>
+<h2>証明があると、<br><em>実行の前に照合できます。</em></h2>
+<p class="lead">見た目や文面で判断するのではなく、決めた条件に合っているかを、証明で照らし合わせます。あとからログで調べるのではなく、動く前に。</p>
+<div class="vf3">
+<div><div class="t"><small>01</small><b>本人からのものか</b><p>登録された担当者や持ち主が出した依頼かを、照合します。本物そっくりの文面でも、証明が無ければ分かります。</p></div>
+<div class="g ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#12140e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="22" r="10"/><path d="M8 54c0-10 8-17 18-17 4 0 7 1 10 3"/><g class="bd"><circle cx="46" cy="44" r="12" fill="#a8e010" stroke="#12140e"/><path class="ck" pathLength="1" d="M40.5 44.5l4 4 7-8"/></g></svg><span>証明のある本人だけを通す</span></div></div>
+<div><div class="t"><small>02</small><b>任せた範囲の内か</b><p>役割・上限・期限を超えていないかを、照合します。AI エージェントに、鍵を丸ごと渡す必要はありません。</p></div>
+<div class="g" aria-hidden="true"><div class="chk3">
+<div><span>役割</span><span class="rl">購買の担当者</span><em>✓</em></div>
+<div><span>上限</span><i class="tk" data-l="上限" style="--m:72%"><b style="--w:46%"></b></i><em>✓</em></div>
+<div><span>期限</span><i class="tk" data-l="期限" style="--m:84%"><b style="--w:60%"></b></i><em>✓</em></div>
+</div></div></div>
+<div><div class="t"><small>03</small><b>最新で、変わっていないか</b><p>承認された最新の資料か、出したときのままかを、照合します。原本を預けずに、指紋と証明で確かめます。</p></div>
+<div class="g" aria-hidden="true">
+<div class="vers"><div class="ver old"><b>第1版</b>古い版<code>0x91c2…</code></div><div class="ver old"><b>第2版</b>古い版<code>0x4e07…</code></div><div class="ver cur"><b>第3版</b>承認済み<code>0xf8c3…</code></div></div>
+<div class="verf"><span>AI が使った資料　<code style="font-family:var(--mono);font-weight:400">0xf8c3…</code></span><span class="chip p">一致 ・ 通す</span></div>
+</div></div>
 </div>
-<p class="ucm"><span><b>ここに無いユースケースも、ご相談ください。</b>業務を伺って、証明の組み合わせからご提案します。</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9" target="_blank" rel="noopener">相談する →</a></p>
+<p class="vfnote">合うものは、<b>人の確認を待たずに次の工程へ</b>。合わないものは、進む前に、理由の記録つきで止められます。</p>
 </div></section>
 
 <!-- CASE：導入事例（小さめ・白い面） -->
@@ -187,6 +179,19 @@
 </div>
 </div></section>
 
+<!-- OTHER USE CASES：同じ証明で組める、ほかの使いみち -->
+<section class="sec"><div class="wrap">
+<span class="slab">MORE USE CASES</span>
+<h2>同じ証明で、<em>ほかにも。</em></h2>
+<div class="ucr lt">
+<a href="/ja/solutions/agent-authority/" data-top-ev="top_uc_agent"><small>USE CASE 03</small><b>AI エージェントの権限</b><em>AI が支払う・操作する前に、任された上限の内かを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/attribute-check/" data-top-ev="top_uc_attr"><small>USE CASE 04</small><b>本人・年齢・資格の確認</b><em>年齢や資格を、値を見せずに確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/origin-check/" data-top-ev="top_uc_origin"><small>USE CASE 05</small><b>公式発信の発信元の確認</b><em>お知らせや記事が、出したときのままかを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/record-proof/" data-top-ev="top_uc_record"><small>USE CASE 06</small><b>記録・書類の証明</b><em>報告書や書類に証明を付け、受け取った相手が自分で確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+</div>
+<p class="ucm"><span><b>ここに無いユースケースも、ご相談ください。</b>業務を伺って、証明の組み合わせからご提案します。</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9" target="_blank" rel="noopener">相談する →</a></p>
+</div></section>
+
 <!-- PRODUCTS -->
 <section class="sec pdark"><div class="wrap">
 <span class="slab">BUILT WITH LEMMA</span>
@@ -196,17 +201,6 @@
 <a href="/ja/trust402/"><div class="pt"><small>エージェント決済 ・ 権限の証明</small><b>Trust402<i>オープンソース</i></b><span>AI エージェントが支払う前に、任された上限の内かを証明で確かめます。AGNTCon + MCPCon Japan 2026（The Linux Foundation）で発表。</span></div><div class="pv"><span class="k">const</span> proofFetch = <span class="f">wrapFetchWithProof</span>(fetch, options);<br><span class="c">// 証明が通らなければ、支払いは実行されない</span></div><div class="pg">Trust402 を見る →</div></a>
 <a href="https://dashboard.lemma.workers.dev" target="_blank" rel="noopener" class="hot"><div class="pt"><small>ログイン ・ 認証の証明</small><b>Seal<i class="try">いま試せます</i></b><span>証明でログインします。鍵もパスワードも、相手には送りません。Lemma のダッシュボードと CLUBS で、実際に動いています。</span></div><div class="pv"><span class="c">// 送るのは証明だけ。鍵は手元から出ない</span><br>circuitId: <span class="f">"seal-identity-v2.2"</span></div><div class="pg"><u class="pri">ダッシュボードで試す →</u><u>CLUBS で試す ↗</u></div></a>
 <a href="https://clubs.place/" target="_blank" rel="noopener"><div class="pt"><small>業務基盤 ・ 来歴の証明</small><b>CLUBS</b><span>日報や作業報告書に証明を付け、受け取った相手が自分で確かめられます。なりすましの依頼を止めるゲートも、ここに入っています。</span></div><div class="pv"><span class="c">// 証明つき記録 ・ Proof Gate</span><br>circuitId: <span class="f">"data-commitment-v1"</span></div><div class="pg"><u>CLUBS で試す ↗</u></div></a>
-</div>
-</div></section>
-
-<!-- EVIDENCE -->
-<section class="sec"><div class="wrap">
-<span class="slab">TRACK RECORD</span>
-<h2>公開して、<em>確かめてもらう。</em></h2>
-<div class="ev3">
-<a href="https://corp.frame00.com/talks" target="_blank" rel="noopener"><small>登壇</small><b>AGNTCon 2026</b><span>「ログから、証明へ。」AI エージェントの実行を、証明で確かめる設計を発表しました。</span><i>発表の要点を読む ↗</i></a>
-<!--EVCASE-->
-<a href="https://github.com/lemmaoracle/lemma" target="_blank" rel="noopener"><small>オープンソース</small><b>SDK と仕様を公開</b><span>API の仕様、SDK、Trust402 は、GitHub で公開しています。中身を読んで、確かめられます。</span><i>GitHub で見る ↗</i></a>
 </div>
 </div></section>
 

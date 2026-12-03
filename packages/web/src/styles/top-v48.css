@@ -954,3 +954,18 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .so2{gap:56px !important;margin-top:44px !important}
 .top48 .soc .fig,.top48 .cfig{min-height:400px !important}
 .top48 .sec.sdark{padding-top:76px;padding-bottom:72px}
+
+/* ほかのユースケース（白い面に置く版）と、相談の1行 */
+.top48 .ucr.lt{background:#fff;border-color:var(--line);margin-top:26px}
+.top48 .ucr.lt a{color:var(--tx);border-right-color:var(--line)}
+.top48 .ucr.lt small{color:var(--mu)}
+.top48 .ucr.lt em{color:var(--mu)}
+.top48 .ucr.lt i s{border-color:var(--tx)}
+.top48 .ucr.lt a:hover{background:#12140e;color:#fff}
+.top48 .ucr.lt a:hover small{color:var(--ok)}
+.top48 .ucr.lt a:hover em{color:#c9d2bd}
+.top48 .ucr.lt a:hover i s{background:var(--ok);border-color:var(--ok);color:#12140e}
+.top48 .sec:not(.sdark) .ucm{color:var(--mu)}
+.top48 .sec:not(.sdark) .ucm b{color:var(--tx)}
+.top48 .sec:not(.sdark) .ucm a{color:var(--tx)}
+@media(max-width:900px){.top48 .ucr.lt a{border-bottom:1px solid var(--line)}}
