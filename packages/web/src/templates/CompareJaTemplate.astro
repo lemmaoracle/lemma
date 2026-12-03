@@ -33,6 +33,8 @@ const SITE = "https://lemma.frame00.com";
 const pageUrl = `${SITE}${base}/compare/`;
 /** 問い合わせの経由面を Tally 側で拾うためのパラメータ（plan 隠しフィールド）。 */
 const discoveryUrl = `${DISCOVERY_CALL_URL[locale]}?plan=compare`;
+// 問い合わせは CLUBS のフォームへ（トップ・子ページと同じ）
+const consultUrl = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent("Lemma：エンタープライズ相談（他の手段との違い）")}`;
 const L = (path: string) => localePath(base, path);
 
 const metaTitle = "電子署名・タイムスタンプとの違い ｜ Lemma";
@@ -700,7 +702,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
           <span>FAQ</span>
           <h2>よく聞かれること</h2>
           <p>ほかの手段との違いと、Lemma では示せないことをまとめました。</p>
-          <a href={discoveryUrl} target="_blank" rel="noopener">ここに無い質問を相談する<i aria-hidden="true">→</i></a>
+          <a href={consultUrl} target="_blank" rel="noopener">ここに無い質問を相談する<i aria-hidden="true">→</i></a>
         </div>
         <div class="faq48-l">
           {
@@ -720,14 +722,14 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
 
       <div class="artcta">
         <div class="artcta-t">
-          <h2>まず、動いている証明を1件だけ確かめてください。</h2>
-          <p>キーもアカウントも要りません。自社の記録への当てはめは、ご相談ください。</p>
+          <h2>データを渡さずに、<em>確かめる仕組みへ。</em></h2>
+          <p>業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。</p>
         </div>
-        <div class="row">
-          <a class="btn primary" href={discoveryUrl} target="_blank" rel="noopener"
-            >導入を相談する</a
+        <div class="artcta-b">
+          <a class="cta48" href={consultUrl} target="_blank" rel="noopener"
+            ><span>エンタープライズ相談</span><i aria-hidden="true">→</i></a
           >
-          <a class="btn ghostd" href={L("/verify/")}>検証センターを見る</a>
+          <small>まずは、30分ほどのご相談から。</small>
         </div>
       </div>
     </div>
@@ -1476,17 +1478,16 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
 
   /* ---- CTA ---- */
   .artcta {
-    margin: 16px 0 0;
+    margin: 88px 0 0;
     background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
     border-radius: 12px;
-    padding: 34px 44px;
+    padding: 52px 52px;
     position: relative;
     overflow: hidden;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 56px;
     align-items: center;
-    gap: 22px 32px;
   }
   .artcta::before {
     content: "";
@@ -1501,26 +1502,70 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
   .artcta > * {
     position: relative;
     z-index: 2;
+    min-width: 0;
   }
   .artcta h2 {
     font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
     font-weight: 700;
-    font-size: clamp(18px, 1.9vw, 22px);
-    line-height: 1.6;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
     color: #f4f7ef;
-    margin: 0 0 6px;
+    margin: 0;
+  }
+  .artcta h2 em {
+    font-style: normal;
+    color: var(--ok);
   }
   .artcta p {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.8;
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 1.9;
     color: #b9c4ad;
+    max-width: 36em;
   }
-  .artcta .row {
+  .artcta-b {
     display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta48 {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 60px;
+    padding: 0 10px 0 28px;
+    border-radius: 6px;
+    background: var(--ok);
+    color: #12140e;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    transition: filter 0.18s;
+  }
+  .cta48:hover {
+    filter: brightness(1.06);
+  }
+  .cta48 i {
+    font-style: normal;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #12140e;
+    color: var(--ok);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.18s;
+  }
+  .cta48:hover i {
+    transform: translateX(3px);
+  }
+  .artcta-b small {
+    text-align: center;
+    font-size: 12.5px;
+    color: #aab59e;
   }
   .btn {
     display: inline-block;
@@ -1601,6 +1646,399 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     }
     .artcta {
       padding: 30px 24px 28px;
+    }
+  }
+
+  /* ================================================================
+     新デザイン（トップ v48）に揃える上書き。
+     白・墨・黄緑／見出しはサンセリフ／節の上下 88px／カード角 12px。
+     薄い黄緑の面・線のラベル・小さなアイコン・チャコールは使わない。
+     ================================================================ */
+  .cmp-page {
+    --font-serif-jp: "Space Grotesk", "Noto Sans JP", sans-serif;
+    --font-body: "Noto Sans JP", system-ui, sans-serif;
+    --ok-ink: #4e7a00;
+    background: #fff;
+    padding-bottom: 88px;
+  }
+  .iwrap {
+    max-width: calc(1080px + 12vw);
+  }
+  .crumb {
+    padding-top: 40px;
+  }
+  .ihero {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 56px;
+    padding: 28px 0 0;
+  }
+  .ih1 {
+    font-weight: 700;
+    font-size: clamp(30px, 3.8vw, 46px);
+    line-height: 1.34;
+    letter-spacing: -0.01em;
+    margin: 12px 0 22px;
+  }
+  .ilead {
+    font-size: 16px;
+    line-height: 2;
+  }
+  .ilead strong {
+    font-weight: 700;
+  }
+  .cmppeek {
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 24px 26px;
+  }
+  .cp-k,
+  .splitcol .k,
+  .other .k,
+  .uc-k {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+  .cp-i svg,
+  .cp-lem svg,
+  .cardic {
+    display: none;
+  }
+  .cp-i {
+    font-size: 14.5px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cp-list {
+    gap: 11px;
+  }
+  .cp-vs {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 14px;
+  }
+  .cp-vs::before {
+    position: static;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .cp-lem {
+    background: #12140e;
+    color: var(--ok);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-weight: 700;
+  }
+  .isec,
+  .band + .isec,
+  .isec + .band {
+    margin: 88px 0 0;
+  }
+  .band {
+    padding: 0;
+  }
+  .band.alt::before {
+    background: none;
+  }
+  .isec-h {
+    margin-bottom: 36px;
+  }
+  .isec-h > span {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    margin-bottom: 12px;
+  }
+  .isec-h b {
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+  }
+  .splitcol,
+  .other {
+    border-radius: 12px;
+    padding: 30px 32px;
+  }
+  .splitcol .t,
+  .other .t {
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .cardhead {
+    margin-bottom: 18px;
+  }
+  .splitcol li,
+  .other p {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  .splitcol li::before {
+    top: 13px;
+  }
+  .splitcol.on {
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+    border-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .splitcol.on::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.18), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
+  }
+  .splitcol.on > * {
+    position: relative;
+  }
+  .splitcol.on .k {
+    color: var(--ok);
+  }
+  .splitcol.on .t {
+    color: #fff;
+  }
+  .splitcol.on li {
+    color: #dfe5d8;
+  }
+  .splitcol.on li::before {
+    background: var(--ok);
+  }
+  .cmpnote {
+    margin-top: 18px;
+    font-size: 13.5px;
+  }
+  .cmpnote strong,
+  .usecall strong,
+  .other strong,
+  .itext strong {
+    font-weight: 700;
+  }
+  /* 比較表：Lemma の列は、墨の見出しと墨の枠で示す（薄い黄緑の面はやめる） */
+  .cmp2,
+  .cmp3 {
+    font-size: 14.5px;
+  }
+  .cmp2 th,
+  .cmp2 td,
+  .cmp3 th,
+  .cmp3 td {
+    padding: 18px 20px;
+  }
+  .cmp2 thead th,
+  .cmp3 thead th {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--tx);
+    border-bottom: 1px solid var(--tx);
+  }
+  .cmp2 thead th.lem,
+  .cmp3 thead th.lem {
+    background: #12140e;
+    color: var(--ok);
+    border-radius: 12px 12px 0 0;
+    border-bottom-color: #12140e;
+  }
+  .cmp2 tbody th,
+  .cmp3 tbody th {
+    font-weight: 700;
+  }
+  .cmp2 td.lem,
+  .cmp3 td.lem {
+    background: #fff;
+    border-left: 1.5px solid #12140e;
+    border-right: 1.5px solid #12140e;
+    color: var(--tx);
+  }
+  .cmp2 tbody tr:last-child td.lem,
+  .cmp3 tbody tr:last-child td.lem {
+    border-bottom: 1.5px solid #12140e;
+    border-radius: 0 0 12px 12px;
+  }
+  .mk2 .o {
+    color: var(--tx);
+  }
+  .cmp2 td.lem .mk2 .o {
+    color: #4e7a00;
+  }
+  .mk2 .t {
+    color: #9a9f93;
+  }
+  .mk2 .x {
+    color: #c25438;
+  }
+  .mk2 span {
+    font-size: 12.5px;
+  }
+  .cmp2 td.lem .mk2 span {
+    color: var(--tx);
+    font-weight: 500;
+  }
+  .legend {
+    font-size: 12.5px;
+  }
+  .usecall {
+    margin-top: 28px;
+    padding: 26px 30px;
+    border: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .uc-k {
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .usecall p {
+    font-size: 14.5px;
+  }
+  .others {
+    gap: 16px;
+  }
+  .pairhead {
+    margin: 48px 0 16px;
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .freewrap {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 56px;
+    align-items: center;
+  }
+  .itext {
+    font-size: 15.5px;
+    line-height: 2;
+    margin-bottom: 14px;
+  }
+  .motif {
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 18px 18px;
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+  }
+  .motif::before {
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.2), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
+  }
+  .faq48 {
+    margin-top: 88px;
+  }
+  @media (max-width: 1020px) {
+    .ihero,
+    .freewrap {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .isec,
+    .band + .isec,
+    .isec + .band,
+    .faq48,
+    .artcta {
+      margin-top: 56px;
+    }
+    .isec-h {
+      margin-bottom: 24px;
+    }
+    .splitcol,
+    .other {
+      padding: 24px 22px;
+    }
+    .cmp2 th,
+    .cmp2 td,
+    .cmp3 th,
+    .cmp3 td {
+      padding: 14px 12px;
+    }
+    .artcta {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      padding: 34px 22px;
+    }
+  }
+  .artcta h2 em {
+    display: inline-block;
+  }
+  /* スマホ：比較表は横に流さず収める。補完表は1行ずつ縦に積む */
+  @media (max-width: 640px) {
+    .cmp2,
+    .cmp3 {
+      min-width: 0;
+    }
+    .cmp2 {
+      table-layout: fixed;
+      font-size: 13px;
+    }
+    .cmp2 th,
+    .cmp2 td {
+      padding: 13px 4px;
+      width: auto;
+    }
+    .cmp2 thead th {
+      white-space: normal;
+      font-size: 11.5px;
+      line-height: 1.4;
+      text-align: center;
+      vertical-align: bottom;
+    }
+    .cmp2 thead th:first-child,
+    .cmp2 tbody th {
+      width: 36%;
+      padding-left: 0;
+      text-align: left;
+    }
+    .cmp2 thead th.lem {
+      border-radius: 8px 8px 0 0;
+      padding: 10px 4px;
+    }
+    .mk2 span {
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    .cmp3,
+    .cmp3 tbody,
+    .cmp3 tr,
+    .cmp3 th,
+    .cmp3 td {
+      display: block;
+      width: auto;
+    }
+    .cmp3 thead {
+      display: none;
+    }
+    .cmp3 tbody tr {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .cmp3 tbody tr:first-child {
+      border-top: 1px solid var(--tx);
+    }
+    .cmp3 tbody th,
+    .cmp3 td {
+      padding: 0;
+      border: 0;
+    }
+    .cmp3 tbody th {
+      font-size: 15.5px;
+      margin-bottom: 6px;
+      width: auto;
+    }
+    .cmp3 td.lem,
+    .cmp3 tbody tr:last-child td.lem {
+      width: auto;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid #12140e;
+      border-radius: 8px;
+    }
+    .cmp3 td.lem::before {
+      content: "Lemma との組み合わせ";
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4e7a00;
+      margin-bottom: 4px;
     }
   }
 </style>
