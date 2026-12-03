@@ -969,3 +969,31 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .sec:not(.sdark) .ucm b{color:var(--tx)}
 .top48 .sec:not(.sdark) .ucm a{color:var(--tx)}
 @media(max-width:900px){.top48 .ucr.lt a{border-bottom:1px solid var(--line)}}
+
+/* 強弱と余白の見直し（2026-12-03）：最初の画面だけを大きく。ソリューションは一段小さく、両端に余白を持たせる */
+.top48 .wrap{max-width:1040px}
+.top48 .sec.sdark h2.sh{font-size:clamp(22px,2.2vw,28px) !important;line-height:1.5}
+.top48 .sec.sdark .shl{font-size:14.5px;margin-top:10px}
+.top48 .so2{gap:64px !important;margin-top:48px !important;max-width:940px;margin-left:auto;margin-right:auto}
+.top48 .soc{grid-template-columns:1fr 440px !important;gap:64px !important}
+.top48 .soc:nth-child(even){grid-template-columns:440px 1fr !important}
+.top48 .soc .sot h2{font-size:clamp(22px,2.3vw,30px) !important;line-height:1.45;margin:10px 0 12px}
+.top48 .soc .sot .lead{font-size:14.5px !important;line-height:1.9}
+.top48 .soc .fig{zoom:.82;min-height:400px !important}
+.top48 .sot .pgxb{max-width:380px;margin-top:28px !important}
+.top48 .sot .mix{margin-top:14px}
+.top48 .cs2g{max-width:940px;margin-left:auto;margin-right:auto;grid-template-columns:1fr 420px !important;gap:64px !important}
+.top48 .cfig{zoom:.82}
+.top48 .cs2k b{font-size:clamp(26px,2.6vw,34px) !important}
+@media(max-width:900px){
+  .top48 .soc,.top48 .soc:nth-child(even),.top48 .cs2g{grid-template-columns:1fr !important;gap:22px !important}
+  .top48 .soc .fig,.top48 .cfig{zoom:1}
+}
+/* 幅を詰めた分の調整：最初の画面の見出しと3つの事実が、右の枠に重ならないように */
+.top48 .wrap{max-width:1080px}
+.top48 .hero h1{font-size:clamp(34px,4vw,54px) !important}
+.top48 .hin{grid-template-columns:minmax(0,1.1fr) minmax(410px,.9fr) !important}
+.top48 .keep3 div{padding-right:20px !important;margin-right:20px !important}
+.top48 .keep3 b{font-size:15px !important;white-space:nowrap}
+.top48 .so2,.top48 .cs2g{max-width:960px}
+@media(max-width:900px){.top48 .hin{grid-template-columns:1fr !important}.top48 .keep3 b{white-space:normal}}
