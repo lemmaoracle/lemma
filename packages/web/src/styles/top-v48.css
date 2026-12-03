@@ -1104,3 +1104,21 @@ body:has(main.top48) .lemma-brand-bar{display:none}
   .top48 .soc .fig,.top48 .soc:nth-child(even) .fig{zoom:1 !important;width:100%;min-height:372px !important;padding:34px 30px 0 !important}
   .top48 .soc .fig .stk{zoom:.92}
 }
+
+/* 5つの証明：右の面は、説明を上・コードを下に積む（横に3列に見えないように）（2026-12-03） */
+@media(min-width:901px){
+  .top48 .api3 .ap{grid-template-columns:230px minmax(0,1fr) !important;column-gap:36px !important}
+  .top48 .api3 .app{grid-template-columns:1fr !important}
+  .top48 .api3 .apl{padding:0 30px 26px !important}
+  .top48 .api3 .give3{margin:0 -30px 22px !important;padding:18px 30px !important}
+  .top48 .api3 .cmp{grid-template-columns:1fr 1fr !important}
+  .top48 .api3 .cmp .o{border-bottom:0 !important;border-right:1px solid var(--line) !important}
+  .top48 .api3 .use2{display:grid !important;grid-template-columns:auto 1fr auto;align-items:center;gap:18px}
+  .top48 .api3 .use2 small{margin:0 !important}
+  .top48 .api3 .use2 p{margin:0 !important}
+  .top48 .api3 .tb3{margin-top:16px}
+  .top48 .api3 .apr{border-top:1px solid rgba(255,255,255,.08)}
+  .top48 .api3 .apr pre{font-size:12.5px !important;padding:22px 30px !important;line-height:1.9}
+  .top48 .api3 .apr .hd{padding-left:30px !important;padding-right:30px !important}
+  .top48 .api3 .apr .rt{padding-left:30px !important}
+}
