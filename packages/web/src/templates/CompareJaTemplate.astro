@@ -2041,4 +2041,122 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       margin-bottom: 4px;
     }
   }
+  /* ---- シャープに：灰色の線と記号をやめ、墨と黄緑ではっきり分ける ---- */
+  .cmp-page {
+    --line: #d3d7cd;
+    --muted: #4a4f45;
+  }
+  .isec-h > span,
+  .faq48-h > span {
+    color: var(--tx);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .isec-h > span::before,
+  .faq48-h > span::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: var(--ok);
+    flex: none;
+  }
+  /* 最初の画面の右：墨の面に */
+  .cmppeek {
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+    border-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .cmppeek::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.2), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
+  }
+  .cmppeek > * {
+    position: relative;
+  }
+  .cp-k {
+    color: #aab59e;
+  }
+  .cp-i {
+    color: #e8ece5;
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+  .cp-vs::before {
+    background: none;
+    color: #aab59e;
+    padding: 0;
+  }
+  .cp-lem {
+    background: var(--ok);
+    color: #12140e;
+  }
+  /* 表：Lemma の列は墨で塗る。記号は墨、該当は黄緑の丸に */
+  .cmp2 td.lem,
+  .cmp3 td.lem {
+    background: #161b17;
+    border-left-color: #161b17;
+    border-right-color: #161b17;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+    color: #eef2e8;
+  }
+  .cmp2 tbody tr:last-child td.lem,
+  .cmp3 tbody tr:last-child td.lem {
+    border-bottom-color: #161b17;
+  }
+  .cmp2 thead th.lem,
+  .cmp3 thead th.lem {
+    background: #161b17;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+  .cmp2 td.lem .mk2 span {
+    color: #eef2e8;
+  }
+  .cmp2 td.lem .mk2 .o {
+    color: transparent;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ok)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.4l3 3 6-6.6' fill='none' stroke='%2312140e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 22px no-repeat;
+    overflow: hidden;
+  }
+  .mk2 .o,
+  .mk2 .t {
+    color: var(--tx);
+  }
+  .mk2 .x {
+    color: #c25438;
+    font-weight: 700;
+  }
+  .cmp2 tbody th,
+  .cmp3 tbody th {
+    color: var(--tx);
+  }
+  .usecall,
+  .splitcol:not(.on),
+  .other {
+    border-color: var(--tx);
+  }
+  .faq48 {
+    border-color: var(--tx);
+  }
+  .faq48-l summary > i {
+    border-color: var(--tx);
+  }
+  @media (max-width: 640px) {
+    .cmp3 td.lem,
+    .cmp3 tbody tr:last-child td.lem {
+      border-color: #161b17;
+    }
+    .cmp3 td.lem::before {
+      color: var(--ok);
+    }
+  }
 </style>
