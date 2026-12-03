@@ -1213,3 +1213,9 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .pd .pg u.pri s{width:32px !important;height:32px !important;font-size:12px !important}
 @media(max-width:1000px){.top48 .pd{grid-template-columns:1fr 1fr !important}}
 @media(max-width:560px){.top48 .pd{grid-template-columns:1fr !important}}
+/* スマホの細かい直し（2026-12-03）：ボタンの字が2行に折れないように */
+@media(max-width:900px){
+  .top48 .sec.sdark .soc .more{font-size:13.5px !important;padding:0 8px 0 18px !important;height:52px;gap:10px}
+  .top48 .sec.sdark .soc .more span{white-space:nowrap}
+  .top48 .sec.sdark .soc .more i{width:36px;height:36px}
+}

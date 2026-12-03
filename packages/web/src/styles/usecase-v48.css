@@ -1033,3 +1033,8 @@ body:has(main.uc48) .lemma-brand-bar{display:none}
   .uc48 .pgxb .clg{height:12px !important}
   .uc48 .pgxb>i{display:none}
 }
+/* スマホの細かい直し（2026-12-03）：5つ目のマスは幅いっぱいに。相談のボタンも幅いっぱいに */
+@media(max-width:900px){
+  .uc48 .ucr a:last-child:nth-child(odd){grid-column:1 / -1}
+  .uc48 .askb .btn{width:100%;box-sizing:border-box;text-align:center}
+}
