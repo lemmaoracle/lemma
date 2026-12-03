@@ -1200,3 +1200,16 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 .top48 .pdp u s{text-decoration:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;transition:.2s}
 .top48 .pdp:hover u s{background:var(--ok);border-color:var(--ok);color:#12140e}
 @media(max-width:900px){.top48 .pdp{grid-template-columns:1fr;gap:12px;padding:20px}.top48 .pdp .pdk{justify-self:start}}
+
+/* 製品の節：4列・コンパクトに（コードの帯は出さない）（2026-12-03） */
+.top48 .pd{grid-template-columns:repeat(4,1fr) !important;gap:14px !important}
+.top48 .pd .pv{display:none !important}
+.top48 .pd .pt{padding:24px 22px 8px !important}
+.top48 .pd .pt small{font-size:11px !important}
+.top48 .pd .pt b{font-size:21px !important;margin:8px 0 10px !important;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top48 .pd .pt span{font-size:13px !important;line-height:1.8 !important}
+.top48 .pd .pg{padding:14px 18px 20px !important}
+.top48 .pd .pg u.pri{height:46px !important;font-size:13.5px !important;padding:0 6px 0 16px !important}
+.top48 .pd .pg u.pri s{width:32px !important;height:32px !important;font-size:12px !important}
+@media(max-width:1000px){.top48 .pd{grid-template-columns:1fr 1fr !important}}
+@media(max-width:560px){.top48 .pd{grid-template-columns:1fr !important}}
