@@ -381,22 +381,3 @@ export async function renderCompareOg(slug: string, locale: Locale): Promise<Buf
   return renderOgPng(node, SLATE_BACKDROP);
 }
 
-/* ───────────────────────── ユースケースの子ページ v48（JA） ─────────────────────────
- * `/ja/solutions/<slug>/` の OG。題は、各ページの最初の画面の見出しと一致させる
- * （`config/usecases-v48/<slug>.ja.html`）。右上の札は、ほかのマーケ面と同じく英字。
- */
-export const USECASE_V48_OG: Readonly<Record<string, { title: string; label: string }>> = {
-  impersonation: { title: "本物そっくりの依頼を、\n実行の直前で止める。", label: "Use case 01 · Impersonation" },
-  dataless: { title: "預からずに、\n条件だけを確かめる。", label: "Use case 02 · Dataless" },
-  "agent-authority": { title: "AI に任せる前に、\n任せた範囲を確かめる。", label: "Use case 03 · Agent authority" },
-  "attribute-check": { title: "年齢も、資格も、\n値を見せずに確かめる。", label: "Use case 04 · Attributes" },
-  "origin-check": { title: "その発信は、\n出したときのままか。", label: "Use case 05 · Origin" },
-  "record-proof": { title: "記録に、\n証明を付けて渡す。", label: "Use case 06 · Records" },
-};
-
-export async function renderUseCaseV48Og(slug: string): Promise<Buffer> {
-  const c = USECASE_V48_OG[slug];
-  if (!c) throw new Error(`usecase-v48 og: unknown slug ${slug}`);
-  const node = slateArtboard({ title: c.title, label: c.label, tagline: "Built for decisions that matter" });
-  return renderOgPng(node, SLATE_BACKDROP);
-}
