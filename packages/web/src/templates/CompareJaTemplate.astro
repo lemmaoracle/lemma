@@ -695,13 +695,22 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       </section>
 
       <!-- 05 よくある質問 -->
-      <section class="isec">
-        <div class="isec-h"><span>05 — Questions</span><b>よく聞かれること</b></div>
-        <div class="qa">
+      <section class="faq48" id="faq">
+        <div class="faq48-h">
+          <span>FAQ</span>
+          <h2>よく聞かれること</h2>
+          <p>ほかの手段との違いと、Lemma では示せないことをまとめました。</p>
+          <a href={discoveryUrl} target="_blank" rel="noopener">ここに無い質問を相談する<i aria-hidden="true">→</i></a>
+        </div>
+        <div class="faq48-l">
           {
             faq.map((item, i) => (
               <details open={i === 0}>
-                <summary>{item.q}</summary>
+                <summary>
+                  <small>{String(i + 1).padStart(2, "0")}</small>
+                  <b>{item.q}</b>
+                  <i aria-hidden="true" />
+                </summary>
                 <div class="a" set:html={item.a} />
               </details>
             ))
@@ -710,11 +719,10 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       </section>
 
       <div class="artcta">
-        <div class="k">Get Started</div>
-        <h2>まず、動いている証明を<br />1件だけ確かめてください。</h2>
-        <p>
-          キーもアカウントも要りません。稼働中の証明を、その場で検証できます。自社の記録にどう当てはまるかは、専任チームと一緒に洗い出します。
-        </p>
+        <div class="artcta-t">
+          <h2>まず、動いている証明を1件だけ確かめてください。</h2>
+          <p>キーもアカウントも要りません。自社の記録への当てはめは、ご相談ください。</p>
+        </div>
         <div class="row">
           <a class="btn primary" href={discoveryUrl} target="_blank" rel="noopener"
             >導入を相談する</a
@@ -1324,60 +1332,161 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
   }
 
   /* ---- 05 FAQ ---- */
-  .qa {
-    border-top: 1px solid var(--line);
-    margin-top: 2px;
+  /* ---- FAQ（新デザイン・白い面に 見出し｜問いの一覧） ---- */
+  .faq48 {
+    margin: 56px 0 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 52px 52px 44px;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
   }
-  .qa details {
+  .faq48-h {
+    position: sticky;
+    top: 96px;
+  }
+  .faq48-h > span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+  }
+  .faq48-h h2 {
+    font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin: 12px 0 14px;
+    color: var(--tx);
+  }
+  .faq48-h p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .faq48-h a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tx);
+    text-decoration: none;
+    border-bottom: 1px solid var(--tx);
+    padding-bottom: 3px;
+  }
+  .faq48-h a i {
+    font-style: normal;
+    transition: transform 0.18s;
+  }
+  .faq48-h a:hover i {
+    transform: translateX(3px);
+  }
+  .faq48-l {
+    border-top: 1px solid var(--tx);
+  }
+  .faq48-l details {
     border-bottom: 1px solid var(--line);
   }
-  .qa summary {
+  .faq48-l summary {
     list-style: none;
     cursor: pointer;
-    padding: 15px 0;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--tx);
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 30px;
+    gap: 10px;
+    align-items: center;
+    padding: 20px 0;
   }
-  .qa summary::-webkit-details-marker {
+  .faq48-l summary::-webkit-details-marker {
     display: none;
   }
-  .qa summary::before {
-    content: "+";
-    flex: none;
-    width: 14px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--ok-ink);
+  .faq48-l summary small {
+    font-family: "Inter", var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
   }
-  .qa details[open] summary::before {
-    content: "–";
-  }
-  .qa .a {
-    padding: 0 0 16px 26px;
-    font-size: 13.5px;
-    line-height: 1.9;
-    color: var(--tx-soft);
-    max-width: 64ch;
-  }
-  .qa .a :global(strong) {
+  .faq48-l summary b {
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.6;
     color: var(--tx);
-    font-weight: 600;
+  }
+  .faq48-l summary > i {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    transition:
+      background 0.18s,
+      border-color 0.18s;
+  }
+  .faq48-l summary > i::before,
+  .faq48-l summary > i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 1.5px;
+    background: var(--tx);
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s;
+  }
+  .faq48-l summary > i::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .faq48-l summary:hover > i {
+    border-color: var(--tx);
+  }
+  .faq48-l details[open] summary > i {
+    background: var(--tx);
+    border-color: var(--tx);
+  }
+  .faq48-l details[open] summary > i::before {
+    background: var(--ok);
+  }
+  .faq48-l details[open] summary > i::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+    background: var(--ok);
+  }
+  .faq48-l .a {
+    padding: 0 40px 24px 44px;
+    font-size: 14.5px;
+    line-height: 1.95;
+    color: var(--tx-soft);
+    max-width: 62ch;
+  }
+  .faq48-l .a :global(strong) {
+    color: var(--tx);
+    font-weight: 700;
+  }
+  .faq48-l .a :global(a) {
+    color: var(--tx);
   }
 
   /* ---- CTA ---- */
   .artcta {
-    margin: 26px 0 0;
-    background: linear-gradient(172deg, #3c443d 0%, #333b34 55%, #2e362f 100%);
-    border-radius: 16px;
-    padding: 38px 36px 34px;
+    margin: 16px 0 0;
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+    border-radius: 12px;
+    padding: 34px 44px;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 22px 32px;
   }
   .artcta::before {
     content: "";
@@ -1385,35 +1494,27 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: radial-gradient(
-      125% 78% at 92% -18%,
-      rgba(168, 224, 16, 0.18),
-      rgba(168, 224, 16, 0) 62%
-    );
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.2), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
   }
   .artcta > * {
     position: relative;
     z-index: 2;
   }
-  .artcta .k {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: #9ba296;
-  }
   .artcta h2 {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: clamp(20px, 2.2vw, 26px);
+    font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: clamp(18px, 1.9vw, 22px);
     line-height: 1.6;
-    color: #ebefe6;
-    margin: 12px 0 10px;
+    color: #f4f7ef;
+    margin: 0 0 6px;
   }
   .artcta p {
-    margin: 0 0 24px;
+    margin: 0;
     font-size: 13.5px;
-    line-height: 1.9;
-    color: #bcc3b6;
+    line-height: 1.8;
+    color: #b9c4ad;
   }
   .artcta .row {
     display: flex;
@@ -1456,6 +1557,21 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
 
   /* ---- レスポンシブ ---- */
   @media (max-width: 1020px) {
+    .faq48 {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      padding: 34px 22px 26px;
+      margin-top: 40px;
+    }
+    .faq48-h {
+      position: static;
+    }
+    .faq48-l .a {
+      padding: 0 0 20px 44px;
+    }
+    .artcta {
+      padding: 28px 22px;
+    }
     .ihero {
       grid-template-columns: 1fr;
       gap: 26px;
