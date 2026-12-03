@@ -234,7 +234,7 @@ const pricingHref = localePath(base, "/pricing/");
   </button>
 </nav>
 
-<div class="nv2-drawer" id="nv2Drawer">
+<div class="nv2-drawer" id="nv2Drawer" data-v48={isJa ? "" : undefined}>
   {isJa ? (<Fragment>
   <details open>
     <summary>ユースケース</summary>
@@ -432,6 +432,8 @@ const pricingHref = localePath(base, "/pricing/");
     font-size: 13.5px; color: var(--muted); text-decoration: none; }
   .mm-plain a span { font-size: 11.5px; color: #9aa197; }
   .mm-plain a:hover { color: var(--tx); }
+  .nv2-drawer[data-v48] .nv2-drawer-cta > a:first-child { background: #12140e; color: #a8e010; font-weight: 700; }
+  .nv2-drawer[data-v48] { background: #fff; }
 
   .mm-two .mm-grp + .mm-grp { border-left: 1px solid var(--line); padding-left: 44px; }
   .mm-gk { font-family: var(--font-mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase;

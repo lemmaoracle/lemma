@@ -1017,3 +1017,19 @@ body:has(main.uc48) .lemma-brand-bar{display:none}
   .uc48 .ucr a{min-height:0 !important;border-bottom:1px solid var(--line)}
 }
 .uc48 .pgxb .pgxt small,.uc48 .pgxb .pgxt b{white-space:nowrap}
+
+/* スマホ（2026-12-03・プレビューで見て直した）：絵のカードは重ねずに縦に並べる。バナーは収める */
+@media(max-width:900px){
+  .uc48 .fig{min-height:0 !important;padding:20px 16px 0 !important}
+  .uc48 .fig .stk{position:static !important;height:auto !important;min-height:0 !important;display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+  .uc48 .fig .pc{position:static !important;width:auto !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;transform:none !important}
+  .uc48 .fig .pc.bk{display:none}
+  .uc48 .fig .pc.nt{opacity:1 !important;animation:none !important}
+  .uc48 .fig .apil{white-space:normal !important;margin-left:-16px;margin-right:-16px}
+  .uc48 .pgxb{gap:10px !important;padding:12px 14px !important}
+  .uc48 .pgxb .pgxi svg{width:30px;height:30px}
+  .uc48 .pgxb .pgxt b{font-size:17px !important}
+  .uc48 .pgxb .pgxy{padding-left:10px !important;gap:6px !important}
+  .uc48 .pgxb .clg{height:12px !important}
+  .uc48 .pgxb>i{display:none}
+}
