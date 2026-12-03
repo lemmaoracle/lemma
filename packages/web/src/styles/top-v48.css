@@ -1001,3 +1001,14 @@ body:has(main.top48) .lemma-brand-bar{display:none}
 /* ソリューションの2段：「詳しく見る」を主のボタンに（Proof Gate のバナーは、子ページにだけ置く） */
 .top48 .sec.sdark .soc .more{display:inline-flex !important;align-items:center;margin-top:24px !important;padding:14px 26px !important;border-radius:4px;background:var(--ok);color:#12140e !important;font-size:14.5px !important;font-weight:700;border-bottom:0 !important;line-height:1;transition:transform .15s,box-shadow .15s}
 .top48 .sec.sdark .soc .more:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(168,224,16,.7)}
+
+/* 01 と 02 の切れ目：それぞれを1枚の面にして、番号を大きく出す（2026-12-03） */
+.top48 .so2{gap:24px !important;max-width:1000px !important}
+.top48 .soc{padding:44px 48px !important;border-radius:16px !important;background:rgba(255,255,255,.045) !important;border:1px solid rgba(255,255,255,.11) !important;gap:56px !important;position:relative;overflow:hidden !important}
+.top48 .soc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+.top48 .soc .fig{box-shadow:0 30px 60px -30px rgba(0,0,0,.7) !important}
+.top48 .soc .sot .slab{display:flex;align-items:baseline;gap:12px;font-size:12.5px;letter-spacing:.06em;font-family:var(--sans) !important;font-weight:700;color:#fff !important}
+.top48 .soc .sot .slab:before{display:none}
+.top48 .soc .sot .slab:first-letter{font-size:1em}
+.top48 .soc .sot .slab b.n{font-family:var(--num);font-size:34px;line-height:1;color:var(--ok);letter-spacing:-.02em}
+@media(max-width:900px){.top48 .soc{padding:22px 18px 26px !important}}
