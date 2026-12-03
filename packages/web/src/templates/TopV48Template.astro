@@ -158,7 +158,9 @@ const caseHref = caseStudy ? blogArticlePath(base, caseStudy.slug) : "";
 const caseLinkHtml = caseStudy ? `<a href="${caseHref}" data-top-ev="top_case_article">事例を読む →</a>` : "";
 const evCaseHtml = `<a href="${caseHref || base + "/blog/"}"><small>共同開発</small><b>MizuDAkO</b><span>メタウォーターと共同で開発した、上下水道の住民参加のコミュニティ。活動の記録に、Lemma を組み込んでいます。</span><i>事例を読む →</i></a>`;
 
-const body = bodyJa
+/* 記事が1本も取れないときは、「最近の動き」の節ごと出さない（空の節を残さない）。 */
+const bodySrc = latestHtml ? bodyJa : bodyJa.replace(/<!-- LATEST -->[\s\S]*?<\/section>/, "");
+const body = bodySrc
   .replace("<!--CASEBAR-->", caseBarHtml)
   .replace("<!--CASELINK-->", caseLinkHtml)
   .replace("<!--EVCASE-->", evCaseHtml)
