@@ -1,6 +1,6 @@
 ---
 /**
- * トップページ v48 — `/ja/`（JA）。EN（`/`）は v47 のまま。
+ * トップページ v48 — `/ja/`（JA）と `/`（EN）。本文は config/top-v48.<locale>.html。
  *
  * 見本「案12」（2026-12-03）から起こした。v47 と同じ fragment
  * （config/top-v48.ja.html）＋ scoped CSS（styles/top-v48.css, .top48）方式。
@@ -17,6 +17,7 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/top-v48.ja.html?raw";
+import bodyEn from "../config/top-v48.en.html?raw";
 import { byDateDesc, getAllPosts, postInCategory, type BlogPost } from "../data/blog";
 import { resolveCoverImage } from "../lib/coverPhoto";
 import { coverArtwork, COVER_WIDTH, COVER_HEIGHT } from "../lib/blogCover";
@@ -150,14 +151,30 @@ const latestHtml = [
   .join("\n      ");
 
 /* 導入事例の帯（v47 と同じ記事・同じ文）。 */
-const caseBarHtml = `<div class="cband"><div class="wrap"><b>導入事例</b><small>2026.08.05</small><a href="${base}/blog/metawater-mizudako-resident-record-proof/" data-top-ev="top_case_bar">上下水道の住民参加の現場で、住民の活動記録を、個人情報を出さずに証明 →</a></div></div>`;
+const CASE = isJa
+  ? {
+      k: "導入事例",
+      bar: "上下水道の住民参加の現場で、住民の活動記録を、個人情報を出さずに証明 →",
+      read: "事例を読む →",
+      co: "共同開発",
+      ev: "メタウォーターと共同で開発した、上下水道の住民参加のコミュニティ。活動の記録に、Lemma を組み込んでいます。",
+    }
+  : {
+      k: "Case study",
+      bar: "Proving residents' activity records in water services, without exposing personal data →",
+      read: "Read the case study →",
+      co: "Co-developed",
+      ev: "A community for residents taking part in water and sewerage services, co-developed with Metawater. Lemma is built into its activity records.",
+    };
+const caseBarHtml = `<div class="cband"><div class="wrap"><b>${CASE.k}</b><small>2026.08.05</small><a href="${base}/blog/metawater-mizudako-resident-record-proof/" data-top-ev="top_case_bar">${esc(CASE.bar)}</a></div></div>`;
 
 const caseHref = caseStudy ? blogArticlePath(base, caseStudy.slug) : "";
-const caseLinkHtml = caseStudy ? `<a href="${caseHref}" data-top-ev="top_case_article">事例を読む →</a>` : "";
-const evCaseHtml = `<a href="${caseHref || base + "/blog/"}"><small>共同開発</small><b>MizuDAkO</b><span>メタウォーターと共同で開発した、上下水道の住民参加のコミュニティ。活動の記録に、Lemma を組み込んでいます。</span><i>事例を読む →</i></a>`;
+const caseLinkHtml = caseStudy ? `<a href="${caseHref}" data-top-ev="top_case_article">${CASE.read}</a>` : "";
+const evCaseHtml = `<a href="${caseHref || base + "/blog/"}"><small>${CASE.co}</small><b>MizuDAkO</b><span>${CASE.ev}</span><i>${CASE.read}</i></a>`;
 
 /* 記事が1本も取れないときは、「最近の動き」の節ごと出さない（空の節を残さない）。 */
-const bodySrc = latestHtml ? bodyJa : bodyJa.replace(/<!-- LATEST -->[\s\S]*?<\/section>/, "");
+const bodyRaw = isJa ? bodyJa : bodyEn;
+const bodySrc = latestHtml ? bodyRaw : bodyRaw.replace(/<!-- LATEST -->[\s\S]*?<\/section>/, "");
 const body = bodySrc
   .replace("<!--CASEBAR-->", caseBarHtml)
   .replace("<!--CASELINK-->", caseLinkHtml)
@@ -166,28 +183,47 @@ const body = bodySrc
 
 const API_BASE = "https://workers.lemma.workers.dev/v1";
 const VERIFY_PATH = `${base}/verify/`;
-const PERR = "レジストリに到達できません。推定値では埋めません。";
+const PERR = isJa
+  ? "レジストリに到達できません。推定値では埋めません。"
+  : "Registry unreachable. We do not fill in estimates.";
+const NUM_LOCALE = isJa ? "ja-JP" : "en-US";
+const UPDATED = isJa ? "最終更新 " : "Last updated ";
 
-const metaTitle = "Lemma｜ゼロ知識証明で、情報の真正性を証明する基盤";
-const ogTitle = "見せずに、確かめる。渡すのは、証明だけ。｜Lemma";
-const metaDescription =
-  "Lemma は、ゼロ知識証明で情報の真正性を証明する基盤です。原本も個人情報も手元に置いたまま、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策、持たないデータ基盤（データレス）、AI エージェントの権限などに。来歴・認証・権限・推論・属性の5つの証明。";
-const ogDescription =
-  "原本も個人情報も、手元に置いたまま。ゼロ知識証明で、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策と、持たないデータ基盤に。";
+const metaTitle = isJa
+  ? "Lemma｜ゼロ知識証明で、情報の真正性を証明する基盤"
+  : "Lemma | The foundation for proving the authenticity of information, with zero-knowledge proofs";
+const ogTitle = isJa
+  ? "見せずに、確かめる。渡すのは、証明だけ。｜Lemma"
+  : "Verify without seeing. Share only the proof. | Lemma";
+const metaDescription = isJa
+  ? "Lemma は、ゼロ知識証明で情報の真正性を証明する基盤です。原本も個人情報も手元に置いたまま、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策、持たないデータ基盤（データレス）、AI エージェントの権限などに。来歴・認証・権限・推論・属性の5つの証明。"
+  : "Lemma is the foundation for proving the authenticity of information with zero-knowledge proofs. Originals and personal data stay with you; you show only that something is authentic and meets the condition. For impersonation defense, dataless verification, AI agent authority and more. Five proofs: provenance, authentication, authority, inference and attribute.";
+const ogDescription = isJa
+  ? "原本も個人情報も、手元に置いたまま。ゼロ知識証明で、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策と、持たないデータ基盤に。"
+  : "Originals and personal data stay with you. With zero-knowledge proofs, show only that something is authentic and meets the condition. For impersonation defense and dataless verification.";
 /* 画面に出ているユースケース6つ（主役2つ＋ほかの4つ）を、一覧として渡す。 */
 const SITE = "https://lemma.frame00.com";
-const UC: ReadonlyArray<[string, string]> = [
-  ["impersonation", "なりすまし対策"],
-  ["dataless", "持たないデータ基盤"],
-  ["agent-authority", "AI エージェントの権限"],
-  ["attribute-check", "本人・年齢・資格の確認"],
-  ["origin-check", "公式発信の発信元の確認"],
-  ["record-proof", "記録・書類の証明"],
-];
+const UC: ReadonlyArray<[string, string]> = isJa
+  ? [
+      ["impersonation", "なりすまし対策"],
+      ["dataless", "持たないデータ基盤"],
+      ["agent-authority", "AI エージェントの権限"],
+      ["attribute-check", "本人・年齢・資格の確認"],
+      ["origin-check", "公式発信の発信元の確認"],
+      ["record-proof", "記録・書類の証明"],
+    ]
+  : [
+      ["impersonation", "Impersonation defense"],
+      ["dataless", "Dataless verification"],
+      ["agent-authority", "AI agent authority"],
+      ["attribute-check", "Identity, age and credential checks"],
+      ["origin-check", "Origin of official announcements"],
+      ["record-proof", "Proof for records and documents"],
+    ];
 const jsonLd = [
   {
     "@type": "ItemList",
-    name: "Lemma のユースケース",
+    name: isJa ? "Lemma のユースケース" : "Lemma use cases",
     itemListElement: UC.map(([slug, name], n) => ({
       "@type": "ListItem",
       position: n + 1,
@@ -206,14 +242,14 @@ const jsonLd = [
   jsonLd={jsonLd}
   description={metaDescription}
   ogDescription={ogDescription}
-  ogImage="https://lemma.frame00.com/assets/og-v48/home.jpg"
+  ogImage={isJa ? "https://lemma.frame00.com/assets/og-v48/home.jpg" : "https://lemma.frame00.com/og/home/en.png"}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
-  <main class="top48" set:html={body} />
+  <main class={isJa ? "top48" : "top48 en"} set:html={body} />
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 
-  <script is:inline define:vars={{ API_BASE, VERIFY_PATH, PERR }}>
+  <script is:inline define:vars={{ API_BASE, VERIFY_PATH, PERR, NUM_LOCALE, UPDATED }}>
     (function () {
       /* 入口が押された数を GA へ（DESIGN.md「トップのファーストビュー」） */
       document.querySelectorAll("[data-top-ev]").forEach(function (a) {
@@ -224,7 +260,7 @@ const jsonLd = [
       });
 
       var $ = function (id) { return document.getElementById(id); };
-      var fmt = function (n) { return Number(n).toLocaleString("ja-JP"); };
+      var fmt = function (n) { return Number(n).toLocaleString(NUM_LOCALE); };
       var setBar = function (el, part, whole) {
         if (!el || !whole) return;
         var pct = Math.max(2, Math.min(100, (part / whole) * 100));
@@ -248,7 +284,7 @@ const jsonLd = [
           if (v.updatedAt) {
             var d = new Date(v.updatedAt);
             if (!isNaN(d.getTime())) {
-              $("t48-up").textContent = "最終更新 " + d.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+              $("t48-up").textContent = UPDATED + d.toLocaleString(NUM_LOCALE, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
             }
           }
         })

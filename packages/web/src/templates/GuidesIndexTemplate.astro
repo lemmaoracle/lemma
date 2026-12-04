@@ -50,6 +50,36 @@ const collectionJsonLd = {
     })),
   },
 };
+/* 「ゼロ知識証明とは」（トップのヒーローから #zk で来る）。 */
+const ZK =
+  locale === "ja"
+    ? {
+        eyebrow: "はじめての方へ",
+        h: "ゼロ知識証明とは",
+        p1: "「答えが合っていること」だけを相手に示して、答えそのものは渡さない証明の方法です。",
+        p2: "たとえば年齢の確認なら、相手に届くのは「20歳以上である」という事実と、その証明だけです。生年月日は届きません。",
+        more: "用語集で詳しく読む →",
+        have: "手元にあるもの",
+        dob: "生年月日",
+        make: "証明を作る →",
+        gets: "相手に届くもの",
+        over: "20歳以上である",
+        ok: "証明 ✓",
+      }
+    : {
+        eyebrow: "New here?",
+        h: "What is a zero-knowledge proof?",
+        p1: "A way of proving that an answer is correct, without handing over the answer itself.",
+        p2: "Take an age check: all the other side receives is the fact that you are aged 20 or over, and the proof of it. Your date of birth never arrives.",
+        more: "Read more in the glossary →",
+        have: "What you hold",
+        dob: "Date of birth",
+        make: "Generate a proof →",
+        gets: "What the other side gets",
+        over: "Aged 20 or over",
+        ok: "Proof ✓",
+      };
+
 ---
 
 <Layout locale={locale} title={title} description={description} metaType="page" pagePath="/guides/">
@@ -65,22 +95,20 @@ const collectionJsonLd = {
         <h1 class="gd-h1">{t.blog.index.guidesTitle}</h1>
         <p class="gd-hero-sub">{t.blog.index.guidesDesc}</p>
       </section>
-      {locale === "ja" && (
-        <section class="gd-zk" id="zk" aria-labelledby="gd-zk-h">
+      <section class="gd-zk" id="zk" aria-labelledby="gd-zk-h">
           <div class="gd-zk-t">
-            <div class="gd-eyebrow">はじめての方へ</div>
-            <h2 id="gd-zk-h">ゼロ知識証明とは</h2>
-            <p>「答えが合っていること」だけを相手に示して、答えそのものは渡さない証明の方法です。</p>
-            <p>たとえば年齢の確認なら、相手に届くのは「20歳以上である」という事実と、その証明だけです。生年月日は届きません。</p>
-            <a href={`${base}/glossary/zk-proof/`}>用語集で詳しく読む →</a>
+            <div class="gd-eyebrow">{ZK.eyebrow}</div>
+            <h2 id="gd-zk-h">{ZK.h}</h2>
+            <p>{ZK.p1}</p>
+            <p>{ZK.p2}</p>
+            <a href={`${base}/glossary/zk-proof/`}>{ZK.more}</a>
           </div>
           <div class="gd-zk-f" aria-hidden="true">
-            <div><small>手元にあるもの</small><b>生年月日</b><code>1998-04-12</code></div>
-            <i>証明を作る →</i>
-            <div class="on"><small>相手に届くもの</small><b>20歳以上である</b><code>証明 ✓</code></div>
+            <div><small>{ZK.have}</small><b>{ZK.dob}</b><code>1998-04-12</code></div>
+            <i>{ZK.make}</i>
+            <div class="on"><small>{ZK.gets}</small><b>{ZK.over}</b><code>{ZK.ok}</code></div>
           </div>
         </section>
-      )}
 
 
       {

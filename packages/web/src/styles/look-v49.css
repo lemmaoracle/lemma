@@ -292,3 +292,11 @@
 /* ヒーローの「ゼロ知識証明」は、ドキュメントの説明へのリンク */
 .top48 .hero .sub a.zk{color:#12140e !important;text-decoration:none;border-bottom:2px solid #a8e010;padding-bottom:1px}
 .top48 .hero .sub a.zk:hover{background:#f1f9d4}
+
+/* ── 英語（.en）だけの調整：CSS の中の字と、長い語の折り返し ── */
+.top48.en .rng .lim:after,.uc48.en .rng .lim:after{content:"Delegated limit"}
+.top48.en .ver.cur:after,.uc48.en .ver.cur:after{content:"Latest"}
+.top48.en .rpf{gap:12px}.top48.en .rpf a{white-space:nowrap}
+.top48.en .keep3 div{white-space:nowrap}
+.top48.en .apf span{font-size:11.5px}
+@media (max-width:560px){.top48.en h1 span,.top48.en h2 span,.top48.en h2 em,.uc48.en h1 span,.uc48.en h1 em{white-space:normal !important}.top48.en .keep3 div{white-space:normal}}

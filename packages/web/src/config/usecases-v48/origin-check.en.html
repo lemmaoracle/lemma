@@ -1,0 +1,69 @@
+<!-- ユースケースの子ページ v48（JA）。見本から起こした（2026-12-03）。ナビ・フッターは共通コンポーネント。 -->
+
+<section class="uh"><div class="wrap">
+<div>
+<span class="ucn"><a href="/#usecases">Use cases</a> /　05　Origin of official announcements</span>
+<h1>Is that announcement<br><em>exactly as it was issued?</em></h1>
+<p class="ld">When you publish a notice or article, register its fingerprint and proof. Recipients can check for themselves whether the text in front of them is exactly what the issuer published.</p>
+<p class="mix"><small>Proofs combined</small><b>01 Provenance</b></p>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Origin%20of%20official%20announcements" target="_blank" rel="noopener">Talk to us　→</a><a class="gh" href="#api">See how the API fits ↓</a></div>
+</div>
+<div class="fig">
+<div class="stk">
+<div class="pc bk"><div class="ph">Official notice<small>Issuer · registered</small></div><div class="pr"><b>Issuer　City office</b></div><div class="pr"><b>Registered　12/01 09:00</b></div><div class="pr"><b>Fingerprint　0x8c1f…</b></div></div>
+<div class="pc fr"><div class="ph">Notice received<small>The recipient's screen</small></div><div class="pr"><span>Subject</span><b>About your benefit payment</b></div><div class="pr"><span>Appearance</span><b>Looks official</b></div><div class="pr"><span>Fingerprint</span><b>0x41d2…</b></div></div>
+<div class="pc nt stop"><i>✓</i><div><small>Lemma · now</small><b class="r">Does not match the registered text</b><span>Could not be confirmed as issued by the issuer</span></div></div>
+</div>
+<div class="apil"><span>POST /v1/proofs/verify</span><i>content-commitment-v1.2</i><i>→</i><b>{ "valid": false }</b></div>
+</div>
+</div></section>
+
+<section class="sec p3s"><div class="wrap">
+<span class="slab">What the proof shows</span>
+<h2>Check by fingerprint, not by appearance.</h2>
+<div class="p3">
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>It is exactly as issued</b><em>Shows the text has not changed since it was registered.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><rect x="5" y="9" width="32" height="24" rx="3" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="19" r="3.5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 28c1-3 3-4 5-4s4 1 5 4M23 17h9M23 23h6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>It came from the issuer</b><em>Lets you check that it belongs to the registered issuer.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="20" cy="15" r="7" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 40c0-8 6-13 13-13 3 0 5 .7 7 2" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>Recipients check for themselves</b><em>Verification needs no key and no account.</em></span></div>
+</div>
+</div></section>
+
+<section class="sec apis" id="api"><div class="wrap">
+<span class="slab">How the API fits</span>
+<h2>Register when you publish. Recipients verify.</h2>
+<p class="lead">When publishing, the issuer registers the fingerprint of the text and a proof. The text itself is not sent to Lemma. Recipients check, in the Verification Center or their own systems, whether the text in front of them yields the same fingerprint.</p>
+<div class="ag">
+<div>
+<div class="spc">
+<div><small>Circuit</small><span><code>content-commitment-v1.2</code></span></div>
+<div><small>What is registered</small><span>Fingerprint of the text and a proof. The text is not sent</span></div>
+<div><small>Call</small><span><code>POST /v1/documents</code> → <code>POST /v1/proofs</code> → <code>/verify</code></span></div>
+<div><small>Cost to verify</small><span>Free. No key or account needed</span></div>
+</div>
+<p class="stt">Notices from companies and public bodies · Press releases · Articles</p>
+</div>
+<div>
+<div class="flowx"><div><b>Issuer</b>Registers fingerprint and proof</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprint and proof only</div><span>→</span><div><b>Recipient</b>Verifies for themselves</div></div>
+<div class="term"><div class="th"><span>publish.ts</span><span>@lemmaoracle/sdk</span></div>
+<pre><span class="c">// On publishing: register the fingerprint of the text and a proof (the text is not sent)</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  schema, docHash, cid, issuerId, subjectId,<br>  commitments,<br><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, {<br><span class="hl">  circuitId: <span class="s">"content-commitment-v1.2"</span>,</span>  docHash, proof, inputs,<br>});<br><br><span class="c">// Recipient: verify with the text in hand</span></pre>
+<div class="out"><span>→</span><span>{ "valid": true }　exactly as issued</span></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="askb"><div class="wrap">
+<div><b>Give official announcements a way to be checked.</b><span>Which announcements first? We propose a way that fits how you publish today.</span></div>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Origin%20of%20official%20announcements" target="_blank" rel="noopener">Talk to us　→</a>
+</div></section>
+
+<section class="sec c5"><div class="wrap">
+<span class="slab">Other use cases</span>
+<div class="ucr">
+<a href="/solutions/impersonation/"><small>USE CASE 01</small><b>Impersonation defense</b><em>Verify a request right before it runs. No proof, no execution.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/dataless/"><small>USE CASE 02</small><b>Dataless verification</b><em>Check only that the condition is met, without holding the original.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/agent-authority/"><small>USE CASE 03</small><b>AI agent authority</b><em>Before an AI pays or acts, check it is within the delegated limit.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/attribute-check/"><small>USE CASE 04</small><b>Identity, age and credential checks</b><em>Check age or credentials without seeing the values.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/record-proof/"><small>USE CASE 06</small><b>Proof for records and documents</b><em>Attach a proof to reports and documents. The recipient checks for themselves.</em><i><u>Learn more</u><s>→</s></i></a>
+</div>
+<p class="ucm"><span><b>Don't see your use case? Talk to us. </b>Tell us about the work and we will propose a combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Get in touch →</a></p>
+</div></section>
