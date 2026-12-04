@@ -288,3 +288,7 @@
 .top48 .hs a:first-child span{color:rgba(255,255,255,.8) !important;font-size:14.5px !important}
 .top48 .hs a:first-child i{background:#a8e010;color:#12140e;border:0 !important;border-radius:6px;padding:13px 20px !important;margin-top:14px !important}
 @media (max-width:860px){.top48 .hs{grid-template-columns:1fr !important}}
+
+/* ヒーローの「ゼロ知識証明」は、ドキュメントの説明へのリンク */
+.top48 .hero .sub a.zk{color:#12140e !important;text-decoration:none;border-bottom:2px solid #a8e010;padding-bottom:1px}
+.top48 .hero .sub a.zk:hover{background:#f1f9d4}
