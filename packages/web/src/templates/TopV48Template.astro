@@ -231,32 +231,53 @@ const jsonLd = [
         el.style.setProperty("--w", pct.toFixed(1) + "%");
       };
 
-      /* 数字の枠：GET /v1/counters。失敗したら、推定で埋めない。 */
-      fetch(API_BASE + "/counters", { headers: { accept: "application/json" } })
-        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then(function (j) {
-          var v = j && j.verified, is = j && j.issued;
-          if (!v || typeof v.count !== "number") throw new Error("shape");
-          $("t48-v").textContent = fmt(v.count);
-          var by = {};
-          (v.bySource || []).forEach(function (s) { by[s.source] = s.count; });
-          var feeds = (by["feeds"] || 0) + (by["jp-holidays"] || 0) + (by["jp-postal-codes"] || 0);
-          var api = by["api_verify"] || 0;
-          $("t48-n1").textContent = fmt(feeds); setBar($("t48-b1"), feeds, v.count);
-          $("t48-n2").textContent = fmt(api); setBar($("t48-b2"), api, v.count);
-          if (is && typeof is.count === "number") { $("t48-n3").textContent = fmt(is.count); setBar($("t48-b3"), is.count, v.count); }
-          if (v.updatedAt) {
-            var d = new Date(v.updatedAt);
-            if (!isNaN(d.getTime())) {
-              $("t48-up").textContent = "最終更新 " + d.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      /* 数字の枠：GET /v1/counters。失敗したら、推定で埋めない。
+         30秒ごとに読み直し、増えていたら、その分だけ数字を動かす（0 からは数え上げない）。
+         タブが見えていないあいだは読みにいかない。読み直しに失敗したら、前の数字のまま。 */
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var shown = {};
+      var roll = function (el, to) {
+        if (!el) return;
+        var from = shown[el.id];
+        shown[el.id] = to;
+        if (typeof from !== "number" || reduced || from === to) { el.textContent = fmt(to); return; }
+        var t0 = performance.now(), dur = 1400;
+        (function step() {
+          var p = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(Math.round(from + (to - from) * e));
+          if (p < 1) requestAnimationFrame(step);
+        })();
+      };
+      var loadCounters = function (first) {
+        return fetch(API_BASE + "/counters", { headers: { accept: "application/json" }, cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+          .then(function (j) {
+            var v = j && j.verified, is = j && j.issued;
+            if (!v || typeof v.count !== "number") throw new Error("shape");
+            roll($("t48-v"), v.count);
+            var by = {};
+            (v.bySource || []).forEach(function (s) { by[s.source] = s.count; });
+            var feeds = (by["feeds"] || 0) + (by["jp-holidays"] || 0) + (by["jp-postal-codes"] || 0);
+            var api = by["api_verify"] || 0;
+            roll($("t48-n1"), feeds); setBar($("t48-b1"), feeds, v.count);
+            roll($("t48-n2"), api); setBar($("t48-b2"), api, v.count);
+            if (is && typeof is.count === "number") { roll($("t48-n3"), is.count); setBar($("t48-b3"), is.count, v.count); }
+            if (v.updatedAt) {
+              var d = new Date(v.updatedAt);
+              if (!isNaN(d.getTime())) {
+                $("t48-up").textContent = "最終更新 " + d.toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+              }
             }
-          }
-        })
-        .catch(function () {
-          $("t48-v").textContent = "———";
-          $("t48-up").textContent = PERR;
-          var live = $("t48-live"); if (live) { live.textContent = "OFFLINE"; live.classList.add("off"); }
-        });
+          })
+          .catch(function () {
+            if (!first) return;
+            $("t48-v").textContent = "———";
+            $("t48-up").textContent = PERR;
+            var live = $("t48-live"); if (live) { live.textContent = "OFFLINE"; live.classList.add("off"); }
+          });
+      };
+      loadCounters(true);
+      setInterval(function () { if (document.visibilityState === "visible") loadCounters(false); }, 30000);
 
       /* 検証センターの帯：為替フィードの最新の記録。取れなければ、リンクは /verify/ のまま。 */
       fetch(API_BASE + "/suites/feeds/forex/composite/latest", { headers: { accept: "application/json" } })
