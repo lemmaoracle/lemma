@@ -1,0 +1,100 @@
+/*
+ * look-v49：サイトの見た目の決まり（2026-12-04）
+ *
+ * - 押すところ（ボタン）は墨。黄緑のボタンは作らない。
+ * - 黄緑は、面（帯）・マーカー（見出しの下線）・印 で使う。薄い面は #f1f9d4。
+ * - 濃い面（墨）は、1画面に1つまで。証明の数・コードのように意味のある場面だけ。
+ * - 明るい地の上で、黄緑を字の色にしない。
+ * - 動きは、状態が変わったときだけ。見出しのマーカーは、画面に入ったときに1回。
+ *
+ * top-v48.css と CompareJaTemplate の <style> の上に重ねる上書きです。
+ * 方向が決まったら、もとのスタイルに畳み込みます。
+ */
+/* トップ：事例の帯は黄緑の面 */
+.top48 .cband{background:#a8e010 !important;color:#12140e !important}
+.top48 .cband b{background:#12140e !important;color:#a8e010 !important}
+.top48 .cband small{color:rgba(18,20,14,.65) !important}
+.top48 .cband a{color:#12140e !important;border-bottom-color:rgba(18,20,14,.5) !important}
+/* ヒーロー：明るい地に墨の字。黒は右の「証明の数」だけ */
+.top48 .hero{background:#f8f8f6 !important;color:#12140e !important}
+.top48 .hero:before{background:radial-gradient(46% 80% at 82% 40%,rgba(168,224,16,.30),transparent 68%) !important}
+.top48 .hero h1{color:#12140e !important}
+.top48 .hero h1 em{color:inherit !important;box-shadow:inset 0 -.46em 0 #a8e010}
+.top48 .hero>.wrap>div>p.mono{color:#4e7a00 !important}
+.top48 .hero .sub{color:#2f332b !important}.top48 .hero .sub b{color:#12140e !important}
+.top48 .hero .keep3{border-color:#d9dcd3 !important}
+.top48 .hero .keep3 div{color:#5c6156 !important;border-color:#d9dcd3 !important}.top48 .hero .keep3 b{color:#12140e !important}
+.top48 .hero .btn.lime{background:#12140e !important;color:#fff !important}
+.top48 .hero .btn.gd{background:#fff !important;color:#12140e !important;border:1px solid #12140e !important}
+.top48 .hero .rp{background:linear-gradient(172deg,#252d26,#1a201b 60%,#161b17) !important;box-shadow:0 30px 60px -30px rgba(18,20,14,.55)}
+/* SOLUTIONS：明るい灰の地 */
+.top48 .sec.sdark{background:#f3f4f1 !important}
+.top48 .sec.sdark:before,.top48 .sec.sdark:after{display:none !important}
+.top48 .sec.sdark h2{color:#12140e !important}.top48 .sec.sdark h2 em{color:inherit !important;box-shadow:inset 0 -.42em 0 #a8e010}
+.top48 .sec.sdark .lead{color:#2f332b !important}.top48 .sec.sdark .slab{color:#5c6156 !important}
+.top48 .sec.sdark .fig{box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 50px -28px rgba(18,20,14,.35) !important}
+/* いますぐ試せます：黄緑の面に白いカード */
+.top48 .sec.pdark{background:#a8e010 !important}
+.top48 .sec.pdark:before,.top48 .sec.pdark:after{display:none !important}
+.top48 .sec.pdark h2{color:#12140e !important}.top48 .sec.pdark h2 em{color:#12140e !important;box-shadow:inset 0 -.42em 0 rgba(255,255,255,.7)}
+.top48 .sec.pdark .lead,.top48 .sec.pdark .slab{color:rgba(18,20,14,.78) !important}
+/* 締めの帯：黄緑の面に墨の字 */
+.top48 .cta,.artcta{background:#a8e010 !important;color:#12140e !important}
+.top48 .cta:before,.artcta:before{display:none !important}
+.top48 .cta h2,.artcta h2{color:#12140e !important}
+.top48 .cta h2 em,.artcta h2 em{color:#12140e !important;box-shadow:inset 0 -.42em 0 rgba(255,255,255,.75) !important}
+.top48 .cta p.d,.artcta p{color:rgba(18,20,14,.8) !important}.top48 .cta .sm2,.artcta small,.artcta .sm2{color:rgba(18,20,14,.65) !important}
+.top48 .cta.ctac .ctr .btn,.cta48{background:#12140e !important;color:#fff !important}
+.top48 .cta.ctac .ctr .btn i,.cta48 i{background:#a8e010 !important;color:#12140e !important}
+.top48 .cta .ctaline i{background:#12140e !important}
+/* 比較ページ */
+.cmppeek{background:#fff !important;color:#12140e !important;box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 50px -28px rgba(18,20,14,.35)}
+.cmppeek *{color:#12140e !important;border-color:#e1e3dd !important}
+.cmppeek .cp-lem{background:#a8e010 !important}
+.splitcol.on{background:#a8e010 !important;color:#12140e !important}
+.splitcol.on *{color:#12140e !important}
+.cmp2 thead th.lem,.cmp3 thead th.lem{background:#a8e010 !important;color:#12140e !important}
+.cmp2 td.lem,.cmp3 td.lem{background:#f1f9d4 !important;color:#12140e !important;border-color:#dfeab5 !important}
+.cmp2 td.lem *,.cmp3 td.lem *{color:#12140e !important}
+.cmp2 td.lem .o{background:#12140e !important;color:#a8e010 !important}
+.top48 .sec.sdark .soc .more{background:#12140e !important;color:#fff !important;box-shadow:none !important}
+.top48 .sec.sdark .soc .more:hover{box-shadow:0 10px 24px -12px rgba(18,20,14,.6) !important}
+.top48 .sec.sdark .soc .more i{background:#a8e010 !important;color:#12140e !important}
+.top48 .sec.sdark .sot .slab .n{color:#12140e !important;box-shadow:inset 0 -.3em 0 #a8e010}
+.top48 .sec.sdark .mix small{color:#5c6156 !important}.top48 .sec.sdark .mix i{color:#8f9a86 !important}
+.top48 .sec.sdark .mix b{color:#12140e !important;background:#fff !important;border-color:#12140e !important}
+/* ソリューション：白いカードで浮かせ、絵の面は薄い黄緑、見出しにマーカー */
+.top48 .sec.sdark{background:radial-gradient(50% 60% at 50% 0%,rgba(168,224,16,.16),transparent 70%),#f3f4f1 !important}
+.top48 .sec.sdark .soc{background:#fff !important;border:0 !important;box-shadow:0 0 0 1px rgba(18,20,14,.08),0 30px 60px -34px rgba(18,20,14,.4) !important;transition:transform .2s,box-shadow .2s}
+.top48 .sec.sdark .soc:hover{background:#fff !important;transform:translateY(-3px);box-shadow:0 0 0 1.5px #12140e,0 36px 70px -34px rgba(18,20,14,.5) !important}
+.top48 .sec.sdark .soc:before{height:6px !important;background:#a8e010 !important}
+.top48 .sec.sdark .soc .fig{background-color:#f1f9d4 !important;box-shadow:none !important;border-bottom:1px solid #e1e3dd !important}
+.top48 .sec.sdark .soc .sot{border-top:0}
+.top48 .sec.sdark .soc .sot .slab{color:#2f332b !important}
+.top48 .sec.sdark .soc .sot .slab b.n{font-size:44px !important;box-shadow:inset 0 -.28em 0 #a8e010 !important}
+.top48 .sec.sdark .soc .sot h2 em{box-shadow:inset 0 -.42em 0 #a8e010 !important;color:#12140e !important}
+.top48 .sec.sdark .soc .sot .lead{color:#2f332b !important}
+.top48 .sec.sdark .soc .mix{padding-top:16px;margin-top:18px !important;border-top:1px dashed #d9dcd3}
+.top48 .sec.pdark .pd .pg u.pri{background:#12140e !important;color:#fff !important}
+.top48 .sec.pdark .pd .pg u.pri s{background:#a8e010 !important;color:#12140e !important}
+/* 動き：見出しのマーカーを左から引く／押せるものの返事 */
+.top48 h2 em,.top48 .hero h1 em,.artcta h2 em,.top48 .sec.sdark .soc .sot h2 em,.top48 .cta h2 em,.top48 .sec.pdark h2 em{box-shadow:none !important;background:linear-gradient(#a8e010,#a8e010) no-repeat 0 100%/100% .42em;transition:background-size 420ms cubic-bezier(.2,.8,.2,1) 200ms}
+.top48 .cta h2 em,.artcta h2 em,.top48 .sec.pdark h2 em{background-image:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.75))}
+.mk-js h1:not(.mk-in) em,.mk-js h2:not(.mk-in) em{background-size:0% .42em !important}
+.top48 .more i,.top48 .cta .btn i,.cta48 i,.top48 .pd .pg u.pri s{transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+.top48 .more:hover i,.top48 .cta .btn:hover i,.cta48:hover i,.top48 .pd a:hover .pg u.pri s{transform:translateX(3px)}
+.top48 .more:active,.top48 .btn:active,.cta48:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.top48 em,.artcta em{transition:none !important;background-size:100% .42em !important}}
+/* ===== 通しの見直し（12/4） ===== */
+/* 黄緑の濃い面は、事例の帯と締めの帯だけ。「いますぐ試せます」は薄い黄緑に */
+.top48 .sec.pdark{background:#f1f9d4 !important}
+.top48 .sec.pdark h2 em{background-image:linear-gradient(#a8e010,#a8e010) !important}
+.top48 .sec.pdark .lead{color:#2f332b !important}.top48 .sec.pdark .slab{color:#5c6156 !important}
+.top48 .sec.pdark .pd>a,.top48 .sec.pdark .pd>div{box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 44px -30px rgba(18,20,14,.4) !important;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.top48 .sec.pdark .pd>a:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px #12140e,0 30px 50px -30px rgba(18,20,14,.5) !important}
+/* API の節：黒は コード だけ。見出しの帯は黄緑の面に */
+.top48 .give3{background:#a8e010 !important}
+.top48 .give3 small{color:rgba(18,20,14,.7) !important}.top48 .give3 b{color:#12140e !important}.top48 .give3 span{color:rgba(18,20,14,.8) !important}
+.top48 .use2 a{background:#12140e !important;color:#fff !important}
+/* 明るい地の上で、黄緑の字を使わない */
+.top48 .hero>.wrap>div>p.mono{color:#4e7a00 !important}

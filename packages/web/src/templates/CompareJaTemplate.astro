@@ -20,6 +20,7 @@ import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { localePath } from "../lib/urls";
+import "../styles/look-v49.css";
 
 export interface CompareJaTemplateProps {
   locale: Locale;
@@ -742,6 +743,18 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     base={base}
     otherLocaleAvailable={false}
   />
+  <script is:inline>
+    (function () {
+      if (!("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("mk-js");
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (x) {
+          if (x.isIntersecting) { x.target.classList.add("mk-in"); io.unobserve(x.target); }
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll("h1,h2").forEach(function (e) { io.observe(e); });
+    })();
+  </script>
 </Layout>
 
 <style>
