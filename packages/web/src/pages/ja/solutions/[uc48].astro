@@ -1,0 +1,23 @@
+---
+import UseCaseV48Template from "../../../templates/UseCaseV48Template.astro";
+import { getTranslations } from "../../../i18n/translations";
+
+/** ユースケースの子ページ v48（2026-12-03）。本文は config/usecases-v48/<slug>.ja.html。 */
+export function getStaticPaths() {
+  return [
+    "impersonation",
+    "dataless",
+    "agent-authority",
+    "attribute-check",
+    "origin-check",
+    "record-proof",
+  ].map((uc48) => ({ params: { uc48 } }));
+}
+
+const { uc48 } = Astro.params;
+const locale = "ja";
+const t = getTranslations(locale);
+const base = "/ja";
+---
+
+<UseCaseV48Template locale={locale} t={t} base={base} slug={uc48 as string} />

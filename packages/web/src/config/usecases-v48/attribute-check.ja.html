@@ -1,0 +1,69 @@
+<!-- ユースケースの子ページ v48（JA）。見本から起こした（2026-12-03）。ナビ・フッターは共通コンポーネント。 -->
+
+<section class="uh"><div class="wrap">
+<div>
+<span class="ucn"><a href="/ja/#usecases">ユースケース</a>　/　04　本人・年齢・資格の確認</span>
+<h1>年齢も、資格も、<br><em>値を見せずに確かめる。</em></h1>
+<p class="ld">発行元が署名した属性から、本人が必要な条件だけを選んで示します。確かめる側は、値そのものを受け取りません。</p>
+<p class="mix"><small>組み合わせる証明</small><b>05 属性</b><i>＋</i><b>02 認証</b></p>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E6%9C%AC%E4%BA%BA%E3%83%BB%E5%B9%B4%E9%BD%A2%E3%83%BB%E8%B3%87%E6%A0%BC%E3%81%AE%E7%A2%BA%E8%AA%8D" target="_blank" rel="noopener">導入を相談する　→</a><a class="gh" href="#api">API の構成を見る ↓</a></div>
+</div>
+<div class="fig">
+<div class="stk">
+<div class="pc bk"><div class="ph">発行された資格<small>発行元の署名つき ・ 本人の手元</small></div><div class="pr"><b>生年月日　••••••••</b></div><div class="pr"><b>資格の番号　••••••••</b></div><div class="pr"><b>有効期限　••••••••</b></div></div>
+<div class="pc fr"><div class="ph">入場の確認<small>確かめる相手の画面</small></div><div class="pr"><span>受け取ったもの</span><b>証明 1件</b></div><div class="pr"><span>分かること</span><b>20歳以上である</b></div><div class="pr"><span>生年月日</span><b style="color:var(--mu)">受け取っていません</b></div></div>
+<div class="pc nt "><i>✓</i><div><small>Lemma ・ いま</small><b class="g">20歳以上であることを、確かめました</b><span>生年月日は、受け取っていません</span></div></div>
+</div>
+<div class="apil"><span>disclose.verifyProof</span><i>BBS+</i><i>→</i><b>true</b></div>
+</div>
+</div></section>
+
+<section class="sec p3s"><div class="wrap">
+<span class="slab">証明で示せること</span>
+<h2>必要な条件だけを、示す。</h2>
+<div class="p3">
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22s7-11 18-11 18 11 18 11-7 11-18 11S4 22 4 22z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 38 38 6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>条件を満たしている</b><em>「20歳以上である」「資格がある」だけを示します。値そのものは渡しません。</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><rect x="5" y="9" width="32" height="24" rx="3" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="19" r="3.5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 28c1-3 3-4 5-4s4 1 5 4M23 17h9M23 23h6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>発行元が確かである</b><em>信頼できる発行元が署名した属性であることを示します。</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="20" cy="15" r="7" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 40c0-8 6-13 13-13 3 0 5 .7 7 2" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>本人のものである</b><em>登録された鍵の持ち主であることを、鍵を送らずに示します。</em></span></div>
+</div>
+</div></section>
+
+<section class="sec apis" id="api"><div class="wrap">
+<span class="slab">API の構成</span>
+<h2>発行元が署名し、本人が選んで示す。</h2>
+<p class="lead">発行元が属性に署名し、本人の手元に置きます。本人は、求められた条件だけを選んで証明を作り、確かめる側がそれを検証します。</p>
+<div class="ag">
+<div>
+<div class="spc">
+<div><small>方式</small><span>選んで開示（BBS+） ・ <code>seal-identity-v2.2</code></span></div>
+<div><small>呼び出し</small><span><code>disclose.sign</code> → <code>createProof</code> → <code>verifyProof</code></span></div>
+<div><small>値の置き場所</small><span>本人の手元。確かめる側は持たない</span></div>
+<div><small>確かめる側に残るもの</small><span>証明と、条件の結果だけ</span></div>
+</div>
+<p class="stt">会員登録 ・ 入場 ・ 資格の確認 ・ 採用</p>
+</div>
+<div>
+<div class="flowx"><div><b>発行元</b>属性に署名する</div><span>→</span><div><b>本人</b>条件を選んで証明</div><span>→</span><div class="lm"><b>確かめる相手</b>条件だけを検証</div></div>
+<div class="term"><div class="th"><span>disclose.ts</span><span>@lemmaoracle/sdk</span></div>
+<pre><span class="c">// 発行元：属性に署名する</span><br><span class="k">const</span> signed = <span class="k">await</span> disclose.<span class="f">sign</span>(client, {<br>  messages: disclose.<span class="f">payloadToMessages</span>(attributes),<br>  secretKey, header, issuerId,<br>});<br><br><span class="c">// 本人：必要な条件だけを選んで、証明を作る</span><br><span class="k">const</span> sd = <span class="k">await</span> disclose.<span class="f">createProof</span>({<br><span class="hl">  attributes: [<span class="s">"over20"</span>],</span>  signed,<br>});<br><br><span class="c">// 確かめる側：条件だけを検証する</span><br><span class="k">const</span> ok = <span class="k">await</span> disclose.<span class="f">verifyProof</span>(<br>  client, disclose.<span class="f">fromSelectiveDisclosure</span>(sd),<br>);</pre>
+<div class="out"><span>→</span><span>true　「20歳以上である」</span></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="askb"><div class="wrap">
+<div><b>確かめたい条件を、伺うところから。</b><span>どの発行元の、どの属性を使うか。条件の決め方から、ご一緒します。</span></div>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E6%9C%AC%E4%BA%BA%E3%83%BB%E5%B9%B4%E9%BD%A2%E3%83%BB%E8%B3%87%E6%A0%BC%E3%81%AE%E7%A2%BA%E8%AA%8D" target="_blank" rel="noopener">導入を相談する　→</a>
+</div></section>
+
+<section class="sec c5"><div class="wrap">
+<span class="slab">ほかのユースケース</span>
+<div class="ucr">
+<a href="/ja/solutions/impersonation/"><small>USE CASE 01</small><b>なりすまし対策</b><em>依頼を、実行の直前に検証する。証明が無ければ、実行しない。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/dataless/"><small>USE CASE 02</small><b>持たないデータ基盤</b><em>原本を預からずに、条件を満たすことだけを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/agent-authority/"><small>USE CASE 03</small><b>AI エージェントの権限</b><em>AI が支払う・操作する前に、任された上限の内かを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/origin-check/"><small>USE CASE 05</small><b>公式発信の発信元の確認</b><em>お知らせや記事が、出したときのままかを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/record-proof/"><small>USE CASE 06</small><b>記録・書類の証明</b><em>報告書や書類に証明を付け、受け取った相手が自分で確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+</div>
+<p class="ucm"><span><b>ここに無いユースケースも、ご相談ください。</b>業務を伺って、証明の組み合わせからご提案します。</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9" target="_blank" rel="noopener">相談する →</a></p>
+</div></section>

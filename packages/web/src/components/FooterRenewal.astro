@@ -46,7 +46,7 @@ const languageSwitchHref = isJa
 const languageSwitchLabel = isJa ? "English" : "日本語";
 
 const brandLines = isJa
-  ? ["AI時代に、何が本物かを証明する。", "発行は一度。検証は、無料で何度でも。"]
+  ? ["情報の真正性を証明する基盤", "見せずに、確かめる。渡すのは、証明だけ。"]
   : ["Prove what's real in the age of AI.", "Issue once. Verify free, any number of times."];
 
 interface FooterLink {
@@ -56,7 +56,61 @@ interface FooterLink {
   dot?: boolean;
 }
 
-const columns: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
+/* 日本語のフッター（2026-12-03・トップ v48 とメニューに合わせた作り直し）。
+   新しい情報から並べ、前からあるものは下の1行「これまでのコンテンツ」に下げた。英語は前のまま。 */
+const columnsJa48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
+  {
+    heading: "ユースケース",
+    links: [
+      { label: "なりすまし対策", href: "/ja/solutions/impersonation/" },
+      { label: "持たないデータ基盤", href: "/ja/solutions/dataless/" },
+      { label: "AI エージェントの権限", href: "/ja/solutions/agent-authority/" },
+      { label: "本人・年齢・資格の確認", href: "/ja/solutions/attribute-check/" },
+      { label: "公式発信の発信元の確認", href: "/ja/solutions/origin-check/" },
+      { label: "記録・書類の証明", href: "/ja/solutions/record-proof/" },
+    ],
+  },
+  {
+    heading: "製品",
+    links: [
+      { label: "Lemma API", href: "/ja/#api" },
+      { label: "Trust402", href: "/ja/trust402/" },
+      { label: "Seal", href: "/ja/seal/" },
+      { label: "CLUBS", href: "https://clubs.place", external: true },
+      { label: "Proof Gate", href: "https://clubs.place/proof-gate", external: true },
+      { label: "CLUBS for PUBLIC", href: "https://clubs.place/public/", external: true },
+    ],
+  },
+  {
+    heading: "読む・確かめる",
+    links: [
+      { label: "検証センター", href: "/ja/verify/" },
+      { label: "ドキュメント", href: "/ja/guides/" },
+      { label: "ブログ", href: "/ja/blog/" },
+      { label: "GitHub", href: "https://github.com/lemmaoracle", external: true },
+      { label: "ダッシュボード", href: dashHref, external: true },
+    ],
+  },
+  {
+    heading: "会社",
+    links: [
+      { label: "運営会社", href: "https://corp.frame00.com/", external: true },
+      { label: "お問い合わせ", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B", external: true },
+      ...(otherLocaleAvailable ? [{ label: languageSwitchLabel, href: languageSwitchHref }] : []),
+    ],
+  },
+];
+const olderJa48: FooterLink[] = [
+  { label: "Critical Brief", href: "/ja/critical/briefs/" },
+  { label: "不正送金の対策チェックツール", href: "/ja/critical/self-check/" },
+  { label: "業界別のページ", href: "/ja/solutions/use-cases/" },
+  { label: "料金", href: "/ja/pricing/" },
+  { label: "用語集", href: "/ja/glossary/" },
+  { label: "FAQ", href: "/ja/faq/" },
+  { label: "真正性とは", href: "/ja/authenticity/" },
+];
+
+const columnsBase: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
   {
     heading: isJa ? "製品" : "Products",
     links: [
@@ -112,9 +166,10 @@ const columns: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
     ],
   },
 ];
+const columns = isJa ? columnsJa48 : columnsBase;
 ---
 
-<footer class="rfooter">
+<footer class="rfooter" data-v48={isJa ? "" : undefined}>
   <div class="rfooter-wrap">
     <div class="rfooter-head">
       <div class="rfooter-brand">
@@ -160,6 +215,12 @@ const columns: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
       ))}
     </div>
 
+    {isJa && (
+      <div class="rfooter-older">
+        <span>これまでのコンテンツ</span>
+        {olderJa48.map((l) => <a href={l.href}>{l.label}</a>)}
+      </div>
+    )}
     <div class="rfooter-bottom">
       <span class="rfooter-copy">© 2026 FRAME00, INC.</span>
       <span class="rfooter-bottom-links">
@@ -412,6 +473,30 @@ const columns: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
       padding-bottom: 10px;
     }
   }
+
+  /* ── 日本語のフッターの見た目（2026-12-03）──
+     締めの墨の面と重ならないよう、白い面にする。上は墨の線。ダッシュボードのボタンは置かない
+     （行き先は「読む・確かめる」の列にある）。 */
+  .rfooter[data-v48] { background: #fff; padding: 56px 0 24px; border-top: 2px solid #12140e; }
+  .rfooter[data-v48]::before { display: none; }
+  .rfooter[data-v48] .rfooter-head { border-bottom: 1px solid #d9dcd3; padding-bottom: 24px; margin-bottom: 28px; align-items: center; }
+  .rfooter[data-v48] .rfooter-logo { color: #12140e; }
+  .rfooter[data-v48] .rfooter-logo :global(svg) { height: 32px; width: auto; }
+  .rfooter[data-v48] .rfooter-brand p { color: #454a40; margin-top: 10px; }
+  .rfooter[data-v48] .rfooter-dash { display: none; }
+  .rfooter[data-v48] .rfooter-social a { color: #12140e; border-color: #d9dcd3; background: none; }
+  .rfooter[data-v48] .rfooter-col h4 { color: #12140e; font-family: "Noto Sans JP", sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+  .rfooter[data-v48] .rfooter-col h4::before { display: none; }
+  .rfooter[data-v48] .rfooter-col a { color: #454a40; }
+  .rfooter[data-v48] .rfooter-col a:hover { color: #12140e; }
+  .rfooter[data-v48] .rfooter-ext { color: #9aa197; }
+  .rfooter-older { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; margin-top: 28px; padding-top: 16px;
+    border-top: 1px solid #d9dcd3; font-size: 12px; }
+  .rfooter-older span { color: #12140e; font-weight: 700; margin-right: 6px; }
+  .rfooter-older a { color: #6d7267; text-decoration: none; }
+  .rfooter-older a:hover { color: #12140e; }
+  .rfooter[data-v48] .rfooter-bottom { border-top: 0; margin-top: 18px; color: #6d7267; }
+  .rfooter[data-v48] .rfooter-bottom a, .rfooter[data-v48] .rfooter-copy { color: #6d7267; }
 </style>
 
 <script>

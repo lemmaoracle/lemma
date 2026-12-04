@@ -40,13 +40,13 @@ function localize<T>(map: { ja: T; en: T }, locale: Locale): T {
 /* ───────────────────────── Homepage ───────────────────────── */
 
 /**
- * トップの h1 と一致させる（`config/top-v47.{ja,en}.html`）。旧カードは
+ * トップの h1 と一致させる（JA は `config/top-v48.ja.html`・2026-12-03／EN は `config/top-v47.en.html`）。旧カードは
  * 「AI に、証明された事実を。」で、v47 で h1 が変わったあとも取り残されていた。
  * この画像は `getDefaultOgImage()` 経由で**専用 OG を持たない全ページの既定**
  * にもなるので、ここがサイトの顔になる。
  */
 const HOME_TITLE: Copy = {
-  ja: "AI時代に、\n何が本物かを証明する。",
+  ja: "見せずに、確かめる。\n渡すのは、証明だけ。",
   en: "Prove what's real,\nin the age of AI.",
 };
 
@@ -380,3 +380,4 @@ export async function renderCompareOg(slug: string, locale: Locale): Promise<Buf
   });
   return renderOgPng(node, SLATE_BACKDROP);
 }
+

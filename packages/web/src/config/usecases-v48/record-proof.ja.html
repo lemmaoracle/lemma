@@ -1,0 +1,69 @@
+<!-- ユースケースの子ページ v48（JA）。見本から起こした（2026-12-03）。ナビ・フッターは共通コンポーネント。 -->
+
+<section class="uh"><div class="wrap">
+<div>
+<span class="ucn"><a href="/ja/#usecases">ユースケース</a>　/　06　記録・書類の証明</span>
+<h1>記録に、<br><em>証明を付けて渡す。</em></h1>
+<p class="ld">報告書や書類の指紋を、作ったときに登録します。受け取った相手は、手元のファイルが登録されたものと同じかを、自分で確かめられます。</p>
+<p class="mix"><small>組み合わせる証明</small><b>01 来歴</b></p>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E8%A8%98%E9%8C%B2%E3%83%BB%E6%9B%B8%E9%A1%9E%E3%81%AE%E8%A8%BC%E6%98%8E" target="_blank" rel="noopener">導入を相談する　→</a><a class="gh" href="#api">API の構成を見る ↓</a></div>
+</div>
+<div class="fig">
+<div class="stk">
+<div class="pc bk"><div class="ph">作業報告書<small>11月分 ・ 登録済み</small></div><div class="pr"><b>登録　12/01 18:20</b></div><div class="pr"><b>作成　○○設備</b></div><div class="pr"><b>指紋　0xf8c3…</b></div></div>
+<div class="pc fr"><div class="ph">受け取ったファイル<small>取引先の画面</small></div><div class="pr"><span>ファイル</span><b>報告書_11月.pdf</b></div><div class="pr"><span>手元の指紋</span><b>0xf8c3…</b></div><div class="pr"><span>登録の時刻</span><b>12/01 18:20</b></div></div>
+<div class="pc nt "><i>✓</i><div><small>Lemma ・ いま</small><b class="g">登録された記録と、一致しました</b><span>ファイルの中身は、Lemma に送られていません</span></div></div>
+</div>
+<div class="apil"><span>GET /v1/documents/:docHash</span><i></i><i>→</i><b>{ status: "registered" }</b></div>
+</div>
+</div></section>
+
+<section class="sec p3s"><div class="wrap">
+<span class="slab">証明で示せること</span>
+<h2>ファイルを預けずに、3つを確かめる。</h2>
+<div class="p3">
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>登録されたものと、同じである</b><em>手元のファイルが、登録されたものと同じであることを確かめられます。</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="21" cy="21" r="15" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v9l6 4" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>いつ登録されたか</b><em>登録の時刻が残ります。あとから作り直したものとは、区別できます。</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22s7-11 18-11 18 11 18 11-7 11-18 11S4 22 4 22z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 38 38 6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>中身は送らない</b><em>Lemma に届くのは指紋だけです。ファイルの中身は手元に残ります。</em></span></div>
+</div>
+</div></section>
+
+<section class="sec apis" id="api"><div class="wrap">
+<span class="slab">API の構成</span>
+<h2>作ったときに登録し、受け取った相手が照合する。</h2>
+<p class="lead">作った側は、ファイルの指紋を登録します。受け取った相手は、手元のファイルから同じ指紋を計算し、登録の記録と照らし合わせます。</p>
+<div class="ag">
+<div>
+<div class="spc">
+<div><small>登録するもの</small><span>ファイルの指紋。中身は送らない</span></div>
+<div><small>回路</small><span>指紋の登録だけなら不要。欄の証明には <code>data-commitment-v1.1</code></span></div>
+<div><small>呼び出し</small><span><code>POST /v1/documents</code> → <code>GET /v1/documents/:docHash</code></span></div>
+<div><small>照合の費用</small><span>無料。鍵もアカウントも要らない</span></div>
+</div>
+<p class="stt">作業報告書 ・ 日報 ・ 手順書 ・ 図面</p>
+</div>
+<div>
+<div class="flowx"><div><b>作る人</b>指紋を登録</div><span>→</span><div class="lm"><b>Lemma</b>指紋だけ</div><span>→</span><div><b>受け取る相手</b>手元のファイルで照合</div></div>
+<div class="term"><div class="th"><span>register.ts</span><span>@lemmaoracle/sdk</span></div>
+<pre><span class="c">// 作ったとき：ファイルの指紋を登録する（中身は送らない）</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  docHash,<br><span class="hl">  schema, cid, issuerId, subjectId, commitments,</span><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="c">// 受け取った相手：手元のファイルの指紋で、照会する</span><br><span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<br>  <span class="s">`https://workers.lemma.workers.dev/v1/documents/${docHash}`</span>,<br>).<span class="f">then</span>((r) =&gt; r.<span class="f">json</span>());</pre>
+<div class="out"><span>→</span><span>{ status: "registered" }　登録された記録と一致</span></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="askb"><div class="wrap">
+<div><b>いまの書類のまま、証明を付ける。</b><span>どの書類から始めるか。作る流れを変えずに入れる形を、ご提案します。</span></div>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E8%A8%98%E9%8C%B2%E3%83%BB%E6%9B%B8%E9%A1%9E%E3%81%AE%E8%A8%BC%E6%98%8E" target="_blank" rel="noopener">導入を相談する　→</a>
+</div></section>
+
+<section class="sec c5"><div class="wrap">
+<span class="slab">ほかのユースケース</span>
+<div class="ucr">
+<a href="/ja/solutions/impersonation/"><small>USE CASE 01</small><b>なりすまし対策</b><em>依頼を、実行の直前に検証する。証明が無ければ、実行しない。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/dataless/"><small>USE CASE 02</small><b>持たないデータ基盤</b><em>原本を預からずに、条件を満たすことだけを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/agent-authority/"><small>USE CASE 03</small><b>AI エージェントの権限</b><em>AI が支払う・操作する前に、任された上限の内かを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/attribute-check/"><small>USE CASE 04</small><b>本人・年齢・資格の確認</b><em>年齢や資格を、値を見せずに確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/origin-check/"><small>USE CASE 05</small><b>公式発信の発信元の確認</b><em>お知らせや記事が、出したときのままかを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+</div>
+<p class="ucm"><span><b>ここに無いユースケースも、ご相談ください。</b>業務を伺って、証明の組み合わせからご提案します。</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9" target="_blank" rel="noopener">相談する →</a></p>
+</div></section>
