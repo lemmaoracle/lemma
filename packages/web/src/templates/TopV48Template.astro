@@ -164,7 +164,7 @@ const CASE = isJa
       bar: "Proving residents' activity records in water services, without exposing personal data →",
       read: "Read the case study →",
       co: "Co-developed",
-      ev: "A community for residents taking part in water and sewerage services, co-developed with Metawater. Lemma is built into its activity records.",
+      ev: "A community for residents taking part in water and wastewater services, co-developed with Metawater. Lemma is built into its activity records.",
     };
 const caseBarHtml = `<div class="cband"><div class="wrap"><b>${CASE.k}</b><small>2026.08.05</small><a href="${base}/blog/metawater-mizudako-resident-record-proof/" data-top-ev="top_case_bar">${esc(CASE.bar)}</a></div></div>`;
 
@@ -194,13 +194,13 @@ const metaTitle = isJa
   : "Lemma | The foundation for proving the authenticity of information, with zero-knowledge proofs";
 const ogTitle = isJa
   ? "見せずに、確かめる。渡すのは、証明だけ。｜Lemma"
-  : "Verify without seeing. Share only the proof. | Lemma";
+  : "Prove it without showing it. Share only the proof. | Lemma";
 const metaDescription = isJa
   ? "Lemma は、ゼロ知識証明で情報の真正性を証明する基盤です。原本も個人情報も手元に置いたまま、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策、持たないデータ基盤（データレス）、AI エージェントの権限などに。来歴・認証・権限・推論・属性の5つの証明。"
-  : "Lemma is the foundation for proving the authenticity of information with zero-knowledge proofs. Originals and personal data stay with you; you show only that something is authentic and meets the condition. For impersonation defense, dataless verification, AI agent authority and more. Five proofs: provenance, authentication, authority, inference and attribute.";
+  : "Lemma is the foundation for proving the authenticity of information with zero-knowledge proofs. Originals and personal data stay with you; you show only that something is authentic and meets the condition. For impersonation protection, privacy-preserving verification, AI agent authorization and more. Five proofs: provenance, authentication, authority, inference and attribute.";
 const ogDescription = isJa
   ? "原本も個人情報も、手元に置いたまま。ゼロ知識証明で、「本物である」「条件を満たす」ことだけを相手に示します。なりすまし対策と、持たないデータ基盤に。"
-  : "Originals and personal data stay with you. With zero-knowledge proofs, show only that something is authentic and meets the condition. For impersonation defense and dataless verification.";
+  : "Originals and personal data stay with you. With zero-knowledge proofs, show only that something is authentic and meets the condition. For impersonation protection and privacy-preserving verification.";
 /* 画面に出ているユースケース6つ（主役2つ＋ほかの4つ）を、一覧として渡す。 */
 const SITE = "https://lemma.frame00.com";
 const UC: ReadonlyArray<[string, string]> = isJa
@@ -213,12 +213,12 @@ const UC: ReadonlyArray<[string, string]> = isJa
       ["record-proof", "記録・書類の証明"],
     ]
   : [
-      ["impersonation", "Impersonation defense"],
-      ["dataless", "Dataless verification"],
-      ["agent-authority", "AI agent authority"],
+      ["impersonation", "Impersonation protection"],
+      ["dataless", "Privacy-preserving verification"],
+      ["agent-authority", "AI agent authorization"],
       ["attribute-check", "Identity, age and credential checks"],
-      ["origin-check", "Origin of official announcements"],
-      ["record-proof", "Proof for records and documents"],
+      ["origin-check", "Verifiable official announcements"],
+      ["record-proof", "Verifiable records and documents"],
     ];
 const jsonLd = [
   {

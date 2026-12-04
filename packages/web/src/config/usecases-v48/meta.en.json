@@ -1,23 +1,23 @@
 {
   "impersonation": {
-    "name": "Impersonation defense",
-    "title": "Impersonation defense | Stop look-alike requests right before they run | Lemma",
-    "description": "For business email compromise and requests from hijacked accounts. Check with a zero-knowledge proof, before execution, that a request was made by the registered person within the authority they were given. A Lemma API use case combining authentication and authority proofs.",
-    "ogTitle": "Stop look-alike requests right before they run.",
-    "ogDescription": "Was the request made by the registered person, within their authority? Check it with a proof before money or sensitive information moves."
+    "name": "Impersonation protection",
+    "title": "Impersonation protection | Verify the requester before money moves | Lemma",
+    "description": "For business email compromise and requests from compromised accounts. Check with a zero-knowledge proof, before execution, that a request was made with the registered key within the authority they were given. A Lemma API use case combining authentication and authority proofs.",
+    "ogTitle": "Verify the requester before money moves.",
+    "ogDescription": "Was the request made with the registered key, within its authority? Check it with a proof before money or sensitive information moves."
   },
   "dataless": {
-    "name": "Dataless verification",
-    "title": "Dataless verification | Check the condition without holding the data | Lemma",
-    "description": "A dataless approach: check only that a condition is met, without holding personal data or originals. The original stays where it is, and a zero-knowledge proof shows the other side just the fact. A Lemma API use case combining provenance, authentication and attribute proofs.",
+    "name": "Privacy-preserving verification",
+    "title": "Privacy-preserving verification | Check the condition without holding the data | Lemma",
+    "description": "A privacy-preserving approach: check only that a condition is met, without holding personal data or originals. The original stays where it is, and a zero-knowledge proof shows the verifier just the fact. A Lemma API use case combining provenance, authentication and attribute proofs.",
     "ogTitle": "Check the condition, without holding the data.",
-    "ogDescription": "The original stays where it is. All the other side receives is the fact that the condition is met."
+    "ogDescription": "The original stays where it is. All the verifier receives is the fact that the condition is met."
   },
   "agent-authority": {
-    "name": "AI agent authority",
-    "title": "AI agent authority | Check the delegated scope before you delegate | Lemma",
+    "name": "AI agent authorization",
+    "title": "AI agent authorization | Check an AI agent is within its delegated scope before it acts | Lemma",
     "description": "Before an AI agent pays or acts, check with a proof that it holds a credential from a trusted issuer and is within its delegated limit. A Lemma API use case built on the authority proof.",
-    "ogTitle": "Before you delegate to AI, check the scope you gave it.",
+    "ogTitle": "Before an AI agent acts, check it is within the scope you set.",
     "ogDescription": "Before an AI agent pays or acts, check with a proof that it is within its delegated limit."
   },
   "attribute-check": {
@@ -28,15 +28,15 @@
     "ogDescription": "From attributes signed by the issuer, the person shows only the conditions needed. The verifier never receives the values."
   },
   "origin-check": {
-    "name": "Origin of official announcements",
-    "title": "Origin of official announcements | Is it exactly as it was issued? | Lemma",
+    "name": "Verifiable official announcements",
+    "title": "Verifiable official announcements | Is it exactly as it was issued? | Lemma",
     "description": "When you publish a notice or article, register its fingerprint and proof. Recipients can check for themselves whether the text in front of them is exactly what the issuer published. A Lemma API use case built on the provenance proof.",
     "ogTitle": "Is that announcement exactly as it was issued?",
     "ogDescription": "Register a fingerprint and proof when you publish. Recipients can check for themselves."
   },
   "record-proof": {
-    "name": "Proof for records and documents",
-    "title": "Proof for records and documents | Hand over records with a proof attached | Lemma",
+    "name": "Verifiable records and documents",
+    "title": "Verifiable records and documents | Hand over records with a proof attached | Lemma",
     "description": "Register the fingerprint of a report or document when it is created. The recipient can check for themselves whether the file in front of them is the one that was registered. A Lemma API use case built on the provenance proof.",
     "ogTitle": "Hand over records with a proof attached.",
     "ogDescription": "Register the fingerprint of a report or document, and the recipient can check it is the one that was registered."

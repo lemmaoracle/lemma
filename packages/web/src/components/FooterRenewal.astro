@@ -47,7 +47,7 @@ const languageSwitchLabel = isJa ? "English" : "日本語";
 
 const brandLines = isJa
   ? ["情報の真正性を証明する基盤", "見せずに、確かめる。渡すのは、証明だけ。"]
-  : ["The foundation for proving the authenticity of information", "Verify without seeing. Share only the proof."];
+  : ["The foundation for proving the authenticity of information", "Prove it without showing it. Share only the proof."];
 
 interface FooterLink {
   label: string;
@@ -172,12 +172,12 @@ const columnsEn48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
   {
     heading: "Use cases",
     links: [
-      { label: "Impersonation defense", href: "/solutions/impersonation/" },
-      { label: "Dataless verification", href: "/solutions/dataless/" },
-      { label: "AI agent authority", href: "/solutions/agent-authority/" },
+      { label: "Impersonation protection", href: "/solutions/impersonation/" },
+      { label: "Privacy-preserving verification", href: "/solutions/dataless/" },
+      { label: "AI agent authorization", href: "/solutions/agent-authority/" },
       { label: "Identity, age and credential checks", href: "/solutions/attribute-check/" },
-      { label: "Origin of official announcements", href: "/solutions/origin-check/" },
-      { label: "Proof for records and documents", href: "/solutions/record-proof/" },
+      { label: "Verifiable official announcements", href: "/solutions/origin-check/" },
+      { label: "Verifiable records and documents", href: "/solutions/record-proof/" },
     ],
   },
   {

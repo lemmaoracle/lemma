@@ -1,17 +1,16 @@
-<!-- ユースケースの子ページ v48（JA）。見本から起こした（2026-12-03）。ナビ・フッターは共通コンポーネント。 -->
 
 <section class="uh"><div class="wrap">
 <div>
-<span class="ucn"><a href="/#usecases">Use cases</a> /　06　Proof for records and documents</span>
+<span class="ucn"><a href="/#usecases">Use cases</a> / 06 Verifiable records and documents</span>
 <h1>Hand over records<br><em>with a proof attached.</em></h1>
 <p class="ld">Register the fingerprint of a report or document when it is created. The recipient can check for themselves whether the file in front of them is the one that was registered.</p>
 <p class="mix"><small>Proofs combined</small><b>01 Provenance</b></p>
-<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Proof%20for%20records%20and%20documents" target="_blank" rel="noopener">Talk to us　→</a><a class="gh" href="#api">See how the API fits ↓</a></div>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Proof%20for%20records%20and%20documents" target="_blank" rel="noopener">Talk to us →</a><a class="gh" href="#api">See how the API fits ↓</a></div>
 </div>
 <div class="fig">
 <div class="stk">
-<div class="pc bk"><div class="ph">Work report<small>November · registered</small></div><div class="pr"><b>Registered　12/01 18:20</b></div><div class="pr"><b>Author　Contractor</b></div><div class="pr"><b>Fingerprint　0xf8c3…</b></div></div>
-<div class="pc fr"><div class="ph">File received<small>The client's screen</small></div><div class="pr"><span>File</span><b>report_nov.pdf</b></div><div class="pr"><span>Local fingerprint</span><b>0xf8c3…</b></div><div class="pr"><span>Registered at</span><b>12/01 18:20</b></div></div>
+<div class="pc bk"><div class="ph">Work report<small>November · registered</small></div><div class="pr"><b>Registered Dec 1, 18:20</b></div><div class="pr"><b>Author Contractor</b></div><div class="pr"><b>Fingerprint 0xf8c3…</b></div></div>
+<div class="pc fr"><div class="ph">File received<small>The client's screen</small></div><div class="pr"><span>File</span><b>report_nov.pdf</b></div><div class="pr"><span>Local fingerprint</span><b>0xf8c3…</b></div><div class="pr"><span>Registered at</span><b>Dec 1, 18:20</b></div></div>
 <div class="pc nt "><i>✓</i><div><small>Lemma · now</small><b class="g">Matches the registered record</b><span>The file's contents were not sent to Lemma</span></div></div>
 </div>
 <div class="apil"><span>GET /v1/documents/:docHash</span><i></i><i>→</i><b>{ status: "registered" }</b></div>
@@ -23,7 +22,7 @@
 <h2>Check three things, without handing over the file.</h2>
 <div class="p3">
 <div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>It is the same as what was registered</b><em>Lets you check that the file in hand is the same as the one registered.</em></span></div>
-<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="21" cy="21" r="15" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v9l6 4" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>When it was registered</b><em>The registration time is kept, so a later re-creation can be told apart.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="21" cy="21" r="15" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v9l6 4" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>When it was registered</b><em>The registration time is kept, so a copy recreated later can be distinguished.</em></span></div>
 <div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22s7-11 18-11 18 11 18 11-7 11-18 11S4 22 4 22z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 38 38 6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>The contents are not sent</b><em>Only the fingerprint reaches Lemma. The file's contents stay with you.</em></span></div>
 </div>
 </div></section>
@@ -38,7 +37,7 @@
 <div><small>What is registered</small><span>The file's fingerprint. The contents are not sent</span></div>
 <div><small>Circuit</small><span>Not needed for registering a fingerprint. For field proofs: <code>data-commitment-v1.1</code></span></div>
 <div><small>Call</small><span><code>POST /v1/documents</code> → <code>GET /v1/documents/:docHash</code></span></div>
-<div><small>Cost to check</small><span>Free. No key or account needed</span></div>
+<div><small>Cost to verify</small><span>Free. No key or account needed</span></div>
 </div>
 <p class="stt">Work reports · Daily reports · Procedures · Drawings</p>
 </div>
@@ -46,24 +45,24 @@
 <div class="flowx"><div><b>Author</b>Registers the fingerprint</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprint only</div><span>→</span><div><b>Recipient</b>Checks with the file in hand</div></div>
 <div class="term"><div class="th"><span>register.ts</span><span>@lemmaoracle/sdk</span></div>
 <pre><span class="c">// On creation: register the file's fingerprint (the contents are not sent)</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  docHash,<br><span class="hl">  schema, cid, issuerId, subjectId, commitments,</span><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="c">// Recipient: look it up with the fingerprint of the file in hand</span><br><span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<br>  <span class="s">`https://workers.lemma.workers.dev/v1/documents/${docHash}`</span>,<br>).<span class="f">then</span>((r) =&gt; r.<span class="f">json</span>());</pre>
-<div class="out"><span>→</span><span>{ status: "registered" }　matches the registered record</span></div></div>
+<div class="out"><span>→</span><span>{ status: "registered" } matches the registered record</span></div></div>
 </div>
 </div>
 </div></section>
 
 <section class="askb"><div class="wrap">
 <div><b>Add proofs to the documents you already have.</b><span>Which documents first? We propose a way to add it without changing how you produce them.</span></div>
-<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Proof%20for%20records%20and%20documents" target="_blank" rel="noopener">Talk to us　→</a>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Proof%20for%20records%20and%20documents" target="_blank" rel="noopener">Talk to us →</a>
 </div></section>
 
 <section class="sec c5"><div class="wrap">
 <span class="slab">Other use cases</span>
 <div class="ucr">
-<a href="/solutions/impersonation/"><small>USE CASE 01</small><b>Impersonation defense</b><em>Verify a request right before it runs. No proof, no execution.</em><i><u>Learn more</u><s>→</s></i></a>
-<a href="/solutions/dataless/"><small>USE CASE 02</small><b>Dataless verification</b><em>Check only that the condition is met, without holding the original.</em><i><u>Learn more</u><s>→</s></i></a>
-<a href="/solutions/agent-authority/"><small>USE CASE 03</small><b>AI agent authority</b><em>Before an AI pays or acts, check it is within the delegated limit.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/impersonation/"><small>USE CASE 01</small><b>Impersonation protection</b><em>Verify a request right before it runs. No proof, no execution.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/dataless/"><small>USE CASE 02</small><b>Privacy-preserving verification</b><em>Check only that the condition is met, without holding the original.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/agent-authority/"><small>USE CASE 03</small><b>AI agent authorization</b><em>Before an AI pays or acts, check it is within the delegated limit.</em><i><u>Learn more</u><s>→</s></i></a>
 <a href="/solutions/attribute-check/"><small>USE CASE 04</small><b>Identity, age and credential checks</b><em>Check age or credentials without seeing the values.</em><i><u>Learn more</u><s>→</s></i></a>
-<a href="/solutions/origin-check/"><small>USE CASE 05</small><b>Origin of official announcements</b><em>Check that a notice or article is exactly as issued.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/origin-check/"><small>USE CASE 05</small><b>Verifiable official announcements</b><em>Check that a notice or article is exactly as issued.</em><i><u>Learn more</u><s>→</s></i></a>
 </div>
-<p class="ucm"><span><b>Don't see your use case? Talk to us. </b>Tell us about the work and we will propose a combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Get in touch →</a></p>
+<p class="ucm"><span><b>Don't see your use case? Talk to us. </b>Tell us about your workflow and we will suggest the right combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Get in touch →</a></p>
 </div></section>
