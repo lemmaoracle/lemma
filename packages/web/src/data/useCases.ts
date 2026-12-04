@@ -13,6 +13,8 @@
 import matter from "gray-matter";
 import { marked } from "marked";
 import type { Tokens } from "marked";
+import { join } from "node:path";
+import { cloneRepoToTemp, readMarkdownDirs, removeTempRepo } from "../lib/postsRepo";
 
 export type BlogLocale = "en" | "ja";
 
@@ -87,13 +89,6 @@ function sectionSortKey(key: string, rawKey: string): { order: number; rest: str
 
 /* ── Internal types ─────────────────────────────────────────────── */
 
-interface GitHubContentEntry {
-  readonly name: string;
-  readonly path: string;
-  readonly type: "file" | "dir";
-  readonly download_url: string | null;
-}
-
 interface UseCaseFrontmatter {
   readonly title?: string;
   readonly thesis?: string;
@@ -111,79 +106,40 @@ interface UseCaseFrontmatter {
   readonly updated?: string | Date;
 }
 
-/* ── GitHub fetching ────────────────────────────────────────────── */
-
-const githubHeaders = (): Record<string, string> =>
-  GH_TOKEN
-    ? {
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "lemma-usecases-builder",
-        Authorization: `Bearer ${GH_TOKEN}`,
-      }
-    : {
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "lemma-usecases-builder",
-      };
+/* ── Posts repo fetching (git clone at build time) ─────────────── */
 
 interface UseCaseDir {
   readonly name: string;
   readonly files: ReadonlyArray<{ readonly name: string; readonly content: string }>;
 }
 
-const fetchUseCaseDirectories = async (): Promise<ReadonlyArray<UseCaseDir>> => {
+/**
+ * Shallow-clone the posts repo once and read `use-cases/<dir>/<file>.md`
+ * for every use-case directory. Replaces the previous Contents-API fetch,
+ * which failed the whole build when `api.github.com` timed out connecting
+ * (`Connect Timeout Error`, 10s) inside the Pages builder.
+ *
+ * Failure is fatal here as before: use-case pages are a core part of the
+ * site, so an empty list would silently drop real routes rather than a
+ * merely-hideable surface like the blog. A clone failure rejects here and
+ * fails the build with the git error in the log, pointing at the network.
+ */
+const fetchUseCaseDirectories = (): Promise<ReadonlyArray<UseCaseDir>> => {
   if (!POSTS_REPO) {
     console.warn("[useCases] LEMMA_POSTS_REPO is not set — returning empty list.");
-    return [];
+    return Promise.resolve([]);
   }
 
   const useCasesPath = POSTS_PATH ? `${POSTS_PATH}/use-cases` : "use-cases";
-  const contentsUrl = `https://api.github.com/repos/${POSTS_REPO}/contents/${useCasesPath}?ref=${POSTS_BRANCH}`;
 
-  const res = await fetch(contentsUrl, { headers: githubHeaders(), cache: "no-store" });
-  if (!res.ok) {
-    const body = await res.text();
-    console.error(`[useCases] GitHub API ${String(res.status)}: ${body}`);
-    throw new Error(`[useCases] GitHub API ${String(res.status)} fetching ${useCasesPath}: ${body}`);
-  }
-
-  const entries: unknown = await res.json();
-  const dirs = (entries as readonly GitHubContentEntry[]).filter((e) => e.type === "dir");
-
-  const results = await Promise.all(
-    dirs.map(async (dir): Promise<UseCaseDir | undefined> => {
-      const dirContentsUrl = `https://api.github.com/repos/${POSTS_REPO}/contents/${dir.path}?ref=${POSTS_BRANCH}`;
-      const dirRes = await fetch(dirContentsUrl, { headers: githubHeaders(), cache: "no-store" });
-
-      if (!dirRes.ok) {
-        console.error(`[useCases] GitHub API ${String(dirRes.status)} fetching ${dir.path}`);
-        throw new Error(`[useCases] GitHub API ${String(dirRes.status)} fetching ${dir.path}`);
-      }
-
-      const dirEntries: unknown = await dirRes.json();
-      const mdFiles = (dirEntries as readonly GitHubContentEntry[]).filter(
-        (e) => e.type === "file" && e.download_url && e.name.endsWith(".md"),
-      );
-
-      const files = await Promise.all(
-        mdFiles.map(async (file): Promise<{ readonly name: string; readonly content: string } | undefined> => {
-          if (!file.download_url) return undefined;
-          const raw = await fetch(file.download_url, {
-            headers: { "User-Agent": "lemma-usecases-builder" },
-            cache: "no-store",
-          });
-          return raw.ok ? { name: file.name, content: await raw.text() } : undefined;
-        }),
-      );
-
-      const validFiles = files.filter(
-        (f): f is { readonly name: string; readonly content: string } => f !== undefined,
-      );
-
-      return { name: dir.name, files: validFiles };
-    }),
+  return cloneRepoToTemp({
+    repo: POSTS_REPO,
+    branch: POSTS_BRANCH,
+    path: useCasesPath,
+    token: GH_TOKEN || undefined,
+  }).then(({ dir }) =>
+    readMarkdownDirs(join(dir, useCasesPath)).finally(() => removeTempRepo(dir)),
   );
-
-  return results.filter((r): r is UseCaseDir => r !== undefined);
 };
 
 /* ── Markdown utilities ─────────────────────────────────────────── */
@@ -204,7 +160,10 @@ function cleanHeadingText(text: string): string {
 function extractHeadings(content: string): Heading[] {
   const tokens = marked.lexer(content) as readonly Tokens.Generic[];
   return tokens
-    .filter((token): token is Tokens.Heading => token.type === "heading" && (token.depth === 2 || token.depth === 3))
+    .filter(
+      (token): token is Tokens.Heading =>
+        token.type === "heading" && (token.depth === 2 || token.depth === 3),
+    )
     .map((token) => ({
       id: slugifyHeading(token.text),
       text: cleanHeadingText(token.text),
@@ -249,7 +208,9 @@ function parseUseCaseForLocale(dir: UseCaseDir, locale: BlogLocale): UseCase | u
   const readmeFile =
     dir.files.find((f) => f.name === `README${readmeSuffix}`) ??
     dir.files.find((f) => f.name === `index${readmeSuffix}`) ??
-    (locale === "en" ? dir.files.find((f) => f.name === "README.md" || f.name === "index.md") : undefined);
+    (locale === "en"
+      ? dir.files.find((f) => f.name === "README.md" || f.name === "index.md")
+      : undefined);
   if (!readmeFile) return undefined;
 
   const { data, content } = matter(readmeFile.content);
@@ -264,7 +225,10 @@ function parseUseCaseForLocale(dir: UseCaseDir, locale: BlogLocale): UseCase | u
     if (f.name === "README.ja.md" || f.name === "README.en.md") return false;
     if (f.name === "index.ja.md" || f.name === "index.en.md") return false;
     // Exclude pitch-deck (moved to CTA)
-    const baseName = f.name.replace(/\.(en|ja)\.md$/, "").replace(/\.md$/, "").replace(NUMERIC_PREFIX, "");
+    const baseName = f.name
+      .replace(/\.(en|ja)\.md$/, "")
+      .replace(/\.md$/, "")
+      .replace(NUMERIC_PREFIX, "");
     if (EXCLUDED_SECTIONS.has(baseName)) return false;
     return locale === "ja"
       ? f.name.endsWith(".ja.md")
@@ -279,10 +243,12 @@ function parseUseCaseForLocale(dir: UseCaseDir, locale: BlogLocale): UseCase | u
       const key = rawKey.replace(NUMERIC_PREFIX, "");
       // Use frontmatter title if present, otherwise derive from key
       const fmTitle = (sectionData as { readonly title?: string }).title;
-      const title = fmTitle ?? key
-        .split("-")
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ");
+      const title =
+        fmTitle ??
+        key
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
 
       return {
         key,
@@ -348,17 +314,26 @@ export async function getAllUseCases(locale?: BlogLocale): Promise<ReadonlyArray
   return locale ? all.filter((u) => u.locale === locale) : all;
 }
 
-export async function getUseCaseBySlug(slug: string, locale: BlogLocale = "en"): Promise<UseCase | undefined> {
+export async function getUseCaseBySlug(
+  slug: string,
+  locale: BlogLocale = "en",
+): Promise<UseCase | undefined> {
   const useCases = await loadUseCases();
   return useCases.find((u) => u.slug === slug && u.locale === locale);
 }
 
-export async function getUseCasesByPillar(pillarSlug: string, locale: BlogLocale = "en"): Promise<ReadonlyArray<UseCase>> {
+export async function getUseCasesByPillar(
+  pillarSlug: string,
+  locale: BlogLocale = "en",
+): Promise<ReadonlyArray<UseCase>> {
   const useCases = await loadUseCases();
   return useCases.filter((u) => u.pillar === pillarSlug && u.locale === locale);
 }
 
-export async function getUseCasesBySlugs(slugs: ReadonlyArray<string>, locale: BlogLocale = "en"): Promise<ReadonlyArray<UseCase>> {
+export async function getUseCasesBySlugs(
+  slugs: ReadonlyArray<string>,
+  locale: BlogLocale = "en",
+): Promise<ReadonlyArray<UseCase>> {
   const useCases = await loadUseCases();
   const filtered = useCases.filter((u) => slugs.includes(u.slug) && u.locale === locale);
   // Preserve the order of the input slugs array
