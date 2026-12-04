@@ -46,7 +46,7 @@
 <div>
 <div class="flowx"><div><b>AI エージェント</b>証明を付けて依頼</div><span>→</span><div><b>受ける側のシステム</b>実行の前に検証</div><span>→</span><div class="lm"><b>Lemma</b>検証</div></div>
 <div class="term"><div class="th"><span>agent.ts</span><span>Trust402</span></div>
-<pre><span class="c">// 証明を付けて支払う</span><br><span class="k">const</span> fetchWithProof = <span class="f">wrapFetchWithProof</span>(fetch, {<br><span class="hl">  circuitId: <span class="s">"role-spend-limit-v1"</span>,</span>  credential,<br>});<br><br><span class="k">await</span> <span class="f">fetchWithProof</span>(<span class="s">"https://api.example.com/pay"</span>, {<br>  method: <span class="s">"POST"</span>,<br>  body,<br>});</pre>
+<pre><span class="c">// 証明を付けて支払う</span><br><span class="k">import</span> { wrapFetchWithProof } <span class="k">from</span> <span class="s">"@trust402/protocol"</span>;<br><br><span class="c">// artifact：エージェントの身元</span><br><span class="c">// gate：任せた上限（role-spend-limit-v1）</span><br><span class="k">const</span> fetchWithProof = <span class="f">wrapFetchWithProof</span>(<br><span class="hl">  fetch, artifact, gate, client,</span>);<br><br><span class="k">await</span> <span class="f">fetchWithProof</span>(<span class="s">"https://api.example.com/pay"</span>, {<br>  method: <span class="s">"POST"</span>,<br>  body,<br>});</pre>
 <div class="out"><span>→</span><span>$0.01 は通る ・ $500 は止まる</span></div></div>
 </div>
 </div>
