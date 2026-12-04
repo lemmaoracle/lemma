@@ -1908,7 +1908,8 @@ const DOC = {
   .v9 { background: #f8f8f6; }
   .v9 .v9-h2, .v9 .verdict, .v9 .vb-title { font-family: "Space Grotesk", "Noto Sans JP", sans-serif; font-weight: 700; }
   .v9 .v9-h2 { font-size: 40px; }
-  .v9 .panel.tech, .v9 .cert2 { background: #12140e; border-radius: 12px; box-shadow: 0 0 0 1px rgba(18, 20, 14, 0.9), 0 0 110px -30px rgba(168, 224, 16, 0.45), 0 44px 80px -40px rgba(18, 20, 14, 0.7); }
+  /* 墨の面に光を当てる：左上（判定の印）から黄緑、右上から白をうすく。 */
+  .v9 .panel.tech, .v9 .cert2 { background: radial-gradient(520px 260px at 9% -6%, rgba(168, 224, 16, 0.3), transparent 68%), radial-gradient(700px 300px at 100% 0%, rgba(255, 255, 255, 0.07), transparent 70%), #161a11; border-radius: 12px; box-shadow: 0 0 0 1px rgba(18, 20, 14, 0.9), 0 0 110px -30px rgba(168, 224, 16, 0.45), 0 44px 80px -40px rgba(18, 20, 14, 0.7); }
   .v9 .panel.tech::after, .v9 .cert2::after { display: none; }
   .v9 .bignum, .v9 .vb-title, .v9 .verdict { color: #fff; }
   .v9 .vbar i { background: #a8e010; }
