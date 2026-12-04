@@ -280,6 +280,14 @@ const DOC = {
     "この記録は、中身の指紋（DOC HASH）と登録日時を Lemma に残す形です。上の「改ざんされていません」が、確かめた結果です。",
   docOnlyBodyEn:
     "This record keeps its fingerprint and time on Lemma. The result above is the check.",
+  recordedOk: "✔ 検証済み（Lemma の記録）",
+  recordedOkEn: "Verified (as recorded by Lemma)",
+  recordedOther: "ⓘ 証明は登録されています",
+  recordedOtherEn: "A proof is registered",
+  recordedBody:
+    "証明の本体は、発行した人の API キーでだけ取り出せます。ここには、Lemma に残っている検証の結果を表示しています。",
+  recordedBodyEn:
+    "The proof itself is returned only to the issuer's API key. This shows the verification result recorded by Lemma.",
   verifyNetErr: "検証リクエストに失敗しました",
   verifyNetErrEn: "The verification request failed.",
   verifyInvalid: "証明は無効です",
@@ -654,6 +662,18 @@ const DOC = {
         </details></div>`;
         return;
       }
+      if (state === "recorded") {
+        // 証明の本体を取り出せない記録：Lemma の記録の状態を、そのまま出す（その場の再検証ではない）。
+        const ok = data && data.status === "verified";
+        const shortId = String((data && data.verifyId) || "").slice(0, 18);
+        el.innerHTML = `<div class="pv-status ${ok ? "ok" : "none"}" role="status">
+          <span class="pv-mark">${ok ? DOC.recordedOk : DOC.recordedOther}</span>
+          <span class="en">${ok ? DOC.recordedOkEn : DOC.recordedOtherEn}</span>
+          ${shortId ? `<div class="pv-id"><span class="pv-idk">${DOC.verifyIdLabel}</span><code class="pv-idv">${esc(shortId)}</code></div>` : ""}
+          <p class="pv-err pv-note">${DOC.recordedBody}<span class="en">${DOC.recordedBodyEn}</span></p>
+        </div>`;
+        return;
+      }
       if (state === "docOnly") {
         // 種類が分かる記録は「ⓘ 日報の記録」のように種類を出す（kindBySchema）。
         const kind =
@@ -697,6 +717,17 @@ const DOC = {
           return;
         }
         const rec = await gr.json();
+        // キーなしの GET /v1/proofs は、公開の形（状態・回路・記録日時）だけを返し、proof 本体と
+        // 入力は返さない。その場で検証し直せないので、Lemma に残っている検証の結果を出す。
+        // （本体なしのまま POST /v1/proofs/verify を呼ぶと 400 になり、検証済みの記録に
+        //  「検証失敗」と出ていた・2026-12-04）
+        if (!rec || !rec.proof || !rec.inputs) {
+          setProofVerifyState("recorded", {
+            status: rec && rec.status,
+            verifyId: rec && rec.verificationId,
+          });
+          return;
+        }
         const vr = await fetch(DOC.api + "/proofs/verify", {
           method: "POST",
           headers: {
@@ -1871,4 +1902,17 @@ const DOC = {
       opacity: 0.7;
     }
   }
+  /* 失敗ではない説明の文（Lemma の記録の状態を出すとき） */
+  .v9 .pv-err.pv-note { color: #c9cfc3; }
+  /* 2026-12-04 サイトの見た目の決まりに合わせる：墨の面・見出しの書体・判定の印は黄緑の面。構成と文は変えない。 */
+  .v9 { background: #f8f8f6; }
+  .v9 .v9-h2, .v9 .verdict, .v9 .vb-title { font-family: "Space Grotesk", "Noto Sans JP", sans-serif; font-weight: 700; }
+  .v9 .v9-h2 { font-size: 40px; }
+  .v9 .panel.tech, .v9 .cert2 { background: #12140e; border-radius: 12px; box-shadow: 0 0 0 1px rgba(18, 20, 14, 0.9), 0 0 110px -30px rgba(168, 224, 16, 0.45), 0 44px 80px -40px rgba(18, 20, 14, 0.7); }
+  .v9 .panel.tech::after, .v9 .cert2::after { display: none; }
+  .v9 .bignum, .v9 .vb-title, .v9 .verdict { color: #fff; }
+  .v9 .vbar i { background: #a8e010; }
+  .v9 .cert2:not(.pending):not(.not_found) .seal { background: #a8e010; color: #12140e; border-color: #a8e010; box-shadow: 0 0 0 6px rgba(168, 224, 16, 0.16), 0 0 34px rgba(168, 224, 16, 0.7); }
+  .v9 .pv-status.fail .pv-mark, .v9 .pv-status.fail .pv-err { color: #ff5c3a; }
+  .v9 .pv-err.pv-note { color: rgba(255, 255, 255, 0.78); }
 </style>

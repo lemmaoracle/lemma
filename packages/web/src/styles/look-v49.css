@@ -293,6 +293,26 @@
 .top48 .hero .sub a.zk{color:#12140e !important;text-decoration:none;border-bottom:2px solid #a8e010;padding-bottom:1px}
 .top48 .hero .sub a.zk:hover{background:#f1f9d4}
 
+/* 検証センターの帯：大きさは変えず、記録を証明の札として見せる（墨の名札・検証の回数・印） */
+.top48 .vc .rec{grid-template-columns:auto minmax(0,1fr) auto auto !important;gap:12px !important;padding:0 12px 0 0 !important;height:46px;background:#fff !important;border:0 !important;border-radius:8px !important;overflow:hidden;box-shadow:0 0 0 1px rgba(18,20,14,.14),0 1px 2px rgba(18,20,14,.05),0 14px 26px -18px rgba(18,20,14,.4)}
+.top48 .vc .rec i.lb{padding-left:14px;color:#12140e !important;font-family:var(--sans);font-weight:700;font-size:11.5px !important}
+.top48 .vc .rec span{justify-self:start;overflow:visible !important;padding:6px 12px;border-radius:5px;background:#12140e;color:#d6f26a;font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+.top48 .vc .rec #t48-vn{text-decoration:none;font-family:var(--mono);font-size:11px;margin-left:2px}
+.top48 .vc .rec #t48-vn:empty{display:none}
+.top48 .vc .rec em{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px !important;background:#a8e010 !important;color:#12140e !important}
+.top48 .vc .rec em[hidden]{display:none}
+.top48 .vc .rec em b{width:17px;height:17px;border-radius:50%;background:#12140e;color:#a8e010;display:flex;align-items:center;justify-content:center;font-size:10px}
+.top48 .vc .go{display:inline-flex;align-items:center;height:46px;padding:0 18px !important;border:0 !important;border-radius:6px;background:#12140e;color:#fff !important}
+@media(max-width:900px){.top48 .vc .rec{grid-template-columns:auto minmax(0,1fr) auto !important}.top48 .vc .rec{grid-template-columns:auto 1fr !important;padding-left:8px !important}.top48 .vc .rec i{display:none !important}.top48 .vc .rec em{justify-self:end}.top48 .vc .go{justify-content:center}}
+.top48 .vc .wrap{grid-template-columns:minmax(0,1fr) auto auto !important}
+.top48 .vc .rec span{white-space:nowrap}
+@media(max-width:900px){.top48 .vc .wrap{grid-template-columns:minmax(0,1fr) !important}}
+/* 帯の記録は、墨の1枚にまとめる（名前・指紋・印を分けて見せない） */
+.top48 .vc .rec{grid-template-columns:auto minmax(0,1fr) auto !important;gap:12px !important;padding:0 8px 0 16px !important;background:#12140e !important;box-shadow:0 14px 26px -18px rgba(18,20,14,.55) !important}
+.top48 .vc .rec i.lb{padding:0 !important;color:rgba(255,255,255,.7) !important;font-weight:500 !important}
+.top48 .vc .rec span{padding:0 !important;background:none !important;color:#fff !important;font-size:12.5px !important}
+@media(max-width:900px){.top48 .vc .rec i.lb{display:block !important}}
+@media(max-width:900px){.top48 .vc .rec #t48-vn{display:none}}
 /* ── 英語（.en）だけの調整：CSS の中の字と、長い語の折り返し ── */
 .top48.en .rng .lim:after,.uc48.en .rng .lim:after{content:"Delegated limit"}
 .top48.en .ver.cur:after,.uc48.en .ver.cur:after{content:"Latest"}
