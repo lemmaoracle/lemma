@@ -286,7 +286,13 @@ const jsonLd = [
           var h = String((j && j.docHash) || "");
           if (!/^0x[0-9a-f]{16,}$/i.test(h)) throw new Error("shape");
           var rec = $("t48-rec");
-          if (rec) rec.textContent = h.slice(0, 18) + "…" + h.slice(-14) + "　" + String(j.schema || "") + "　" + String(j.createdAt || "").slice(0, 16) + " UTC";
+          if (rec) { rec.textContent = h.slice(0, 8) + "…" + h.slice(-6); rec.title = h + "　" + String(j.createdAt || "").slice(0, 16) + " UTC"; }
+          /* 検証の回数と「検証済み」の印は、全部通っているときだけ出す。 */
+          var vf = j.verification || {};
+          if (vf.total > 0 && vf.verified === vf.total) {
+            var vn = $("t48-vn"); if (vn) vn.textContent = vf.verified + "/" + vf.total;
+            var ok = $("t48-ok"); if (ok) ok.hidden = false;
+          }
           var href = VERIFY_PATH + "?doc=" + encodeURIComponent(h);
           [].forEach.call(document.querySelectorAll(".js-doclink"), function (a) { a.setAttribute("href", href); });
         })
