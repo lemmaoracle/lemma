@@ -152,3 +152,39 @@
 @keyframes lkChip{0%,74%{opacity:0;transform:translateY(4px)}84%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @keyframes lkGlow{0%,100%{box-shadow:0 0 0 3px rgba(168,224,16,.28),0 8px 18px rgba(24,36,26,.08)}50%{box-shadow:0 0 0 8px rgba(168,224,16,.12),0 14px 26px rgba(24,36,26,.12)}}
 @media (prefers-reduced-motion:reduce){.top48 .vf3 *,.top48 .chk3 *{animation:none !important}}
+
+/* ===== いますぐ試せます：開発者は Seal のログインから・作らない方は CLUBS ===== */
+.top48 .try2{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-top:28px}
+.top48 .try2 .lane{background:#fff;border-radius:12px;text-decoration:none;color:#12140e;box-shadow:0 1px 2px rgba(18,20,14,.1),0 24px 40px -28px rgba(18,20,14,.55);transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s cubic-bezier(.16,1,.3,1);display:block}
+.top48 .try2 .lane:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(18,20,14,.1),0 36px 54px -28px rgba(18,20,14,.65)}
+.top48 .try2 .dev{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding:30px 30px 30px 34px;align-items:center}
+.top48 .try2 small{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#5c6156}
+.top48 .try2 .lane>b,.top48 .try2 .lt>b{display:block;font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.4;margin:6px 0 10px}
+.top48 .try2 p{font-size:14.5px;line-height:1.9;color:#2f332b;margin:0 0 20px}
+.top48 .try2 .go2{display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 8px 0 24px;border-radius:6px;background:#12140e;color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.top48 .try2 .go2 s{text-decoration:none;width:38px;height:38px;border-radius:50%;background:#a8e010;color:#12140e;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.top48 .try2 .dev:hover .go2 s{transform:translateX(3px)}
+.top48 .try2 em{display:block;font-style:normal;font-size:12px;color:#5c6156;margin-top:12px}
+.top48 .try2 .seal2{background:#12140e;color:#f4f7ef;border-radius:10px;padding:16px 18px;box-shadow:0 30px 50px -30px rgba(18,20,14,.7)}
+.top48 .seal2 .s2h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.top48 .seal2 code{font-family:var(--mono);font-size:10.5px;color:#a8e010;font-weight:400}
+.top48 .seal2 ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:2px}
+.top48 .seal2 li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:8px 0;font-size:13px}
+.top48 .seal2 li i{font-style:normal;font-family:var(--mono);font-size:11px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.3)}
+.top48 .seal2 li.d i{background:#a8e010;color:#12140e;border-color:#a8e010}.top48 .seal2 li.n b{color:#a8e010}
+.top48 .seal2 li b{font-weight:700}.top48 .seal2 li span{font-size:11.5px;color:rgba(255,255,255,.55)}
+.top48 .seal2 .s2f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.top48 .seal2 .s2f small{display:block;color:rgba(255,255,255,.5);font-size:10px}.top48 .seal2 .s2f b{font-size:13px}.top48 .seal2 .s2f b span{color:rgba(255,255,255,.35);letter-spacing:.1em;font-weight:400}
+.top48 .try2 .cl{padding:30px 28px;display:flex;flex-direction:column}
+.top48 .try2 .cl>b{font-size:21px}.top48 .try2 .cl p{font-size:13.5px}
+.top48 .try2 .lk2{margin-top:auto;font-weight:700;text-decoration:none;border-bottom:2px solid #a8e010;align-self:flex-start;padding-bottom:3px;font-size:14px}
+.top48 .try2m{margin:18px 0 0;font-size:13px;color:rgba(18,20,14,.75)}.top48 .try2m a{color:#12140e;font-weight:700;margin-left:10px}
+@media (max-width:860px){.top48 .try2,.top48 .try2 .dev{grid-template-columns:1fr}.top48 .try2 .dev{padding:24px 20px}}
+
+.top48 .try2{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);align-items:stretch}
+.top48 .try2 .lane{margin:0 !important;align-self:stretch}
+.top48 .try2 .dev{grid-template-columns:minmax(0,1fr) 320px;gap:32px}
+.top48 .try2 .lt>b{font-size:25px;white-space:nowrap}
+.top48 .try2 .go2{white-space:nowrap}
+.top48 .try2 em{white-space:normal}
+@media (max-width:860px){.top48 .try2 .lt>b,.top48 .try2 em{white-space:normal}}
