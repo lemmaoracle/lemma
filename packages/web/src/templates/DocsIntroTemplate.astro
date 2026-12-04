@@ -33,11 +33,14 @@ const description =
 const NAV: ReadonlyArray<{
   no: string;
   label: string;
+  /** 順に読む・順に進める章だけ true（項目に番号を付ける）。並びに意味の無い章には付けない。 */
+  ordered?: boolean;
   items: ReadonlyArray<{ label: string; href: string; on?: boolean; ext?: boolean }>;
 }> = [
   {
     no: "01",
     label: "はじめに",
+    ordered: true,
     items: [
       { label: "Lemma とは", href: `${base}/docs/`, on: true },
       { label: "考え方と実装の手引き", href: `${base}/guides/` },
@@ -97,7 +100,7 @@ const jsonLd = {
         {NAV.map((g) => (
           <Fragment>
             <div class="lab"><i>{g.no}</i>{g.label}</div>
-            {g.items.map((it) => (
+            {g.items.map((it, n) => (
               <a
                 href={it.href}
                 class={it.on ? "on" : undefined}
@@ -105,7 +108,7 @@ const jsonLd = {
                 target={it.ext ? "_blank" : undefined}
                 rel={it.ext ? "noopener" : undefined}
               >
-                {it.label}
+                <span class="tx">{g.ordered && <em>{n + 1}</em>}{it.label}</span>
                 {it.ext && <span class="ext">↗</span>}
               </a>
             ))}
@@ -241,12 +244,12 @@ const jsonLd = {
 
       <aside class="dtoc" aria-label="このページの見出し">
         <small>このページ</small>
-        <a href="#zk">ゼロ知識証明とは</a>
-        <a href="#how">しくみ：登録・証明・検証</a>
-        <a href="#code">1周のコード</a>
-        <a href="#reach">届くもの・届かないもの</a>
-        <a href="#five">5つの証明</a>
-        <a href="#more">もっと読む</a>
+        <a href="#zk"><em>1</em>ゼロ知識証明とは</a>
+        <a href="#how"><em>2</em>しくみ：登録・証明・検証</a>
+        <a href="#code"><em>3</em>1周のコード</a>
+        <a href="#reach"><em>4</em>届くもの・届かないもの</a>
+        <a href="#five"><em>5</em>5つの証明</a>
+        <a href="#more"><em>6</em>もっと読む</a>
         <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
           <b>Seal でログインして試す</b><span>ブラウザの中で動かせます</span><i>→</i>
         </a>

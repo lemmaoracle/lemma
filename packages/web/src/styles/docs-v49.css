@@ -89,3 +89,10 @@
   .docs49 .dpar td{padding:12px 10px}
   .docs49 .code pre{font-size:12px}
 }
+
+/* 順序のあるものには番号を付ける：順に読む章の項目（左）と、このページの見出し（右）。番号は等幅で、字の頭はそろえる */
+.docs49 .dnav a .tx{display:flex;align-items:center;gap:10px;min-width:0}
+.docs49 .dnav a .tx em{font-style:normal;font-family:var(--mono);font-size:10.5px;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px var(--hair);display:flex;align-items:center;justify-content:center;flex:none;color:var(--mu)}
+.docs49 .dnav a.on .tx em{background:var(--ok);color:var(--ink);box-shadow:none}
+.docs49 .dtoc>a:not(.dtry){display:flex;gap:10px;align-items:baseline}
+.docs49 .dtoc>a em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:#9aa093;flex:none;width:12px}
