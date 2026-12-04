@@ -327,7 +327,7 @@
 @media (max-width:560px){.cmp-page.en .cmp2 thead th,.cmp-page.en .cmp3 thead th{font-size:10px;line-height:1.3;padding-left:2px;padding-right:2px;word-break:normal}}
 @media (max-width:1000px){.uc48.en .apis .spc code{white-space:nowrap !important;word-break:normal !important}.uc48.en .apis .spc span{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}
 @media (max-width:560px){.cmp-page.en .cmp2 thead th,.cmp-page.en .cmp3 thead th{white-space:normal !important;font-size:10px !important;padding:8px 3px !important;text-align:center}}
-/* 英語：ヒーローの1行目が長いので字を少し小さく、3つの事実の1つ目は2行に */
-.top48.en .hero h1{font-size:clamp(30px,3.35vw,40px) !important}
+/* 英語：ヒーローは短い2行（Prove it. / Don't show it.）なので字を大きく、3つの事実の1つ目は2行に */
+.top48.en .hero h1{font-size:clamp(40px,5vw,68px) !important;line-height:1.12 !important}
 .top48.en .keep3 div:first-child b{white-space:normal !important;max-width:15.5em;line-height:1.4}
 .top48.en .keep3 div{white-space:normal}
