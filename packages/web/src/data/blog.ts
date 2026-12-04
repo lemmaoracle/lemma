@@ -16,6 +16,8 @@ import { marked } from "marked";
 import type { Tokens } from "marked";
 import { createHighlighter } from "shiki";
 import { LEMMA_CODE_THEME } from "../lib/codeTheme";
+import { cloneRepoToTemp, readMarkdownFiles, removeTempRepo } from "../lib/postsRepo";
+import { join } from "node:path";
 
 export type BlogLocale = "en" | "ja";
 
@@ -127,12 +129,8 @@ export const byDateDesc = <T extends { readonly date: string; readonly slug: str
  * its primary `category` or via `secondary_categories`. Use this anywhere
  * a category archive page, filter pill, or category count is computed.
  */
-export const postInCategory = (
-  post: BlogPost,
-  category: string,
-): boolean =>
-  post.category === category ||
-  (post.secondaryCategories?.includes(category) ?? false);
+export const postInCategory = (post: BlogPost, category: string): boolean =>
+  post.category === category || (post.secondaryCategories?.includes(category) ?? false);
 
 export interface BlogSection {
   readonly section: string;
@@ -225,13 +223,6 @@ export function getTagDestination(tag: string, base: string): string | undefined
 
 /* ── Internal types ─────────────────────────────────────────────── */
 
-interface GitHubContentEntry {
-  readonly name: string;
-  readonly path: string;
-  readonly type: "file" | "dir";
-  readonly download_url: string | null;
-}
-
 interface PostFrontmatter {
   readonly slug?: string;
   readonly date?: string;
@@ -251,68 +242,33 @@ interface PostFrontmatter {
   readonly relatedLinks?: ReadonlyArray<RelatedLink>;
 }
 
-/* ── GitHub fetching ────────────────────────────────────────────── */
-
-const githubHeaders = (): Record<string, string> =>
-  GH_TOKEN
-    ? {
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "lemma-blog-builder",
-        Authorization: `Bearer ${GH_TOKEN}`,
-      }
-    : {
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "lemma-blog-builder",
-      };
+/* ── Posts repo fetching (git clone at build time) ────────────── */
 
 const fetchMarkdownEntries = (): Promise<
   ReadonlyArray<{ readonly name: string; readonly content: string }>
 > =>
   POSTS_REPO
-    ? (async () => {
-        const contentsUrl = POSTS_PATH
-          ? `https://api.github.com/repos/${POSTS_REPO}/contents/${POSTS_PATH}?ref=${POSTS_BRANCH}`
-          : `https://api.github.com/repos/${POSTS_REPO}/contents?ref=${POSTS_BRANCH}`;
-
-        const res = await fetch(contentsUrl, { headers: githubHeaders(), cache: "no-store" });
-        return res.ok
-          ? (async () => {
-              const entries: unknown = await res.json();
-              const mdEntries = (entries as readonly GitHubContentEntry[]).filter(
-                (e) =>
-                  e.type === "file" &&
-                  e.download_url &&
-                  (e.name.endsWith(".en.md") ||
-                    e.name.endsWith(".ja.md") ||
-                    (e.name.endsWith(".md") && !/\.(en|ja)\.md$/.test(e.name))),
-              );
-
-              const results = await Promise.all(
-                mdEntries.map(async (entry) => {
-                  const url = entry.download_url;
-                  return url
-                    ? (async () => {
-                        const raw = await fetch(url, {
-                          headers: { "User-Agent": "lemma-blog-builder" },
-                          cache: "no-store",
-                        });
-                        return raw.ok
-                          ? ({ name: entry.name, content: await raw.text() } as const)
-                          : undefined;
-                      })()
-                    : undefined;
-                }),
-              );
-
-              return results.filter(
-                (r): r is { readonly name: string; readonly content: string } => r !== undefined,
-              );
-            })()
-          : (async () => {
-              console.warn(`[blog] GitHub API ${String(res.status)}: ${await res.text()}`);
-              return Promise.resolve([]);
-            })();
-      })()
+    ? cloneRepoToTemp({
+        repo: POSTS_REPO,
+        branch: POSTS_BRANCH,
+        path: POSTS_PATH,
+        token: GH_TOKEN || undefined,
+      })
+        .then(({ dir }) => {
+          // A build must not fail because GitHub is briefly unreachable. If the
+          // clone fails, warn and fall back to an empty list so the rest of
+          // the site builds (the blog surface is hidden).
+          const postsDir = POSTS_PATH ? join(dir, POSTS_PATH) : dir;
+          return readMarkdownFiles(postsDir).finally(() => removeTempRepo(dir));
+        })
+        .catch((error: unknown) => {
+          console.warn(
+            `[blog] could not clone posts repo — building without blog posts: ${String(
+              error instanceof Error ? error.message : error,
+            )}`,
+          );
+          return [];
+        })
     : (async () => {
         console.warn("[blog] LEMMA_POSTS_REPO is not set — returning empty list.");
         return Promise.resolve([]);
@@ -426,18 +382,14 @@ const isHeadingToken = (token: Tokens.Generic): token is Tokens.Heading =>
 
 function extractHeadings(content: string): Heading[] {
   const tokens = marked.lexer(content) as readonly Tokens.Generic[];
-  return tokens
-    .filter(isHeadingToken)
-    .map((token) => {
-      const plain =
-        inlineText(token.tokens) ||
-        token.text;
-      return {
-        id: slugifyHeading(plain),
-        text: cleanHeadingText(plain),
-        level: token.depth,
-      };
-    });
+  return tokens.filter(isHeadingToken).map((token) => {
+    const plain = inlineText(token.tokens) || token.text;
+    return {
+      id: slugifyHeading(plain),
+      text: cleanHeadingText(plain),
+      level: token.depth,
+    };
+  });
 }
 
 function calculateReadingTime(content: string, locale: BlogLocale): number {
@@ -474,14 +426,10 @@ function parsePost(filename: string, raw: string): BlogPost | undefined {
                 fm.categoryColor || categoryColorByCategory[fm.category || ""] || "#000",
               cover: fm.cover ? resolveCoverUrl(fm.cover) : undefined,
               audience:
-                fm.audience === "business" || fm.audience === "technical"
-                  ? fm.audience
-                  : undefined,
-              industries:
-                fm.industries && fm.industries.length > 0 ? fm.industries : undefined,
+                fm.audience === "business" || fm.audience === "technical" ? fm.audience : undefined,
+              industries: fm.industries && fm.industries.length > 0 ? fm.industries : undefined,
               coverPhoto: fm.coverPhoto || undefined,
-              coverLines:
-                fm.coverLines && fm.coverLines.length > 0 ? fm.coverLines : undefined,
+              coverLines: fm.coverLines && fm.coverLines.length > 0 ? fm.coverLines : undefined,
               tags: fm.tags && fm.tags.length > 0 ? fm.tags : undefined,
               relatedLinks:
                 fm.relatedLinks && fm.relatedLinks.length > 0 ? fm.relatedLinks : undefined,
