@@ -211,3 +211,46 @@
 .uc48 .askb b{color:#12140e !important}.uc48 .askb span{color:rgba(18,20,14,.8) !important}
 /* カード：細い線とやわらかい影 */
 .uc48 .p3>div{box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(18,20,14,.05),0 22px 44px -28px rgba(18,20,14,.38)}
+
+/* ===== 子ページ：ヒーローは墨・下の節も強める（12/4 夕。上の子ページの指定に重ねる） ===== */
+/* 子ページのヒーロー：墨の平らな面に白い字。製品のページは印象を強く */
+.uc48 .uh{background:#12140e !important;color:#fff !important;border-bottom:0 !important}
+.uc48 .uh h1{color:#fff !important;font-size:clamp(32px,3.6vw,46px) !important;line-height:1.3 !important}
+.uc48 .uh h1 em{color:#fff !important;background-image:linear-gradient(#a8e010,#a8e010) !important;background-size:100% .2em;background-position:0 96%}
+.mk-js .uc48 h1:not(.mk-in) em{background-size:0% .2em !important}.uc48 .uh h1.mk-in em,.uc48 .uh h1 em{background-size:100% .2em}
+.uc48 .uh .ucn{color:#a8e010 !important;font-weight:700}.uc48 .uh .ucn a{color:rgba(255,255,255,.6) !important}
+.uc48 .uh .ld{color:rgba(255,255,255,.82) !important;font-size:16px !important}
+.uc48 .uh .mix small{color:rgba(255,255,255,.6) !important}.uc48 .uh .mix i{color:rgba(255,255,255,.4) !important}
+.uc48 .uh .mix b{background:transparent !important;border-color:rgba(255,255,255,.55) !important;color:#fff !important}
+.uc48 .uh .btn.lime{background:#a8e010 !important;color:#12140e !important}
+.uc48 .uh .row .gh{color:#fff !important;border-bottom-color:#a8e010 !important}
+.uc48 .uh .fig{background-color:#e4f5a8 !important;box-shadow:0 40px 80px -30px rgba(0,0,0,.8) !important}
+/* 絵に光を当てる：後ろに黄緑の光、箱に細い縁、下の帯は地と色を分ける */
+.uc48 .uh:before{display:block !important;background:radial-gradient(38% 72% at 76% 50%,rgba(168,224,16,.22),transparent 70%) !important}
+.uc48 .uh .fig{background-color:#eaf8b4 !important;border-radius:10px !important;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 110px -6px rgba(168,224,16,.5),0 40px 80px -30px rgba(0,0,0,.85) !important}
+.uc48 .uh .fig .apil{background:#262d27 !important;border-top:1px solid rgba(255,255,255,.14) !important;color:#e8ece5 !important}
+.uc48 .uh .fig .pc.bk{box-shadow:0 18px 36px -18px rgba(18,20,14,.55) !important}
+.uc48 .uh .fig .pc.fr,.uc48 .uh .fig .pc.nt{box-shadow:0 0 0 1px rgba(18,20,14,.08),0 22px 40px -18px rgba(18,20,14,.45) !important}
+/* ヒーローの下も印象を続ける */
+.uc48 .sec h2{font-size:clamp(28px,3vw,40px) !important;line-height:1.4 !important}
+/* 証明で示せること：薄い黄緑の面に白いカード。絵は墨の面に白い線と黄緑の印 */
+.uc48 .sec.p3s{background:#f1f9d4 !important;border-top:0 !important;padding:72px 0 76px !important}
+.uc48 .p3{gap:18px !important;margin-top:34px !important}
+.uc48 .p3>div{padding:0 0 26px !important;border:0 !important;border-radius:12px !important;overflow:hidden;gap:20px !important;box-shadow:0 1px 2px rgba(18,20,14,.06),0 26px 48px -28px rgba(18,20,14,.45) !important;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s cubic-bezier(.16,1,.3,1)}
+.uc48 .p3>div:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(18,20,14,.06),0 38px 60px -28px rgba(18,20,14,.55) !important}
+.uc48 .p3 i{height:132px !important;border-radius:0 !important;background-color:#12140e !important;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) !important;display:flex;align-items:center;justify-content:center}
+.uc48 .p3 i svg{width:68px !important;height:68px !important;filter:drop-shadow(0 0 14px rgba(168,224,16,.45))}
+.uc48 .p3 i svg>*[fill="none"]{stroke:#fff}
+.uc48 .p3 i svg>*[fill="#a8e010"]{stroke:#12140e}
+.uc48 .p3 i svg>*[fill="#a8e010"]~*{stroke:#12140e}
+.uc48 .p3 span{padding:0 24px}
+.uc48 .p3 small{font-family:var(--serif) !important;font-size:30px !important;line-height:1 !important;color:#12140e !important;align-self:flex-start;box-shadow:inset 0 -.3em 0 #a8e010;margin-bottom:10px}
+.uc48 .p3 b{font-size:19px !important}
+.uc48 .p3 em{color:#2f332b !important;font-size:14px !important}
+/* API の構成：コードと Lemma の箱に、光を1つ */
+.uc48 .sec.apis{padding:84px 0 88px !important}
+.uc48 .apis .flowx div{box-shadow:0 1px 2px rgba(18,20,14,.05),0 16px 30px -22px rgba(18,20,14,.35)}
+.uc48 .apis .flowx div.lm{box-shadow:0 0 0 1px #a8e010,0 0 40px -8px rgba(168,224,16,.7) !important}
+.uc48 .apis .term{box-shadow:0 0 0 1px rgba(18,20,14,.9),0 40px 70px -34px rgba(18,20,14,.7) !important;border-radius:12px !important}
+.uc48 .apis .spc{border-top:3px solid #12140e !important}
+.uc48 .apis .spc small{color:#12140e !important;font-weight:700}
