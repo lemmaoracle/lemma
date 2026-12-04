@@ -14,7 +14,7 @@
 <div class="pc fr"><div class="ph">入場の確認<small>確かめる相手の画面</small></div><div class="pr"><span>受け取ったもの</span><b>証明 1件</b></div><div class="pr"><span>分かること</span><b>20歳以上である</b></div><div class="pr"><span>生年月日</span><b style="color:var(--mu)">受け取っていません</b></div></div>
 <div class="pc nt "><i>✓</i><div><small>Lemma ・ いま</small><b class="g">20歳以上であることを、確かめました</b><span>生年月日は、受け取っていません</span></div></div>
 </div>
-<div class="apil"><span>disclose.verifyProof</span><i>BBS+</i><i>→</i><b>{ verified: true }</b></div>
+<div class="apil"><span>disclose.verifyProof</span><i>BBS+</i><i>→</i><b>true</b></div>
 </div>
 </div></section>
 
@@ -45,8 +45,8 @@
 <div>
 <div class="flowx"><div><b>発行元</b>属性に署名する</div><span>→</span><div><b>本人</b>条件を選んで証明</div><span>→</span><div class="lm"><b>確かめる相手</b>条件だけを検証</div></div>
 <div class="term"><div class="th"><span>disclose.ts</span><span>@lemmaoracle/sdk</span></div>
-<pre><span class="c">// 発行元：属性に署名する</span><br><span class="k">const</span> signed = <span class="k">await</span> disclose.<span class="f">sign</span>(client, { attributes });<br><br><span class="c">// 本人：必要な条件だけを選んで、証明を作る</span><br><span class="k">const</span> proof = <span class="k">await</span> disclose.<span class="f">createProof</span>(client, {<br>  signed,<br><span class="hl">  reveal: [<span class="s">"over20"</span>],</span>});<br><br><span class="c">// 確かめる側：条件だけを検証する</span><br><span class="k">await</span> disclose.<span class="f">verifyProof</span>(client, { proof });</pre>
-<div class="out"><span>→</span><span>{ verified: true }　「20歳以上である」</span></div></div>
+<pre><span class="c">// 発行元：属性に署名する</span><br><span class="k">const</span> signed = <span class="k">await</span> disclose.<span class="f">sign</span>(client, {<br>  messages: disclose.<span class="f">payloadToMessages</span>(attributes),<br>  secretKey, header, issuerId,<br>});<br><br><span class="c">// 本人：必要な条件だけを選んで、証明を作る</span><br><span class="k">const</span> sd = <span class="k">await</span> disclose.<span class="f">createProof</span>({<br><span class="hl">  attributes: [<span class="s">"over20"</span>],</span>  signed,<br>});<br><br><span class="c">// 確かめる側：条件だけを検証する</span><br><span class="k">const</span> ok = <span class="k">await</span> disclose.<span class="f">verifyProof</span>(<br>  client, disclose.<span class="f">fromSelectiveDisclosure</span>(sd),<br>);</pre>
+<div class="out"><span>→</span><span>true　「20歳以上である」</span></div></div>
 </div>
 </div>
 </div></section>
