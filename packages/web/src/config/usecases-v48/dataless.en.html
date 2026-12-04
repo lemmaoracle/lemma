@@ -5,12 +5,12 @@
 <h1>Check the condition,<br><em>without holding the data.</em></h1>
 <p class="ld">The original stays where it is. All the verifier receives is the fact that the condition is met.</p>
 <p class="mix"><small>Proofs combined</small><b>01 Provenance</b><i>+</i><b>02 Authentication</b><i>+</i><b>05 Attribute</b></p>
-<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Privacy-preserving%20verification" target="_blank" rel="noopener">Talk to us →</a><a class="gh" href="#api">See how the API fits ↓</a></div>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Privacy-preserving%20verification" target="_blank" rel="noopener">Talk to sales →</a><a class="gh" href="#api">See how the API fits ↓</a></div>
 </div>
 <div class="fig">
 <div class="stk">
 <div class="pc bk"><div class="ph">Member database<small>Inside your company · as is</small></div><div class="pr"><b>Date of birth ••••••••</b></div><div class="pr"><b>Address ••••••••</b></div><div class="pr"><b>License no. ••••••••</b></div></div>
-<div class="pc fr"><div class="ph">Age check<small>The verifier's screen</small></div><div class="pr"><span>Received</span><b>1 proof</b></div><div class="pr"><span>What it shows</span><b>Aged 18 or over</b></div><div class="pr"><span>Date of birth</span><b style="color:var(--mu)">Not received</b></div></div>
+<div class="pc fr"><div class="ph">Age check<small>The verifier's screen</small></div><div class="pr"><span>Received</span><b>1 proof</b></div><div class="pr"><span>What it shows</span><b>18 or older</b></div><div class="pr"><span>Date of birth</span><b style="color:var(--mu)">Not received</b></div></div>
 <div class="pc nt"><i>✓</i><div><small>Lemma · now</small><b class="g">Condition confirmed</b><span>The original was not sent to Lemma or the verifier</span></div></div>
 </div>
 <div class="apil"><span>POST /v1/documents</span><i>{ docHash, commitments }</i><i>→</i><b>No original sent</b></div>
@@ -21,7 +21,7 @@
 <span class="slab">What the proof shows</span>
 <h2>Show three things, without showing the values.</h2>
 <div class="p3">
-<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22s7-11 18-11 18 11 18 11-7 11-18 11S4 22 4 22z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 38 38 6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>The condition is met</b><em>Shows only “aged 18 or over” or “holds the credential”. The values themselves are not handed over.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22s7-11 18-11 18 11 18 11-7 11-18 11S4 22 4 22z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 38 38 6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>The condition is met</b><em>Shows only “18 or older” or “holds the credential”. The values themselves are not handed over.</em></span></div>
 <div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="20" cy="15" r="7" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 40c0-8 6-13 13-13 3 0 5 .7 7 2" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>It belongs to this person</b><em>Shows they hold the registered key, without sending the key.</em></span></div>
 <div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>Unchanged since registration</b><em>Lets you check that the record's fingerprint is the same as when it was registered.</em></span></div>
 </div>
@@ -30,15 +30,15 @@
 <section class="sec apis" id="api"><div class="wrap">
 <span class="slab">How the API fits</span>
 <h2>Verify more. Reveal less.</h2>
-<p class="lead">The original stays with its owner or in your database. Only the fingerprint and the proof reach Lemma. The other side can verify whether the condition is met, and does not see the values.</p>
+<p class="lead">The original stays with its owner or in your database. Lemma receives the fingerprint, commitments, identifiers and the proof, not the contents. The verifier can check whether the condition is met without seeing the values.</p>
 <div class="ag">
 <div>
 <div class="spc">
-<div><small>Circuit</small><span><code>seal-identity-v2.2</code> · <code>data-commitment-v1.1</code> · BBS+</span></div>
+<div><small>Circuits and method</small><span><code>seal-identity-v2.2</code> · <code>data-commitment-v1.1</code> · BBS+</span></div>
 <div><small>Proof generation</small><span>On the person's device. Values never leave it</span></div>
 <div><small>Call</small><span><code>POST /v1/documents</code> → <code>POST /v1/proofs</code> → <code>/verify</code></span></div>
 <div><small>Cost to verify</small><span>Free. No key or account needed</span></div>
-<div><small>What never reaches Lemma</small><span>The original, the values, personal data</span></div>
+<div><small>What never reaches Lemma</small><span>The original and the values</span></div>
 </div>
 
 <p class="stt">Age and credential checks · Showing track records to partners · Activity records of residents and members | <b>Deployed in public infrastructure</b></p>
@@ -47,7 +47,7 @@
 <div class="flowx"><div><b>Owner / your company</b>The original stays put</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprint and proof only</div><span>→</span><div><b>Verifier</b>Verifies the condition only</div></div>
 <div class="term"><div class="th"><span>register.ts</span><span>@lemmaoracle/sdk</span></div>
 <pre><span class="c">// Normalize locally and create per-field commitments (the original is not sent)</span><br><span class="k">const</span> prep = <span class="k">await</span> <span class="f">prepare</span>(client, { schema, payload });<br><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  schema,<br><span class="hl">  docHash,                         <span class="c">// fingerprint</span></span><span class="hl">  cid, issuerId, subjectId,        <span class="c">// content ID (storage location), issuer, subject</span></span><span class="hl">  commitments: prep.commitments,   <span class="c">// per-field commitments</span></span><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="c">// This is all the verifier learns by verifying</span></pre>
-<div class="out"><span>→</span><span>{ "valid": true } “aged 18 or over”</span></div></div>
+<div class="out"><span>→</span><span>{ "valid": true } “18 or older”</span></div></div>
 
 </div>
 </div>
@@ -55,7 +55,7 @@
 
 <section class="askb"><div class="wrap">
 <div><b>We start by rethinking what you hold.</b><span>Which of the data you hold today can be replaced with fingerprints and conditions? We learn about your operations and propose a design.</span></div>
-<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Privacy-preserving%20verification" target="_blank" rel="noopener">Talk to us →</a>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Privacy-preserving%20verification" target="_blank" rel="noopener">Talk to sales →</a>
 </div></section>
 
 <section class="sec c5"><div class="wrap">
@@ -67,5 +67,5 @@
 <a href="/solutions/origin-check/"><small>USE CASE 05</small><b>Verifiable official announcements</b><em>Check that a notice or article is exactly as issued.</em><i><u>Learn more</u><s>→</s></i></a>
 <a href="/solutions/record-proof/"><small>USE CASE 06</small><b>Verifiable records and documents</b><em>Attach a proof to reports and documents. The recipient checks for themselves.</em><i><u>Learn more</u><s>→</s></i></a>
 </div>
-<p class="ucm"><span><b>Don't see your use case? Talk to us. </b>Tell us about your workflow and we will suggest the right combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Get in touch →</a></p>
+<p class="ucm"><span><b>Don't see your use case? Talk to sales. </b>Tell us about your workflow and we will suggest the right combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Talk to sales →</a></p>
 </div></section>

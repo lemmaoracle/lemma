@@ -45,7 +45,7 @@ const metaTitle = isJa
   : "How Lemma differs from electronic signatures and timestamps | Lemma";
 const metaDescription = isJa
   ? "Lemma は、情報の真正性を証明する基盤です。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いと、来歴ラベル（C2PA）・発信者の認証・秘密計算・電子透かしとの組み合わせ方を整理します。"
-  : "Lemma is the foundation for proving the authenticity of information. How it differs from electronic signatures, timestamps, blockchain records and AI detection, and how it combines with provenance labels (C2PA), originator authentication, confidential computing and digital watermarks.";
+  : "Lemma is the foundation for proving the authenticity of information. How it differs from electronic signatures, timestamps, blockchain records and AI detection, and how it combines with provenance labels (C2PA), originator authentication, secure computation (MPC) and digital watermarks.";
 
 /**
  * FAQ 8問。画面表示と FAQPage JSON-LD の両方をこの配列から作る
@@ -91,7 +91,7 @@ const faqJa = [
 const faqEn = [
   {
     q: "We already use electronic signatures. Do we need to replace them?",
-    a: "No. <strong>Keep handling documents that need legal effect with electronic signatures.</strong> Lemma suits not the few important documents such as contracts, but <strong>records that are numerous and that you want checked by whoever receives them</strong>: inspection records, measurements, execution logs.",
+    a: "No. <strong>Keep handling documents that need legal effect with electronic signatures.</strong> Lemma is meant not for the few high-stakes documents such as contracts, but for <strong>the high-volume records you want recipients to be able to check</strong>: inspection records, measurements, execution logs.",
   },
   {
     q: "How is it different from a timestamp?",
@@ -103,23 +103,23 @@ const faqEn = [
   },
   {
     q: "Isn't AI-based forgery detection enough?",
-    a: "Detection estimates <strong>likelihood from signals</strong>. A proof is a <strong>fixed check, before execution</strong>, of who is asking and what they asked. You keep detection and add this check alongside it.",
+    a: "Detection estimates <strong>likelihood from signals</strong>. A proof is a <strong>fixed check, before execution</strong>, of which registered key made the request and what was asked. You keep detection and add this check alongside it.",
   },
   {
     q: "Are Lemma proofs legally binding?",
-    a: "What Lemma shows is that <strong>the record has not changed since it was issued</strong> and that <strong>the issuer is who they say they are</strong>. The recipient can check this for themselves.<br/>It does not guarantee that the content of a record is correct or that a decision was sound. It also <strong>carries no statutory presumption of the kind electronic signature laws provide</strong>, so use it together with electronic signatures for documents whose legal effect may be contested.",
+    a: "What Lemma shows is that <strong>the record has not changed since it was issued</strong> and that <strong>it was issued with the issuer's registered key</strong>. The recipient can check this for themselves.<br/>It does not guarantee that the content of a record is correct or that a decision was sound. It also <strong>carries no statutory presumption of the kind electronic signature laws provide</strong>, so use it together with electronic signatures for documents whose legal effect may be contested.",
   },
   {
     q: "Could someone issue proofs while impersonating us?",
-    a: "Issuing requires an API key, and <strong>the issuer's identifier is recorded</strong> in every proof issued. Issuing a proof in your name requires your API key, and every proof records the issuer.<br/>The recipient's screen shows the issuer, so <strong>they can confirm who issued it as well</strong>. A record without a proof is simply treated as one that cannot be checked.",
+    a: "Issuing requires an API key, and <strong>the issuer's identifier is recorded</strong> in every proof issued.<br/>The recipient's screen shows the issuer, so <strong>they can confirm who issued it as well</strong>. A record without a proof is simply treated as one that cannot be checked.",
   },
   {
     q: "Do we have to hand over our data?",
-    a: "No. Lemma receives only hashes and does not keep the body of the record. The data stays with you.",
+    a: "No. Lemma receives hashes and identifiers, not contents and does not keep the body of the record. The data stays with you.",
   },
   {
     q: "Does it work on screenshots or altered images?",
-    a: "No. What a proof shows goes as far as <strong>this data, from this original, under this condition, at this time</strong>. It does not judge whether a re-captured or edited image resembles the original. That is the territory of similarity matching and digital watermarks, which you combine with it.<br/><strong>Nor does it stop information from leaking.</strong> What Lemma takes on is letting the recipient check whether a record handed to them is genuine.",
+    a: "No. A proof covers exactly this: <strong>this data, from this original, under this condition, at this time</strong>. It does not judge whether a re-captured or edited image resembles the original. That is the territory of similarity matching and digital watermarks, which you combine with it.<br/><strong>Nor does it stop information from leaking.</strong> What Lemma takes on is letting the recipient check whether a record handed to them is genuine.",
   },
 ] as const;
 
@@ -191,7 +191,7 @@ const cmpRowsJa = [
 
 const cmpRowsEn = [
   { label: "No need to hand over the original", esig: "t", ts: "o", lemma: "Hash only" },
-  { label: "Verified by the recipient alone", esig: "t", ts: "t", lemma: "Just open a URL" },
+  { label: "Verified without an account or special software", esig: "t", ts: "t", lemma: "Just open a URL" },
   { label: "Unlimited free verification", esig: "t", ts: "t", lemma: "No limit" },
   { label: "Works beyond documents", esig: "x", ts: "t", lemma: "Executions, authority, attributes" },
   { label: "Handles records in volume, automatically", esig: "x", ts: "t", lemma: "Issued via API" },
@@ -242,7 +242,7 @@ const pairRowsEn = [
     pair: "Originator authentication for the publisher. Lemma for conditions on the data itself and its processing history",
   },
   {
-    label: "Secure computation (MPC)",
+    label: "Secure multi-party computation (MPC)",
     shows: "Computing across organizations without showing each other the data",
     pair: "Secure computation for the computation. Lemma for showing the inputs are genuine and the results were not altered",
   },
@@ -947,7 +947,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
             <ul>
               <li>Shows who signed, backed by law</li>
               <li>Suited to contracts, applications and filings, where legal effect is required</li>
-              <li>A procedure for each item. Applies to documents</li>
+              <li>One procedure per document. Documents only</li>
             </ul>
           </div>
           <div class="splitcol on">
@@ -1041,7 +1041,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
           <div class="uc-k">When to use which</div>
           <p>
             <strong>Documents whose legal effect may be contested belong to electronic signatures.</strong
-            > Contracts, applications, filings: things worth a procedure each.<br />
+            > Contracts, applications, filings: each worth its own signing procedure.<br />
             Lemma takes on <strong>the high volume of records that never go through that procedure</strong
             >: inspection records, measurements, approval histories, AI execution logs. The two work together.
           </p>
@@ -1051,7 +1051,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       
       <section class="isec">
         <div class="isec-h">
-          <span>03 — Other approaches</span><b>Approaches often mentioned alongside.</b>
+          <span>03 — Other approaches</span><b>Approaches often mentioned alongside Lemma.</b>
         </div>
         <div class="others">
           <div class="other">
@@ -1106,7 +1106,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
               Detection estimates <strong>likelihood from signals</strong>. It is good at spotting what looks unusual.
             </p>
             <p>
-              A proof is a <strong>fixed check, before execution</strong>, of who is asking and what they asked. The two do not compete. You keep detection and add this check alongside it.
+              A proof is a <strong>fixed check, before execution</strong>, of which registered key made the request and what was asked. The two do not compete. You keep detection and add this check alongside it.
             </p>
           </div>
         </div>
@@ -1146,8 +1146,8 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
         <div class="freewrap">
           <div>
             <p class="itext">
-              Once a proof is made, no new computation happens on Lemma's side however many times anyone checks it. That is why verification can be free. <strong
-                >It is the same model as TLS certificates</strong
+              Once a proof is made, checking it costs very little, however many times it is checked. That is why verification can be free. <strong
+                >It is a similar model to TLS certificates</strong
               >: the site operator buys the certificate, and visitors verify it for free.
             </p>
             <p class="itext">
@@ -1308,7 +1308,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       <section class="faq48" id="faq">
         <div class="faq48-h">
           <span>FAQ</span>
-          <h2>Frequently asked</h2>
+          <h2>Frequently asked questions</h2>
           <p>How Lemma differs from other approaches, and what it cannot show.</p>
           <a href={consultUrl} target="_blank" rel="noopener">Ask something not listed here<i aria-hidden="true">→</i></a>
         </div>

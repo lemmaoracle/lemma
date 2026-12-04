@@ -2,7 +2,7 @@
   "impersonation": {
     "name": "Impersonation protection",
     "title": "Impersonation protection | Verify the requester before money moves | Lemma",
-    "description": "For business email compromise and requests from compromised accounts. Check with a zero-knowledge proof, before execution, that a request was made with the registered key within the authority they were given. A Lemma API use case combining authentication and authority proofs.",
+    "description": "For business email compromise and requests from compromised email or chat accounts. Check with a zero-knowledge proof, before execution, that a request was made with the registered key and within the requester's authority. A Lemma API use case combining authentication and authority proofs.",
     "ogTitle": "Verify the requester before money moves.",
     "ogDescription": "Was the request made with the registered key, within its authority? Check it with a proof before money or sensitive information moves."
   },
@@ -15,7 +15,7 @@
   },
   "agent-authority": {
     "name": "AI agent authorization",
-    "title": "AI agent authorization | Check an AI agent is within its delegated scope before it acts | Lemma",
+    "title": "AI agent authorization | Check the delegated scope before it acts | Lemma",
     "description": "Before an AI agent pays or acts, check with a proof that it holds a credential from a trusted issuer and is within its delegated limit. A Lemma API use case built on the authority proof.",
     "ogTitle": "Before an AI agent acts, check it is within the scope you set.",
     "ogDescription": "Before an AI agent pays or acts, check with a proof that it is within its delegated limit."
