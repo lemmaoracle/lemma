@@ -254,3 +254,37 @@
 .uc48 .apis .term{box-shadow:0 0 0 1px rgba(18,20,14,.9),0 40px 70px -34px rgba(18,20,14,.7) !important;border-radius:12px !important}
 .uc48 .apis .spc{border-top:3px solid #12140e !important}
 .uc48 .apis .spc small{color:#12140e !important;font-weight:700}
+
+/* ===== トップ：売り物と協業につながる3か所を強める（12/4 夕） ===== */
+/* 1 導入事例：墨の面に白い字。絵の後ろに黄緑の光 */
+.top48 .sec.cs2{background:#12140e !important;padding:96px 0 !important;position:relative;border-top:0 !important}
+.top48 .sec.cs2:before{content:"";position:absolute;inset:0;background:radial-gradient(36% 70% at 76% 50%,rgba(168,224,16,.22),transparent 70%);pointer-events:none}
+.top48 .sec.cs2 .wrap{position:relative}
+.top48 .cs2g{background:transparent !important;border:0 !important;padding:0 !important;max-width:none !important;grid-template-columns:minmax(0,1fr) minmax(0,440px) !important;gap:64px !important}
+.top48 .sec.cs2 .cfig{min-width:0;max-width:100%}.top48 .sec.cs2 .cs2g>div{min-width:0}
+.top48 .cs2g:before{display:none !important}
+.top48 .cs2k b{background:#a8e010 !important;color:#12140e !important;font-size:13px !important}
+.top48 .cs2k small{color:#fff !important;font-size:17px !important}
+.top48 .sec.cs2 h3{color:#fff !important;font-size:clamp(28px,3.1vw,42px) !important;line-height:1.4 !important}
+.top48 .cs2p{color:rgba(255,255,255,.8) !important;font-size:16px !important}
+.top48 .cs2c li{color:#fff !important;font-size:15.5px !important}
+.top48 .cs2f{border-top-color:rgba(255,255,255,.2) !important;margin-top:28px !important}
+.top48 .cs2f div{color:rgba(255,255,255,.6) !important;border-right-color:rgba(255,255,255,.2) !important;font-size:12.5px !important}
+.top48 .cs2f b{color:#fff !important;font-size:20px !important;font-family:var(--serif);margin-top:4px}
+.top48 .cs2l a{background:#a8e010 !important;color:#12140e !important}
+.top48 .sec.cs2 .cfig{background-color:#eaf8b4 !important;border-radius:10px !important;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 110px -6px rgba(168,224,16,.5),0 40px 80px -30px rgba(0,0,0,.85) !important}
+.top48 .sec.cs2 .cfig .apil{background:#262d27 !important;border-top:1px solid rgba(255,255,255,.14) !important}
+@media (max-width:860px){.top48 .cs2g{grid-template-columns:1fr !important;gap:32px !important}.top48 .sec.cs2{padding:56px 0 !important}}
+/* 2 ソリューション：節の地を薄い黄緑に */
+.top48 .sec.sdark{background:#f1f9d4 !important;border-bottom:0 !important}
+.top48 .sec.sdark .soc{box-shadow:0 1px 2px rgba(18,20,14,.06),0 30px 54px -30px rgba(18,20,14,.5) !important}
+.top48 .sec.sdark>.wrap>h2{font-size:clamp(30px,3.4vw,46px) !important}
+/* 3 はじめ方：1枚目（パッケージで導入）を主役に */
+.top48 .hs{grid-template-columns:1.5fr 1fr 1fr !important}
+.top48 .hs a:first-child{background:#12140e !important;color:#fff !important;border-color:#12140e !important;padding:34px 32px 30px !important;box-shadow:0 34px 60px -34px rgba(18,20,14,.7)}
+.top48 .hs a:first-child:before{width:100% !important;height:5px !important}
+.top48 .hs a:first-child small{color:#a8e010 !important}
+.top48 .hs a:first-child b{font-size:24px !important;line-height:1.45 !important;color:#fff}
+.top48 .hs a:first-child span{color:rgba(255,255,255,.8) !important;font-size:14.5px !important}
+.top48 .hs a:first-child i{background:#a8e010;color:#12140e;border:0 !important;border-radius:6px;padding:13px 20px !important;margin-top:14px !important}
+@media (max-width:860px){.top48 .hs{grid-template-columns:1fr !important}}
