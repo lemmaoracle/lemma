@@ -111,11 +111,11 @@ const faqEn = [
   },
   {
     q: "Could someone issue proofs while impersonating us?",
-    a: "Issuing requires an API key, and <strong>the issuer's identifier is recorded</strong> in every proof issued.<br/>The recipient's screen shows the issuer, so <strong>they can confirm who issued it as well</strong>. A record without a proof is simply treated as one that cannot be checked.",
+    a: "Issuing requires an API key, and <strong>the issuer's identifier is recorded</strong> in every proof issued.<br/>The recipient's screen shows the issuer, so <strong>they can see which registered issuer it came from</strong>. A record without a proof is simply treated as one that cannot be checked.",
   },
   {
     q: "Do we have to hand over our data?",
-    a: "No. Lemma receives hashes and identifiers, not contents and does not keep the body of the record. The data stays with you.",
+    a: "No. Lemma receives fingerprints, commitments, proofs and identifiers, not the contents. The data stays with you.",
   },
   {
     q: "Does it work on screenshots or altered images?",
@@ -1337,7 +1337,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
           <a class="cta48" href={consultUrl} target="_blank" rel="noopener"
             ><span>Contact us</span><i aria-hidden="true">→</i></a
           >
-          <small>Start with a 30-minute conversation.</small>
+          <small>A short email is enough to start.</small>
         </div>
       </div>
     </div>

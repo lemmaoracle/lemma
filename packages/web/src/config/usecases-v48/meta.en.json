@@ -17,14 +17,14 @@
     "name": "AI agent authorization",
     "title": "AI agent authorization | Check the delegated scope before it acts | Lemma",
     "description": "Before an AI agent pays or acts, check with a proof that it holds a credential from a trusted issuer and is within its delegated limit. A Lemma API use case built on the authority proof.",
-    "ogTitle": "Before AI acts, check its scope.",
+    "ogTitle": "Before AI acts, check its limits.",
     "ogDescription": "Before an AI agent pays or acts, check with a proof that it is within its delegated limit."
   },
   "attribute-check": {
     "name": "Identity, age and credential checks",
-    "title": "Identity, age and credential checks | Checked without showing the values | Lemma",
+    "title": "Identity, age and credential checks | Check without seeing the values | Lemma",
     "description": "Check age or credentials without seeing the values themselves. From attributes signed by the issuer, the person shows only the conditions needed. A Lemma API use case combining attribute and authentication proofs.",
-    "ogTitle": "Prove age and credentials. Show no values.",
+    "ogTitle": "Prove age and credentials. Keep the details private.",
     "ogDescription": "From attributes signed by the issuer, the person shows only the conditions needed. The verifier never receives the values."
   },
   "origin-check": {
@@ -36,9 +36,9 @@
   },
   "record-proof": {
     "name": "Verifiable records and documents",
-    "title": "Verifiable records and documents | Hand over records with a proof attached | Lemma",
+    "title": "Verifiable records and documents | Records the recipient can check | Lemma",
     "description": "Register the fingerprint of a report or document when it is created. The recipient can check for themselves whether the file in front of them is the one that was registered. A Lemma API use case built on the provenance proof.",
-    "ogTitle": "Send the record. Attach the proof.",
+    "ogTitle": "Send the record. Let them check it.",
     "ogDescription": "Register the fingerprint of a report or document, and the recipient can check it is the one that was registered."
   }
 }
