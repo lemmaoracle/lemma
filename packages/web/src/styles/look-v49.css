@@ -6,6 +6,9 @@
  * - 濃い面（墨）は、1画面に1つまで。証明の数・コードのように意味のある場面だけ。
  * - 明るい地の上で、黄緑を字の色にしない。
  * - 動きは、状態が変わったときだけ。見出しのマーカーは、画面に入ったときに1回。
+ * - ぼかした光・ずらした色の面（立体）・太い枠は使わない。面は平らな色で塗り分け、
+ *   浮かせるのは細い線とやわらかい影だけ。
+ * - サイトの絵の動き（WHY LEMMA）は、ゆっくり・跳ねない・長く止まる（1周16秒）。
  *
  * top-v48.css と CompareJaTemplate の <style> の上に重ねる上書きです。
  * 方向が決まったら、もとのスタイルに畳み込みます。
@@ -47,6 +50,8 @@
 .top48 .cta.ctac .ctr .btn,.cta48{background:#12140e !important;color:#fff !important}
 .top48 .cta.ctac .ctr .btn i,.cta48 i{background:#a8e010 !important;color:#12140e !important}
 .top48 .cta .ctaline i{background:#12140e !important}
+.top48 .sec.sdark .pill,.top48 .sec.sdark .soc .pill.g{background:#fff !important;color:#2f332b !important;box-shadow:0 0 0 1px rgba(18,20,14,.1)}
+.top48 .sec.sdark .more{color:#12140e !important}
 /* 比較ページ */
 .cmppeek{background:#fff !important;color:#12140e !important;box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 50px -28px rgba(18,20,14,.35)}
 .cmppeek *{color:#12140e !important;border-color:#e1e3dd !important}
@@ -98,3 +103,52 @@
 .top48 .use2 a{background:#12140e !important;color:#fff !important}
 /* 明るい地の上で、黄緑の字を使わない */
 .top48 .hero>.wrap>div>p.mono{color:#4e7a00 !important}
+
+/* ===== 12/4 夕：くっきり（立体なし）。上の指定に重ねる ===== */
+/* くっきり（立体なし）：ぼかした光をやめ、平らな面で塗り分ける。浮かせるのは細い線とやわらかい影だけ */
+.top48{--hair:rgba(18,20,14,.14);--lift:0 1px 2px rgba(18,20,14,.05),0 22px 44px -28px rgba(18,20,14,.38);--lift2:0 1px 2px rgba(18,20,14,.06),0 34px 60px -30px rgba(18,20,14,.5);--slow:cubic-bezier(.16,1,.3,1)}
+.top48 .hero:before,.top48 .sec.sdark:before,.top48 .sec.sdark:after,.top48 .sec.pdark:before,.top48 .cta:before{display:none !important}
+.top48 .hero{background:#f8f8f6 !important;border-bottom:1px solid var(--hair)}
+.top48 .hero .rp{background:#12140e !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 4px rgba(18,20,14,.2),0 50px 90px -44px rgba(18,20,14,.7) !important}
+.top48 .sec.sdark{background:#f3f4f1 !important;border-top:0 !important;border-bottom:1px solid var(--hair)}
+.top48 .sec.sdark .soc{box-shadow:0 0 0 1px var(--hair),var(--lift) !important;transition:transform .5s var(--slow),box-shadow .5s var(--slow) !important}
+.top48 .sec.sdark .soc:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(18,20,14,.3),var(--lift2) !important}
+.top48 .sec.sdark .soc .fig{background-color:#e4f5a8 !important;border-bottom:1px solid var(--hair) !important}
+.top48 .sec.sdark .pill,.top48 .sec.sdark .soc .pill.g{background:#f3f4f1 !important;color:#12140e !important;box-shadow:0 0 0 1px var(--hair) !important;font-weight:500}
+/* ソリューション：絵は薄い黄緑のまま。名前（なりすまし対策／持たないデータ基盤）を、カードの上の墨の帯に */
+.top48 .sec.sdark .soc:before{display:none !important}
+.top48 .sec.sdark .soc{position:relative !important}
+.top48 .sec.sdark .soc .fig{margin-top:60px !important}
+.top48 .sec.sdark .soc .sot .slab{position:absolute !important;left:0;right:0;top:0;height:60px;margin:0 !important;padding:0 28px !important;background:#12140e !important;color:#fff !important;display:flex !important;align-items:center !important;gap:14px !important;font-size:17px !important;font-weight:700 !important;letter-spacing:.02em !important}
+.top48 .sec.sdark .soc .sot .slab b.n{font-size:26px !important;color:#a8e010 !important;box-shadow:none !important;line-height:1 !important}
+.top48 .sec.sdark .soc .sot h2{margin-top:0 !important}
+/* いますぐ試せます：黄緑の濃い面 */
+.top48 .sec.pdark{background:#a8e010 !important}
+.top48 .sec.pdark h2 em{background-image:linear-gradient(#fff,#fff) !important}
+.top48 .sec.pdark .lead{color:#12140e !important}.top48 .sec.pdark .slab{color:rgba(18,20,14,.75) !important}
+.top48 .sec.pdark .pd>a,.top48 .sec.pdark .pd>div{box-shadow:0 1px 2px rgba(18,20,14,.1),0 24px 40px -28px rgba(18,20,14,.55) !important;transition:transform .5s var(--slow),box-shadow .5s var(--slow) !important}
+.top48 .sec.pdark .pd>a:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(18,20,14,.1),0 36px 54px -28px rgba(18,20,14,.65) !important}
+.top48 .cta h2 em{background-image:linear-gradient(#fff,#fff) !important}
+/* 見出しのマーカー：ゆっくり引く */
+.top48 h2 em,.top48 .hero h1 em{transition:background-size 1100ms var(--slow) 250ms !important}
+/* WHY LEMMA：1周 16秒。跳ねず、ゆっくり現れて、長く止まる */
+.top48 .vf3>div{box-shadow:0 0 0 1px var(--hair),var(--lift) !important}
+.top48 .vf3 .bd{animation:lkBadge 16s var(--slow) infinite !important;transform-origin:46px 44px}
+.top48 .vf3 .ck{animation:lkDraw 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(1) em{animation:lkE1 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(2) em{animation:lkE2 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(3) em{animation:lkE3 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(2) .tk b{animation:lkF2 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(3) .tk b{animation:lkF3 16s var(--slow) infinite !important}
+.top48 .vf3 .verf .chip{animation:lkChip 16s var(--slow) infinite !important}
+.top48 .vf3 .ver.cur{animation:lkGlow 8s ease-in-out infinite !important}
+@keyframes lkBadge{0%,3%{opacity:0;transform:scale(.9)}14%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkDraw{0%,12%{stroke-dashoffset:1}24%,94%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes lkE1{0%,26%{opacity:0;transform:scale(.9)}34%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkF2{0%,32%{width:0;opacity:1}50%,94%{width:var(--w);opacity:1}100%{width:var(--w);opacity:0}}
+@keyframes lkE2{0%,48%{opacity:0;transform:scale(.9)}56%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkF3{0%,50%{width:0;opacity:1}68%,94%{width:var(--w);opacity:1}100%{width:var(--w);opacity:0}}
+@keyframes lkE3{0%,66%{opacity:0;transform:scale(.9)}74%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkChip{0%,74%{opacity:0;transform:translateY(4px)}84%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes lkGlow{0%,100%{box-shadow:0 0 0 3px rgba(168,224,16,.28),0 8px 18px rgba(24,36,26,.08)}50%{box-shadow:0 0 0 8px rgba(168,224,16,.12),0 14px 26px rgba(24,36,26,.12)}}
+@media (prefers-reduced-motion:reduce){.top48 .vf3 *,.top48 .chk3 *{animation:none !important}}
