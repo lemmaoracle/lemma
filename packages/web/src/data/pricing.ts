@@ -183,8 +183,8 @@ export const PRICING: PricingContent = {
   hero: {
     eyebrow: { ja: "Products & Pricing", en: "Products & Pricing" },
     h1Lines: {
-      ja: ["1 つの信頼インフラ、", "目的別の 3 つの入口。"],
-      en: ["One trust infrastructure,", "three doors by purpose."],
+      ja: ["1 つの信頼基盤、", "目的別の 3 つの入口。"],
+      en: ["One proof infrastructure,", "three doors by purpose."],
     },
     sub: {
       ja: "エンタープライズ 3 プラン、開発者向け Lemma（認証を内包）、エージェント向け Trust402（Pay / Sell）。",

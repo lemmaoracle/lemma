@@ -6,9 +6,9 @@ include "circomlib/circuits/bitify.circom";
 
 /**
  * AccountChangeV1 — proof for a bank-account change request
- * (ProofGate / GENIAC design v1.1).
+ * (ProofGate / GENIAC design v1.1, review #1244: challenge-bound audit).
  *
- * Circuit ID: account-change-v1
+ * Circuit ID: account-change-v1 (interface version v1.1)
  *
  * Statement proven (one sentence):
  *   A representative who (a) is registered in the verifier's vendor
@@ -18,35 +18,51 @@ include "circomlib/circuits/bitify.circom";
  *   The new account is held in the vendor's own registered legal name and
  *   is bound to bank-side account-control evidence.
  *
+ * v1.1 goal (issue #1244): the bank-account fingerprint must not be a
+ * public input — a bank/branch-fixed search over the public values must
+ * not recover the account number. So:
+ *   - oldAccountHash / newAccountHash / bankEvidenceHash are NO LONGER
+ *     public inputs. They are witness (private) values.
+ *   - The gate issues a per-request nonce `bindingSalt` (r). It is a
+ *     private input; it is NOT a public input, not in D1, not in the
+ *     verifier-side record (only the gate's request record keeps it).
+ *   - The old account is bound *in-circuit*: the committed oldAccountHash
+ *     opens from the real old-account fields and the nonce
+ *     (oldAccountAtRest = Poseidon3(1104, oldAccountHash, bindingSalt)),
+ *     and the gate fixes oldAccountAtRest as a public input, so the
+ *     proof cannot be re-pointed at a different old account. The
+ *     registry leaf carries the same binding material (stake old account
+ *     into the leaf and rebuild the tree).
+ *   - One audit value is published as an output:
+ *       auditRef = Poseidon(1105, bindingSalt, newAccountHash,
+ *                           oldAccountHash, bankEvidenceHash)
+ *     Only a holder of the plaintext account + the nonce (the gate's
+ *     request record) can recompute it and check it against the output.
+ *   - requestDigest is no longer a public input; it is folded into the
+ *     context derivation as a private binding
+ *     (Poseidon2(requestDigest, bindingSalt)), so the context is not a
+ *     narrow "template + account number" space and the public context
+ *     does not leak the digest.
+ *
  * Five bindings (design v1.1):
  *   1. Subject  — credential leaf inclusion in registryRoot (Merkle) +
  *                 knowledge of the representative secret key.
- *   2. Content  — newAccountHash / oldAccountHash are gate-fixed public
- *                 inputs; the prover opens newAccountHash from the actual
- *                 account fields, so a proof cannot be re-pointed at a
- *                 different account.
+ *   2. Content  — newAccountHash opens in-circuit from the real account
+ *                 fields, and the old account is tied to the gate-fixed
+ *                 oldAccountAtRest; neither hash is public.
  *   3. Holder   — the new account's holder-name hash must equal the legal
- *                 name hash inside the registered credential. Even a
- *                 leaked representative key cannot divert funds to an
- *                 account held under a third party's name.
+ *                 name hash inside the registered credential.
  *   4. Context  — contextHash is *derived in-circuit* from its public
- *                 components (audience, request digest, challenge window,
- *                 registry root, policy hash); it is never prover-supplied.
- *                 nullifier = Poseidon2(credentialCommitment, challengeId)
- *                 is a stable deduplication key for (credential, challenge):
- *                 Groth16 proofs are re-randomizable, so the proof bytes
- *                 themselves cannot serve that role. Replay prevention is
- *                 completed by the gate consuming the challenge atomically.
- *   5. Execution — off-circuit gate policy (see package README): the gate
- *                 fixes every GateInput below, checks the bank evidence
- *                 itself, re-checks root freshness / expiry at commit time,
- *                 consumes the challenge, and registers exactly the account
- *                 whose hash was proven.
+ *                 components (audience, vendor, challenge window, registry
+ *                 root, policy hash) plus the private (requestDigest,
+ *                 nonce) binding; it is never prover-supplied.
+ *                 nullifier = Poseidon2(credentialCommitment, challengeId).
+ *   5. Execution — off-circuit gate policy (see package README).
  *
- * GateInput (gate-fixed public inputs):
- *   registryRoot, requiredRoleHash, vendorId, oldAccountHash,
- *   newAccountHash, audienceHash, requestDigest, requestReceivedAt,
- *   challengeId, challengeIssuedAt, challengeExpiresAt, policyHash
+ * GateInput (gate-fixed public inputs, high-entropy values only):
+ *   registryRoot, requiredRoleHash, vendorId, oldAccountAtRest, isFirst,
+ *   audienceHash, requestReceivedAt, challengeIssuedAt,
+ *   challengeExpiresAt, policyHash
  *
  * Prover-selected public input:
  *   credentialCommitment — chosen by the prover, but bound by the
@@ -54,23 +70,23 @@ include "circomlib/circuits/bitify.circom";
  *
  * Gate-derived public input:
  *   isFirst — the gate derives it from its own records, and the circuit
- *   forces it to equal IsZero(oldAccountHash), so neither side can
- *   present an inconsistent value.
+ *   forces consistency with the old-account material (see §6).
  *
- * ProvenInput (prover-supplied public input):
- *   bankEvidenceHash — hash of bank-side account-control evidence (e.g. a
- *   challenge code observed in the new account's transaction history).
- *   The circuit only binds it into the attestation; the gate verifies the
- *   evidence itself before accepting. Its truth is NOT proven here.
+ * Private inputs (never public):
+ *   bindingSalt (per-request nonce r), requestDigest,
+ *   oldAccount fields (bankCodeOld, branchCodeOld, accountTypeOld,
+ *   accountNumberOld, holderNameHashOld), bankEvidenceHash,
+ *   newAccount fields, credential witness.
  *
  * Public outputs:
- *   contextHash            Poseidon derivation over the context components
- *   attestationCommitment  Poseidon5(credentialCommitment, oldAccountHash,
- *                          newAccountHash, bankEvidenceHash, contextHash)
+ *   contextHash            Poseidon4 over the context components
+ *                          (requestBinding = Poseidon2(requestDigest, r))
+ *   attestationCommitment  Poseidon3(contextHash, credentialCommitment, auditRef)
+ *   auditRef               Poseidon5(1105, r, newAccountHash, oldAccountHash,
+ *                                    bankEvidenceHash)
  *   nullifier              Poseidon2(credentialCommitment, challengeId)
  *
- * Credential leaf (leaf == credentialCommitment), following the
- * agent-identity sub-hash layout:
+ * Credential leaf (leaf == credentialCommitment):
  *   identityHash  = Poseidon2(vendorId, repPubKey)
  *   authorityHash = Poseidon2(roleHash, legalNameHash)
  *   lifecycleHash = Poseidon4(status, validFrom, validUntil, registeredAt)
@@ -79,26 +95,14 @@ include "circomlib/circuits/bitify.circom";
  *   repPubKey = Poseidon1(repSecret), status: 1 = active.
  *
  * Account hash (canonical encoding; numeric fields are parsed as
- * fixed-width decimals off-circuit so leading zeros are preserved, and
- * the holder name is normalized off-circuit — both sides MUST use the
- * same normalizer):
- *   newAccountHash = Poseidon6(ACCOUNT_DOMAIN, bankCode, branchCode,
- *                              accountType, accountNumber, holderNameHash)
- *
- * What this circuit does NOT prove (design v1.1, stated up front):
- *   - that the account exists on the bank's ledger (the evidence source
- *     carries that truth; the circuit only binds its hash),
- *   - that the representative was not deceived into approving,
- *   - that the initial registry enrollment was correct.
- *   Public signals are for off-chain gate verification only: an unsalted
- *   account hash is brute-forceable and MUST NOT be published on-chain.
+ * fixed-width decimals off-circuit so leading zeros are preserved):
+ *   accountHash = Poseidon6(1101, bankCode, branchCode, accountType,
+ *                           accountNumber, holderNameHash)
  *
  * The Merkle checker is the boolean-constrained quadratic-mux version
  * from listing-binding.circom (the ternary-expression variants in
  * data-commitment / agent-identity-valid do not constrain path indices
  * to be boolean and are deliberately not reused).
- *
- * Constraint count: 8,628 (circom 2.1.9; depth-20 Poseidon Merkle dominates) -> 2^15 ptau.
  */
 
 // ── MerkleProofChecker (Poseidon2 nodes; quadratic Mux) ─────────────
@@ -138,9 +142,10 @@ template MerkleProofChecker(nLevels) {
 
 // ── AccountChangeV1 ─────────────────────────────────────────────
 
-// Domain tags (v1 assignments; to be fixed in the circuit registry).
-//   1101 = bank account tuple, 1102/1103 = context derivation branches.
-
+// Domain tags.
+//   1101 = bank account tuple, 1102/1103 = context derivation branches,
+//   1104 = old-account-at-rest binding (gate-fixed tree/public binding),
+//   1105 = audit reference (challenge-bound account fingerprint).
 template AccountChangeV1(nLevels) {
     // ── Private inputs: credential ──────────────────────────────────
     signal input repSecret;        // representative's secret key
@@ -154,6 +159,16 @@ template AccountChangeV1(nLevels) {
     signal input merklePath[nLevels];
     signal input merkleIndices[nLevels];
 
+    // ── Private inputs: per-request nonce (from the gate's request record) ──
+    signal input bindingSalt;      // r — never public
+
+    // ── Private inputs: old account fields ──────────────────────────
+    signal input oldBankCode;
+    signal input oldBranchCode;
+    signal input oldAccountType;
+    signal input oldAccountNumber;
+    signal input oldHolderNameHash;
+
     // ── Private inputs: new account fields ──────────────────────────
     signal input bankCode;
     signal input branchCode;
@@ -161,28 +176,28 @@ template AccountChangeV1(nLevels) {
     signal input accountNumber;
     signal input holderNameHash;   // normalized holder name hash
 
-    // ── Public inputs (GateInput: fixed by the gate) ────────────────
+    // ── Private inputs: request + bank evidence ─────────────────────
+    signal input requestDigest;    // digest of the change request as received
+    signal input bankEvidenceHash; // hash of bank-side evidence (private)
+
+    // ── Public inputs (GateInput: fixed by the gate; high-entropy only) ──
     signal input registryRoot;
     signal input credentialCommitment;
     signal input requiredRoleHash;
     signal input vendorId;
-    signal input oldAccountHash;   // 0 iff first registration
-    signal input newAccountHash;
-    signal input isFirst;          // must equal IsZero(oldAccountHash)
+    signal input oldAccountAtRest; // Poseidon3(1104, oldAccountHash, bindingSalt)
+    signal input isFirst;          // consistency with old-account material (§6)
     signal input audienceHash;     // verifier (recipient of the change)
-    signal input requestDigest;    // digest of the change request as received
     signal input requestReceivedAt;
     signal input challengeId;
     signal input challengeIssuedAt;
     signal input challengeExpiresAt;
     signal input policyHash;       // hash of the statement/policy version
 
-    // ── Public input (ProvenInput: prover-supplied, gate-verified) ──
-    signal input bankEvidenceHash;
-
     // ── Public outputs ──────────────────────────────────────────────
     signal output contextHash;
     signal output attestationCommitment;
+    signal output auditRef;
     signal output nullifier;
 
     // ── 1. Subject: key possession + credential commitment ──────────
@@ -228,30 +243,55 @@ template AccountChangeV1(nLevels) {
     // ── 4. Holder binding: account holder == registered legal name ──
     holderNameHash === legalNameHash;
 
-    // ── 5. Content binding: open the gate-fixed new account hash ────
-    component accountHasher = Poseidon(6);
-    accountHasher.inputs[0] <== 1101; // ACCOUNT_DOMAIN
-    accountHasher.inputs[1] <== bankCode;
-    accountHasher.inputs[2] <== branchCode;
-    accountHasher.inputs[3] <== accountType;
-    accountHasher.inputs[4] <== accountNumber;
-    accountHasher.inputs[5] <== holderNameHash;
-    accountHasher.out === newAccountHash;
+    // ── 5. Content binding: open both account hashes from fields ────
+    // New account: the gate fixes the expected new account through the
+    // audit value (§9) and its own request record — never as a public
+    // input here.
+    component newAccountHasher = Poseidon(6);
+    newAccountHasher.inputs[0] <== 1101; // ACCOUNT_DOMAIN
+    newAccountHasher.inputs[1] <== bankCode;
+    newAccountHasher.inputs[2] <== branchCode;
+    newAccountHasher.inputs[3] <== accountType;
+    newAccountHasher.inputs[4] <== accountNumber;
+    newAccountHasher.inputs[5] <== holderNameHash;
+
+    // Old account: the fields hash to oldAccountHash, which is then bound
+    // to the nonce and compared to the gate-fixed oldAccountAtRest. The
+    // old account hash never leaves the circuit.
+    component oldAccountHasher = Poseidon(6);
+    oldAccountHasher.inputs[0] <== 1101; // ACCOUNT_DOMAIN
+    oldAccountHasher.inputs[1] <== oldBankCode;
+    oldAccountHasher.inputs[2] <== oldBranchCode;
+    oldAccountHasher.inputs[3] <== oldAccountType;
+    oldAccountHasher.inputs[4] <== oldAccountNumber;
+    oldAccountHasher.inputs[5] <== oldHolderNameHash;
+
+    // Old-account binding opened only for an account change (isFirst = 0).
+    // First registration (isFirst = 1) has no old account; the gate fixes
+    // oldAccountAtRest = 0 and the binding fields are ignored, so the
+    // selector (1 - isFirst) gates the equality.
+    component oldAtRestHasher = Poseidon(3);
+    oldAtRestHasher.inputs[0] <== 1104; // OLD_AT_REST_DOMAIN
+    oldAtRestHasher.inputs[1] <== oldAccountHasher.out;
+    oldAtRestHasher.inputs[2] <== bindingSalt;
+    (1 - isFirst) * (oldAtRestHasher.out - oldAccountAtRest) === 0;
 
     // ── 6. First-registration consistency ───────────────────────────
-    // isFirst is not a free flag: it must equal IsZero(oldAccountHash).
+    // isFirst is not a free flag. oldAccountHash is no longer a public
+    // input, so we bind isFirst to the gate-fixed old-account value:
+    //   isFirst = 1  ⇒  oldAccountAtRest = 0   (no old account; the gate
+    //                   fixes 0, and §5 ignores the old fields)
+    //   isFirst = 0  ⇒  oldAccountAtRest ≠ 0   (a registered old account,
+    //                   opened in §5 from the real old fields + the nonce)
     isFirst * (isFirst - 1) === 0;
-    component oldIsZero = IsZero();
-    oldIsZero.in <== oldAccountHash;
-    isFirst === oldIsZero.out;
+    component oldAtRestIsZero = IsZero();
+    oldAtRestIsZero.in <== oldAccountAtRest;
+    // isFirst = 1 ⇒ binding zero:  isFirst * (1 - isZero) = 0
+    isFirst * (1 - oldAtRestIsZero.out) === 0;
+    // isFirst = 0 ⇒ binding non-zero:  (1 - isFirst) * isZero = 0
+    (1 - isFirst) * oldAtRestIsZero.out === 0;
 
     // ── 7. Time bindings (all 64-bit ranged) ────────────────────────
-    // Range-bind every time value to 64 bits first. Without this, a
-    // field element of the form r-k (a "negative" timestamp) wraps
-    // through LessEqThan's internal (a + 2^n - b) decomposition and
-    // reads as a very small timestamp, defeating the ordering checks
-    // below (review M-1). Num2Bits(64) makes any value >= 2^64 — and
-    // any wrapped r-k value — unsatisfiable.
     component validFromBits = Num2Bits(64);
     validFromBits.in <== validFrom;
     component validUntilBits = Num2Bits(64);
@@ -283,8 +323,7 @@ template AccountChangeV1(nLevels) {
     validUntilCheck.out === 1;
 
     // Registration must predate the request, and the request must
-    // predate the challenge (v1.1: this ordering was stated in v1's
-    // prose but not constrained; it is constrained here).
+    // predate the challenge.
     component registeredCheck = LessEqThan(64);
     registeredCheck.in[0] <== registeredAt;
     registeredCheck.in[1] <== requestReceivedAt;
@@ -296,11 +335,17 @@ template AccountChangeV1(nLevels) {
     receivedCheck.out === 1;
 
     // ── 8. Context derivation (in-circuit; never prover-supplied) ───
+    // The request digest is bound with the nonce so the context is not a
+    // narrow space and does not publicly reveal the digest.
+    component requestBinding = Poseidon(2);
+    requestBinding.inputs[0] <== requestDigest;
+    requestBinding.inputs[1] <== bindingSalt;
+
     component ctxA = Poseidon(4);
     ctxA.inputs[0] <== 1102; // CONTEXT_DOMAIN_A
     ctxA.inputs[1] <== audienceHash;
     ctxA.inputs[2] <== vendorId;
-    ctxA.inputs[3] <== requestDigest;
+    ctxA.inputs[3] <== requestBinding.out;
 
     component ctxB = Poseidon(4);
     ctxB.inputs[0] <== 1103; // CONTEXT_DOMAIN_B
@@ -315,13 +360,22 @@ template AccountChangeV1(nLevels) {
     ctxHasher.inputs[3] <== policyHash;
     contextHash <== ctxHasher.out;
 
-    // ── 9. Attestation + nullifier ──────────────────────────────────
-    component attHasher = Poseidon(5);
-    attHasher.inputs[0] <== credentialCommitment;
-    attHasher.inputs[1] <== oldAccountHash;
-    attHasher.inputs[2] <== newAccountHash;
-    attHasher.inputs[3] <== bankEvidenceHash;
-    attHasher.inputs[4] <== contextHash;
+    // ── 9. Audit value, attestation, nullifier ──────────────────────
+    // One challenge-bound audit value replaces the public account hashes
+    // and bank-evidence hash. Only the gate (holding plaintext + r) can
+    // recompute it.
+    component auditHasher = Poseidon(5);
+    auditHasher.inputs[0] <== 1105; // AUDIT_DOMAIN
+    auditHasher.inputs[1] <== bindingSalt;
+    auditHasher.inputs[2] <== newAccountHasher.out;
+    auditHasher.inputs[3] <== oldAccountHasher.out;
+    auditHasher.inputs[4] <== bankEvidenceHash;
+    auditRef <== auditHasher.out;
+
+    component attHasher = Poseidon(3);
+    attHasher.inputs[0] <== contextHash;
+    attHasher.inputs[1] <== credentialCommitment;
+    attHasher.inputs[2] <== auditRef;
     attestationCommitment <== attHasher.out;
 
     component nullHasher = Poseidon(2);
@@ -334,8 +388,7 @@ template AccountChangeV1(nLevels) {
 component main {
     public [
         registryRoot, credentialCommitment, requiredRoleHash, vendorId,
-        oldAccountHash, newAccountHash, isFirst, audienceHash,
-        requestDigest, requestReceivedAt, challengeId, challengeIssuedAt,
-        challengeExpiresAt, policyHash, bankEvidenceHash
+        oldAccountAtRest, isFirst, audienceHash, requestReceivedAt,
+        challengeId, challengeIssuedAt, challengeExpiresAt, policyHash
     ]
 } = AccountChangeV1(20);

@@ -133,7 +133,7 @@
     "blog": "Blog",
     "privacy": "Privacy",
     "terms": "Terms",
-    "tagline": "Trust infrastructure for AI. Built for decisions that matter.",
+    "tagline": "Infrastructure that proves the authenticity of information. Built for decisions that matter.",
     "colCompany": "Company",
     "specs": "Specs",
     "github": "GitHub →",
@@ -144,7 +144,7 @@
     "finalTag": "Partner Program",
     "finalH2": "Models change.",
     "finalH2Em": "Proofs remain.",
-    "finalP": "Make Lemma your trust infrastructure.",
+    "finalP": "Make Lemma your proof infrastructure.",
     "finalCtaText": "Get Started",
     "finalWpText": "Download Whitepaper"
   },
@@ -192,10 +192,10 @@
   },
   "faq": {
     "metaTitle": "FAQ — AI & personal data protection | Lemma",
-    "metaDescription": "FAQ on AI and personal data protection with Lemma — no disclosure of sensitive information, personal data, or confidential data in the Discovery Call. Plus the trust infrastructure for AI, the five proofs, and Critical Brief.",
+    "metaDescription": "FAQ on AI and personal data protection with Lemma — no disclosure of sensitive information, personal data, or confidential data in the Discovery Call. Plus infrastructure that proves the authenticity of information, the five proofs, and Critical Brief.",
     "hero": {
       "tag": "FAQ",
-      "h1": "Lemma FAQ — Trust Infrastructure for AI.",
+      "h1": "Lemma FAQ — Infrastructure That Proves the Authenticity of Information.",
       "p": "How Lemma provides a trust foundation for AI — the five proofs, technical implementation, the detection-vs-proof gap, and real incidents (Critical Brief)."
     },
     "intentRouter": {
@@ -204,7 +204,7 @@
       "items": [
         {
           "title": "What is Lemma",
-          "desc": "The overall picture of trust infrastructure for AI",
+          "desc": "The overall picture of infrastructure that proves the authenticity of information",
           "href": "#what-is-lemma"
         },
         {
@@ -244,7 +244,7 @@
         "items": [
           {
             "q": "What is Lemma, in one sentence?",
-            "a": "Lemma is the trust infrastructure for AI — a single layer that makes the data an AI reads, the AI's judgments, the authority of AI agents, and regulatory attributes cryptographically provable. Concretely, it is the Lemma API, composed of five proofs (provenance / authentication / authority / inference / regulatory attribute)."
+            "a": "Lemma is infrastructure that proves the authenticity of information — a single layer that makes the data an AI reads, the AI's judgments, the authority of AI agents, and regulatory attributes cryptographically provable. Concretely, it is the Lemma API, composed of five proofs (provenance / authentication / authority / inference / regulatory attribute)."
           },
           {
             "q": "What does \"AI Trust\" mean?",
@@ -436,7 +436,7 @@
         "items": [
           {
             "q": "What is Lemma Critical Brief?",
-            "a": "A threat intelligence brief published by Lemma. Each Brief structurally analyzes incidents related to the trust infrastructure in the AI era (cyber-attack incidents plus trust-infrastructure risk events that are not attacks) and identifies the structural gap that detection alone cannot close and Lemma's response layer. Written for CSOs, analysts, and regulatory practitioners.",
+            "a": "A threat intelligence brief published by Lemma. Each Brief structurally analyzes incidents related to trust in the AI era (cyber-attack incidents plus trust-infrastructure risk events that are not attacks) and identifies the structural gap that detection alone cannot close and Lemma's response layer. Written for CSOs, analysts, and regulatory practitioners.",
             "links": [
               {
                 "label": "Critical Brief library",
@@ -580,11 +580,11 @@
         "items": [
           {
             "q": "Is Lemma related to uselemma.ai?",
-            "a": "No. They are separate companies. Lemma (this site) is built by FRAME00, Inc. — the trust infrastructure for AI: cryptographic proofs of data origin, AI decisions, agent authority, and regulatory attributes. Looking for pricing? <a href=\"/pricing/\">Trust402 Explorer is free to start</a>; enterprise plans are inquiry-based."
+            "a": "No. They are separate companies. Lemma (this site) is built by FRAME00, Inc. — infrastructure that proves the authenticity of information: cryptographic proofs of data origin, AI decisions, agent authority, and regulatory attributes. Looking for pricing? <a href=\"/pricing/\">Trust402 Explorer is free to start</a>; enterprise plans are inquiry-based."
           },
           {
             "q": "How is Lemma different from LemmaX?",
-            "a": "They're unrelated — a different company and product. LemmaX is a financial-technology platform offering secure, compliant payments infrastructure and support services for Web3 companies. Lemma (this site, by FRAME00, Inc.) is the trust infrastructure for AI — verifying data provenance, AI decisions, agent authority, and regulatory attributes with zero-knowledge proofs, without exposing the originals. It's a proof layer, not a payments service. Try our products: <a href=\"/trust402/\">Trust402</a> · <a href=\"/seal/\">Seal</a>."
+            "a": "They're unrelated — a different company and product. LemmaX is a financial-technology platform offering secure, compliant payments infrastructure and support services for Web3 companies. Lemma (this site, by FRAME00, Inc.) is infrastructure that proves the authenticity of information — verifying data provenance, AI decisions, agent authority, and regulatory attributes with zero-knowledge proofs, without exposing the originals. It's a proof layer, not a payments service. Try our products: <a href=\"/trust402/\">Trust402</a> · <a href=\"/seal/\">Seal</a>."
           }
         ]
       }
@@ -642,7 +642,7 @@
       "badge": "Upper-tier option pack",
       "label": "Critical Brief — structured analysis of real incidents",
       "h2": "Understand Lemma through real incidents",
-      "body": "Lemma Critical Brief is a threat-intelligence brief that structurally analyzes incidents related to the trust infrastructure in the AI era (cyber-attack incidents and trust-infrastructure risk events that are not attacks), identifying the structural gap detection alone cannot close and Lemma's response layer. An upper-tier reference written for CSOs, analysts, and regulatory practitioners.",
+      "body": "Lemma Critical Brief is a threat-intelligence brief that structurally analyzes incidents related to trust in the AI era (cyber-attack incidents and trust-infrastructure risk events that are not attacks), identifying the structural gap detection alone cannot close and Lemma's response layer. An upper-tier reference written for CSOs, analysts, and regulatory practitioners.",
       "cta": [
         {
           "label": "Critical Brief library →",
@@ -663,9 +663,9 @@
     }
   },
   "layout": {
-    "defaultTitle": "Lemma — Trust Infrastructure for AI",
+    "defaultTitle": "Lemma — Infrastructure That Proves the Authenticity of Information",
     "siteName": "Lemma — Proof Infrastructure for AI",
-    "defaultDescription": "Cryptographic proof that AI and agents act on verified facts only. Decisions you can prove, without holding the data. Trust infrastructure for enterprise AI, agent payments, and compliance."
+    "defaultDescription": "Cryptographic proof that AI and agents act on verified facts only. Decisions you can prove, without holding the data. Proof infrastructure for enterprise AI, agent payments, and compliance."
   },
   "demoCta": {
     "tag": "Browser-only demo",
@@ -699,8 +699,8 @@
   },
   "useCases": {
     "title": "Use Cases",
-    "metaTitle": "Use Cases — Business patterns for trust infrastructure | Lemma",
-    "metaDescription": "AI audit log proof, KYC selective disclosure, supply chain ESG and more — typical business deployment patterns for trust infrastructure, organized by industry and task. Find your entry point from the business side.",
+    "metaTitle": "Use Cases — Business patterns for proof infrastructure | Lemma",
+    "metaDescription": "AI audit log proof, KYC selective disclosure, supply chain ESG and more — typical business deployment patterns for proof infrastructure, organized by industry and task. Find your entry point from the business side.",
     "subtitle": "Patterns for business deployments. Filter by industry.",
     "chooseOne": "You don't have to adopt everything. Pick the one closest to your problem, and start the conversation there.",
     "sections": "Sections",
