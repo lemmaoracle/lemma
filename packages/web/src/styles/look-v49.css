@@ -331,3 +331,14 @@
 .top48.en .hero h1{font-size:clamp(40px,5vw,68px) !important;line-height:1.12 !important}
 .top48.en .keep3 div:first-child b{white-space:normal !important;max-width:15.5em;line-height:1.4}
 .top48.en .keep3 div{white-space:normal}
+/* 英語・スマホ：最初の画面に数字のパネルが入るように、見出しとボタンのすぐ下へ上げる（説明の文と3つの事実はその下）。 */
+@media (max-width:900px){
+  .top48.en .hero .hin{display:flex !important;flex-direction:column;align-items:stretch !important;gap:0 !important;padding-top:30px !important}
+  .top48.en .hero .hin>div:first-child{display:contents}
+  .top48.en .hero .hin>div:first-child>.mono{order:0;margin-bottom:12px !important}
+  .top48.en .hero h1{order:1;margin-bottom:20px !important}
+  .top48.en .hero .hin>div:first-child>.row{order:2;margin:0 !important}
+  .top48.en .hero .hin>figure.rp{order:3;margin-top:28px !important}
+  .top48.en .hero .sub{order:4;margin:28px 0 0 !important}
+  .top48.en .hero .hin>div:first-child>.keep3{order:5;margin-top:22px !important}
+}
