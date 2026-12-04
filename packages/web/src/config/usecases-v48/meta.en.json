@@ -1,0 +1,44 @@
+{
+  "impersonation": {
+    "name": "Impersonation protection",
+    "title": "Impersonation protection | Verify the requester before money moves | Lemma",
+    "description": "For business email compromise and requests from compromised email or chat accounts. Check with a zero-knowledge proof, before execution, that a request was made with the registered key and within the requester's authority. A Lemma API use case combining authentication and authority proofs.",
+    "ogTitle": "Verify the requester before money moves.",
+    "ogDescription": "Was the request made with the registered key, within its authority? Check it with a proof before money or sensitive information moves."
+  },
+  "dataless": {
+    "name": "Privacy-preserving verification",
+    "title": "Privacy-preserving verification | Check the condition without holding the data | Lemma",
+    "description": "A privacy-preserving approach: check only that a condition is met, without holding personal data or originals. The original stays where it is, and a zero-knowledge proof shows the verifier just the fact. A Lemma API use case combining provenance, authentication and attribute proofs.",
+    "ogTitle": "Check the condition. Not the data.",
+    "ogDescription": "The original stays where it is. All the verifier receives is the fact that the condition is met."
+  },
+  "agent-authority": {
+    "name": "AI agent authorization",
+    "title": "AI agent authorization | Check the delegated scope before it acts | Lemma",
+    "description": "Before an AI agent pays or acts, check with a proof that it holds a credential from a trusted issuer and is within its delegated limit. A Lemma API use case built on the authority proof.",
+    "ogTitle": "Before AI acts, check its limits.",
+    "ogDescription": "Before an AI agent pays or acts, check with a proof that it is within its delegated limit."
+  },
+  "attribute-check": {
+    "name": "Identity, age and credential checks",
+    "title": "Identity, age and credential checks | Check without seeing the values | Lemma",
+    "description": "Check age or credentials without seeing the values themselves. From attributes signed by the issuer, the person shows only the conditions needed. A Lemma API use case combining attribute and authentication proofs.",
+    "ogTitle": "Prove age and credentials. Keep the details private.",
+    "ogDescription": "From attributes signed by the issuer, the person shows only the conditions needed. The verifier never receives the values."
+  },
+  "origin-check": {
+    "name": "Verifiable official announcements",
+    "title": "Verifiable official announcements | Is it exactly as it was issued? | Lemma",
+    "description": "When you publish a notice or article, register its fingerprint and proof. Recipients can check for themselves whether the text in front of them is exactly what the issuer published. A Lemma API use case built on the provenance proof.",
+    "ogTitle": "Is that notice exactly as issued?",
+    "ogDescription": "Register a fingerprint and proof when you publish. Recipients can check for themselves."
+  },
+  "record-proof": {
+    "name": "Verifiable records and documents",
+    "title": "Verifiable records and documents | Records the recipient can check | Lemma",
+    "description": "Register the fingerprint of a report or document when it is created. The recipient can check for themselves whether the file in front of them is the one that was registered. A Lemma API use case built on the provenance proof.",
+    "ogTitle": "Send the record. Let them check it.",
+    "ogDescription": "Register the fingerprint of a report or document, and the recipient can check it is the one that was registered."
+  }
+}

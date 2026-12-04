@@ -10,8 +10,9 @@
  * 「受け取った側だけで検証」は ✕ でなく △ とし、FAQ の文言も
  * 「対応ソフト・検証ツールが必要」に改めた）。
  *
- * EN 版は未実装（残タスク）。/authenticity/ の JA 先行と同じ判断で、
- * EN が追いついたらロケール分岐か EN テンプレートを足す。
+ * EN 版（/compare/・2026-12-04）は、このテンプレートの中で locale で切り替える。
+ * 本文は JA と EN を並べて持つ（scoped な <style> を両方に効かせるため）。
+ * JA の本文を直したら、下の EN の本文と faqEn・cmpRowsEn・pairRowsEn も合わせる。
  */
 import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
@@ -29,18 +30,22 @@ export interface CompareJaTemplateProps {
 }
 
 const { locale, t, base } = Astro.props as CompareJaTemplateProps;
+const isJa = locale === "ja";
 
 const SITE = "https://lemma.frame00.com";
 const pageUrl = `${SITE}${base}/compare/`;
 /** 問い合わせの経由面を Tally 側で拾うためのパラメータ（plan 隠しフィールド）。 */
 const discoveryUrl = `${DISCOVERY_CALL_URL[locale]}?plan=compare`;
 // 問い合わせは CLUBS のフォームへ（トップ・子ページと同じ）
-const consultUrl = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent("Lemma：エンタープライズ相談（他の手段との違い）")}`;
+const consultUrl = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent(isJa ? "Lemma：エンタープライズ相談（他の手段との違い）" : "Lemma: Contact us (how Lemma differs)")}`;
 const L = (path: string) => localePath(base, path);
 
-const metaTitle = "電子署名・タイムスタンプとの違い ｜ Lemma";
-const metaDescription =
-  "Lemma は、情報の真正性を証明する基盤です。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いと、来歴ラベル（C2PA）・発信者の認証・秘密計算・電子透かしとの組み合わせ方を整理します。";
+const metaTitle = isJa
+  ? "電子署名・タイムスタンプとの違い ｜ Lemma"
+  : "How Lemma differs from electronic signatures and timestamps | Lemma";
+const metaDescription = isJa
+  ? "Lemma は、情報の真正性を証明する基盤です。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いと、来歴ラベル（C2PA）・発信者の認証・秘密計算・電子透かしとの組み合わせ方を整理します。"
+  : "Lemma is the foundation for proving the authenticity of information. How it differs from electronic signatures, timestamps, blockchain records and AI detection, and how it combines with provenance labels (C2PA), originator authentication, secure computation (MPC) and digital watermarks.";
 
 /**
  * FAQ 8問。画面表示と FAQPage JSON-LD の両方をこの配列から作る
@@ -48,7 +53,7 @@ const metaDescription =
  * 8問目（スクリーンショット・改変・漏えい）は、できないことを先に書くための問い
  * （2026-12-03 追加）。
  */
-const faq = [
+const faqJa = [
   {
     q: "すでに電子署名を導入しています。置き換えが必要ですか？",
     a: "不要です。<strong>法的効力が必要な文書は、これまでどおり電子署名で扱ってください。</strong>Lemma が向くのは、契約書のような少数の重要文書ではなく、検査記録・計測値・実行ログのように<strong>数が多く、渡した先で確かめてもらいたい記録</strong>です。",
@@ -83,6 +88,43 @@ const faq = [
   },
 ] as const;
 
+const faqEn = [
+  {
+    q: "We already use electronic signatures. Do we need to replace them?",
+    a: "No. <strong>Keep handling documents that need legal effect with electronic signatures.</strong> Lemma is meant not for the few high-stakes documents such as contracts, but for <strong>the high-volume records you want recipients to be able to check</strong>: inspection records, measurements, execution logs.",
+  },
+  {
+    q: "How is it different from a timestamp?",
+    a: "A timestamp shows that something existed at a given time, but <strong>not who issued the record.</strong> Verifying one also takes compatible software or a verification tool. Lemma includes confirmation of the issuer, and the recipient verifies just by opening a URL.",
+  },
+  {
+    q: "How is it different from recording on a blockchain?",
+    a: "Putting a hash on a ledger is similar. The difference is that Lemma <strong>also covers who issued it and what conditions it meets</strong>, and that verification needs no dedicated node or explorer.",
+  },
+  {
+    q: "Isn't AI-based forgery detection enough?",
+    a: "Detection estimates <strong>likelihood from signals</strong>. A proof is a <strong>fixed check, before execution</strong>, of which registered key made the request and what was asked. You keep detection and add this check alongside it.",
+  },
+  {
+    q: "Are Lemma proofs legally binding?",
+    a: "What Lemma shows is that <strong>the record has not changed since it was issued</strong> and that <strong>it was issued with the issuer's registered key</strong>. The recipient can check this for themselves.<br/>It does not guarantee that the content of a record is correct or that a decision was sound. It also <strong>carries no statutory presumption of the kind electronic signature laws provide</strong>, so use it together with electronic signatures for documents whose legal effect may be contested.",
+  },
+  {
+    q: "Could someone issue proofs while impersonating us?",
+    a: "Issuing requires an API key, and <strong>the issuer's identifier is recorded</strong> in every proof issued.<br/>The recipient's screen shows the issuer, so <strong>they can see which registered issuer it came from</strong>. A record without a proof is simply treated as one that cannot be checked.",
+  },
+  {
+    q: "Do we have to hand over our data?",
+    a: "No. Lemma receives fingerprints, commitments, proofs and identifiers, not the contents. The data stays with you.",
+  },
+  {
+    q: "Does it work on screenshots or altered images?",
+    a: "No. A proof covers exactly this: <strong>this data, from this original, under this condition, at this time</strong>. It does not judge whether a re-captured or edited image resembles the original. That is the territory of similarity matching and digital watermarks, which you combine with it.<br/><strong>Nor does it stop information from leaking.</strong> What Lemma takes on is letting the recipient check whether a record handed to them is genuine.",
+  },
+] as const;
+
+const faq = isJa ? faqJa : faqEn;
+
 const stripTags = (html: string) => html.replace(/<[^>]+>/g, "");
 
 const faqJsonLd = {
@@ -102,10 +144,10 @@ const breadcrumbJsonLd = {
     {
       "@type": "ListItem",
       position: 1,
-      name: "ホーム",
+      name: isJa ? "ホーム" : "Home",
       item: `${SITE}${localePath(base)}`,
     },
-    { "@type": "ListItem", position: 2, name: "他の手段との違い", item: pageUrl },
+    { "@type": "ListItem", position: 2, name: isJa ? "他の手段との違い" : "How Lemma differs", item: pageUrl },
   ],
 };
 
@@ -114,7 +156,7 @@ const breadcrumbJsonLd = {
  * △=条件つき ✕=該当しない。個別サービスでなくカテゴリとしての整理で、
  * 凡例の「仕様はサービス・事業者により異なります」が全行にかかる。
  */
-const cmpRows = [
+const cmpRowsJa = [
   {
     label: "原本を預けずに済む",
     esig: "t",
@@ -147,6 +189,16 @@ const cmpRows = [
   },
 ] as const;
 
+const cmpRowsEn = [
+  { label: "No need to hand over the original", esig: "t", ts: "o", lemma: "Hash only" },
+  { label: "Verified without an account or special software", esig: "t", ts: "t", lemma: "Just open a URL" },
+  { label: "Unlimited free verification", esig: "t", ts: "t", lemma: "No limit" },
+  { label: "Works beyond documents", esig: "x", ts: "t", lemma: "Executions, authority, attributes" },
+  { label: "Handles records in volume, automatically", esig: "x", ts: "t", lemma: "Issued via API" },
+] as const;
+
+const cmpRows = isJa ? cmpRowsJa : cmpRowsEn;
+
 /**
  * 補完表（組み合わせて使う手段）。競合ではなく、示すものが違う手段を並べる。
  * 個別サービスは名指しせず、規格名・手段の種類で書く。記述は 2026-12-03 に
@@ -154,7 +206,7 @@ const cmpRows = [
  * 内容の真偽は判定しない／Originator Profile 技術研究組合: ファクトではなく
  * 「誰が作成・発信したか」を第三者機関が確認）。
  */
-const pairRows = [
+const pairRowsJa = [
   {
     label: "来歴ラベル（C2PA）",
     shows:
@@ -178,6 +230,31 @@ const pairRows = [
   },
 ] as const;
 
+const pairRowsEn = [
+  {
+    label: "Provenance labels (C2PA)",
+    shows: "When, and with which device or software, something was created and edited. Attached to the file with a signature",
+    pair: "Provenance labels for provenance. Lemma for showing that rights or contract conditions are met",
+  },
+  {
+    label: "Originator authentication (Originator Profile)",
+    shows: "Who created and published an article or advertisement, confirmed by a third-party body",
+    pair: "Originator authentication for the publisher. Lemma for conditions on the data itself and its processing history",
+  },
+  {
+    label: "Secure multi-party computation (MPC)",
+    shows: "Computing across organizations without showing each other the data",
+    pair: "Secure computation for the computation. Lemma for showing the inputs are genuine and the results were not altered",
+  },
+  {
+    label: "Digital watermarks",
+    shows: "Embedding a mark in images and video and tracing it after re-capture or re-compression",
+    pair: "Watermarks for tracing after a leak. Lemma for whether it is genuine, before you hand it over",
+  },
+] as const;
+
+const pairRows = isJa ? pairRowsJa : pairRowsEn;
+
 const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕");
 ---
 
@@ -187,7 +264,6 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
   description={metaDescription}
   metaType="page"
   pagePath="/compare/"
-  localesAvailable={["ja"] as ReadonlyArray<Locale>}
 >
   <script
     type="application/ld+json"
@@ -199,9 +275,10 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     is:inline
     set:html={JSON.stringify(breadcrumbJsonLd)}
   />
-  <Navigation locale={locale} t={t.nav} base={base} otherLocaleAvailable={false} />
+  <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
 
+  {isJa ? (
   <main class="cmp-page">
     <div class="iwrap">
       <div class="crumb">
@@ -735,13 +812,543 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       </div>
     </div>
   </main>
+  ) : (
+  <main class="cmp-page en">
+    <div class="iwrap">
+      <div class="crumb">
+        <a href={localePath(base)}>Home</a>
+        <i>/</i>
+        <span>Learn</span>
+        <i>/</i>
+        <span>How Lemma differs</span>
+      </div>
+
+      <div class="ihero">
+        <div>
+          <h1 class="ih1">
+            Records you cannot sign <span class="nb">can still carry a proof.</span>
+          </h1>
+          <p class="ilead">
+            Contracts have electronic signatures. But what about the inspection records, measurements and AI execution logs produced every day? <strong
+              >Lemma attaches proofs to the large volume of records that never go through a signing process, so the recipient can check them on the spot.</strong
+            > It does not replace electronic signatures.
+          </p>
+        </div>
+        <aside class="cmppeek">
+          <div class="cp-k">Compared on this page</div>
+          <div class="cp-list">
+            <span class="cp-i"
+              ><svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><path
+                  d="M3 17.5c2.6-.6 3.6-2 5.4-6.2C10.2 7.1 11.4 4 13.2 4c1.3 0 1.9 1 1.9 2.2 0 2.6-3.4 4.6-6.6 5.6C5.6 12.7 3.6 13 2.5 13"
+                ></path><path d="M12.5 15.5h5"></path></svg
+              >Electronic signatures</span
+            >
+            <span class="cp-i"
+              ><svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><circle cx="10" cy="10" r="7"></circle><path
+                  d="M10 6v4.3l2.8 1.7"></path></svg
+              >Timestamps</span
+            >
+            <span class="cp-i"
+              ><svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><rect x="1.8" y="7" width="7.6" height="6" rx="2"></rect><rect
+                  x="10.6"
+                  y="7"
+                  width="7.6"
+                  height="6"
+                  rx="2"></rect><path d="M8 10h4"></path></svg
+              >Blockchain records</span
+            >
+            <span class="cp-i"
+              ><svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><circle cx="8.6" cy="8.6" r="5.4"></circle><path
+                  d="M12.6 12.6 17.5 17.5"></path><path
+                  d="M6 8.8c.9 0 .9-1.8 1.8-1.8s.9 3.2 1.8 3.2.9-2.2 1.8-2.2"
+                ></path></svg
+              >AI detection</span
+            >
+          </div>
+          <div class="cp-vs">
+            <span class="cp-lem"
+              ><svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><circle cx="10" cy="10" r="7"></circle><circle
+                  cx="10"
+                  cy="10"
+                  r="4.6"></circle><path d="M7.8 10.2 9.3 11.8 12.3 8.4"
+                ></path></svg
+              >Lemma</span
+            >
+          </div>
+        </aside>
+      </div>
+
+      
+      <section class="isec">
+        <div class="isec-h">
+          <span>01 — In short</span><b
+            ><span class="nb">A signature proves who signed.</span><br /><span
+              class="nb"
+              ><span class="lat">Lemma</span>  proves the record itself.</span
+            ></b
+          >
+        </div>
+        <div class="split">
+          <div class="splitcol">
+            <div class="cardhead">
+              <span class="cardic"
+                ><svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  ><path
+                    d="M3 17.5c2.6-.6 3.6-2 5.4-6.2C10.2 7.1 11.4 4 13.2 4c1.3 0 1.9 1 1.9 2.2 0 2.6-3.4 4.6-6.6 5.6C5.6 12.7 3.6 13 2.5 13"
+                  ></path><path d="M12.5 15.5h5"></path></svg
+                ></span
+              >
+              <div class="tt">
+                <div class="k">Electronic signatures and timestamps</div>
+                <div class="t">Proves who signed.</div>
+              </div>
+            </div>
+            <ul>
+              <li>Shows who signed, backed by law</li>
+              <li>Suited to contracts, applications and filings, where legal effect is required</li>
+              <li>One procedure per document. Documents only</li>
+            </ul>
+          </div>
+          <div class="splitcol on">
+            <div class="cardhead">
+              <span class="cardic"
+                ><svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  ><circle cx="10" cy="10" r="7"></circle><circle
+                    cx="10"
+                    cy="10"
+                    r="4.6"></circle><path d="M7.8 10.2 9.3 11.8 12.3 8.4"
+                  ></path></svg
+                ></span
+              >
+              <div class="tt">
+                <div class="k">Lemma</div>
+                <div class="t">Proves the record itself.</div>
+              </div>
+            </div>
+            <ul>
+              <li>
+                The recipient can confirm for themselves that nothing has changed since it was issued
+              </li>
+              <li>Not only documents: data, AI executions, authority and attributes too</li>
+              <li>Issuance can be automated. Verification is free, unlimited and needs no key</li>
+            </ul>
+          </div>
+        </div>
+        <p class="cmpnote">
+          Use electronic signatures for the few documents that need legal effect, and <strong
+            >Lemma for the many records you want checked by whoever receives them.</strong
+          > They work together.
+        </p>
+      </section>
+
+      
+      <section class="isec band alt">
+        <div class="isec-h">
+          <span>02 — Comparison</span><b
+            ><span class="nb">Side by side with</span><br /><span
+              class="nb">signatures and timestamps.</span
+            ></b
+          >
+        </div>
+        <div class="cmpwrap">
+          <table class="cmp2">
+            <thead>
+              <tr>
+                <th></th><th>Electronic signatures</th><th>Timestamps</th><th class="lem"
+                  >Lemma</th
+                >
+              </tr>
+            </thead>
+            <tbody>
+              {
+                cmpRows.map((r) => (
+                  <tr>
+                    <th>{r.label}</th>
+                    <td>
+                      <span class="mk2">
+                        <i class={r.esig}>{mk(r.esig)}</i>
+                      </span>
+                    </td>
+                    <td>
+                      <span class="mk2">
+                        <i class={r.ts}>{mk(r.ts)}</i>
+                      </span>
+                    </td>
+                    <td class="lem">
+                      <span class="mk2">
+                        <i class="o">○</i>
+                        <span>{r.lemma}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span><b>○ Yes　/　△ With conditions　/　✕ No</b></span>
+          <span>* Specifications vary by service and provider</span>
+        </div>
+        <div class="usecall">
+          <div class="uc-k">When to use which</div>
+          <p>
+            <strong>Documents whose legal effect may be contested belong to electronic signatures.</strong
+            > Contracts, applications, filings: each worth its own signing procedure.<br />
+            Lemma takes on <strong>the high volume of records that never go through that procedure</strong
+            >: inspection records, measurements, approval histories, AI execution logs. The two work together.
+          </p>
+        </div>
+      </section>
+
+      
+      <section class="isec">
+        <div class="isec-h">
+          <span>03 — Other approaches</span><b>Approaches often mentioned alongside Lemma.</b>
+        </div>
+        <div class="others">
+          <div class="other">
+            <div class="cardhead">
+              <span class="cardic"
+                ><svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  ><rect x="1.8" y="7" width="7.6" height="6" rx="2"
+                  ></rect><rect x="10.6" y="7" width="7.6" height="6" rx="2"
+                  ></rect><path d="M8 10h4"></path></svg
+                ></span
+              >
+              <div class="tt">
+                <div class="k">Blockchain</div>
+                <div class="t">Recording on a blockchain</div>
+              </div>
+            </div>
+            <p>Putting a hash on a ledger so that tampering shows is the same idea Lemma starts from.</p>
+            <p>
+              The difference is that Lemma <strong
+                >also covers who issued it and what conditions it meets</strong
+              >, and that verification needs no dedicated node or explorer. The recipient only has to open a URL.
+            </p>
+          </div>
+          <div class="other">
+            <div class="cardhead">
+              <span class="cardic"
+                ><svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  ><circle cx="8.6" cy="8.6" r="5.4"></circle><path
+                    d="M12.6 12.6 17.5 17.5"></path><path
+                    d="M6 8.8c.9 0 .9-1.8 1.8-1.8s.9 3.2 1.8 3.2.9-2.2 1.8-2.2"
+                  ></path></svg
+                ></span
+              >
+              <div class="tt">
+                <div class="k">Detection</div>
+                <div class="t">Detecting forgeries with AI</div>
+              </div>
+            </div>
+            <p>
+              Detection estimates <strong>likelihood from signals</strong>. It is good at spotting what looks unusual.
+            </p>
+            <p>
+              A proof is a <strong>fixed check, before execution</strong>, of which registered key made the request and what was asked. The two do not compete. You keep detection and add this check alongside it.
+            </p>
+          </div>
+        </div>
+        <div class="pairhead">Approaches to combine with, not replace</div>
+        <div class="cmpwrap">
+          <table class="cmp3">
+            <thead>
+              <tr>
+                <th>Approach</th><th>What it shows</th><th class="lem"
+                  >Combined with Lemma</th
+                >
+              </tr>
+            </thead>
+            <tbody>
+              {
+                pairRows.map((r) => (
+                  <tr>
+                    <th>{r.label}</th>
+                    <td>{r.shows}</td>
+                    <td class="lem">{r.pair}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span>* Specifications vary by standard version, service and provider</span>
+        </div>
+      </section>
+
+      
+      <section class="isec">
+        <div class="isec-h">
+          <span>04 — Why free</span><b>We charge only at issuance.</b>
+        </div>
+        <div class="freewrap">
+          <div>
+            <p class="itext">
+              Once a proof is made, checking it costs very little, however many times it is checked. That is why verification can be free. <strong
+                >It is a similar model to TLS certificates</strong
+              >: the site operator buys the certificate, and visitors verify it for free.
+            </p>
+            <p class="itext">
+              So <strong>the cost does not change however many parties you hand it to.</strong
+              > The same proof goes to partners, regulators and subcontractors as is. Whether it gets checked no longer depends on the cost to the verifier.
+            </p>
+          </div>
+          <figure class="motif">
+            <svg
+              viewBox="0 0 320 210"
+              preserveAspectRatio="xMidYMid meet"
+              aria-label="Issue once, verify any number of times"
+            >
+              <text
+                x="10"
+                y="16"
+                fill="#8B9285"
+                font-family="Space Mono,monospace"
+                font-size="8.5"
+                letter-spacing="2">ISSUE ONCE</text
+              >
+              <text
+                x="238"
+                y="16"
+                fill="#8B9285"
+                font-family="Space Mono,monospace"
+                font-size="8.5"
+                letter-spacing="2">VERIFY ∞</text
+              >
+              <rect
+                x="126"
+                y="76"
+                width="64"
+                height="64"
+                rx="15"
+                fill="#FFFFFF"
+                fill-opacity=".07"
+                stroke="#A8E010"
+                stroke-opacity=".7"
+                stroke-width="1.6"></rect>
+              <circle
+                cx="158"
+                cy="108"
+                r="18"
+                fill="none"
+                stroke="#A8E010"
+                stroke-opacity=".85"
+                stroke-width="1.5"></circle>
+              <circle
+                cx="158"
+                cy="108"
+                r="12.5"
+                fill="none"
+                stroke="#A8E010"
+                stroke-opacity=".45"
+                stroke-width="1.1"></circle>
+              <path
+                d="M152 108.5 L156.5 113 L164.5 104"
+                fill="none"
+                stroke="#A8E010"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <path d="M46 108 L120 108" stroke="#A8E010" stroke-width="1.8"
+              ></path>
+              <path
+                d="M112 103 L121 108 L112 113"
+                fill="none"
+                stroke="#A8E010"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <text
+                x="46"
+                y="98"
+                fill="#9BA296"
+                font-family="Space Grotesk,sans-serif"
+                font-size="9.5">Issue</text
+              >
+              <path
+                d="M193 57 L212 28"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.35"></path><circle
+                cx="212"
+                cy="28"
+                r="3"
+                fill="#A8E010"
+                opacity="0.5"></circle><path
+                d="M207 70 L234 50"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.45"></path><circle
+                cx="234"
+                cy="50"
+                r="3"
+                fill="#A8E010"
+                opacity="0.6"></circle><path
+                d="M217 88 L249 77"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.55"></path><circle
+                cx="249"
+                cy="77"
+                r="3"
+                fill="#A8E010"
+                opacity="0.7"></circle><path
+                d="M220 108 L254 108"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.35"></path><circle
+                cx="254"
+                cy="108"
+                r="3"
+                fill="#A8E010"
+                opacity="0.5"></circle><path
+                d="M217 128 L249 139"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.45"></path><circle
+                cx="249"
+                cy="139"
+                r="3"
+                fill="#A8E010"
+                opacity="0.6"></circle><path
+                d="M207 146 L234 166"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.55"></path><circle
+                cx="234"
+                cy="166"
+                r="3"
+                fill="#A8E010"
+                opacity="0.7"></circle><path
+                d="M193 159 L212 188"
+                stroke="#A8E010"
+                stroke-width="1.4"
+                opacity="0.35"></path><circle
+                cx="212"
+                cy="188"
+                r="3"
+                fill="#A8E010"
+                opacity="0.5"></circle>
+              <text
+                x="160"
+                y="196"
+                text-anchor="middle"
+                fill="#9BA296"
+                font-family="Space Grotesk,sans-serif"
+                font-size="9.5">Verify any number of times</text
+              >
+            </svg>
+          </figure>
+        </div>
+      </section>
+
+      
+      <section class="faq48" id="faq">
+        <div class="faq48-h">
+          <span>FAQ</span>
+          <h2>Frequently asked questions</h2>
+          <p>How Lemma differs from other approaches, and what it cannot show.</p>
+          <a href={consultUrl} target="_blank" rel="noopener">Ask something not listed here<i aria-hidden="true">→</i></a>
+        </div>
+        <div class="faq48-l">
+          {
+            faq.map((item, i) => (
+              <details open={i === 0}>
+                <summary>
+                  <small>{String(i + 1).padStart(2, "0")}</small>
+                  <b>{item.q}</b>
+                  <i aria-hidden="true" />
+                </summary>
+                <div class="a" set:html={item.a} />
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <div class="artcta">
+        <div class="artcta-t">
+          <h2>Check <em>without handing over data.</em></h2>
+          <p>We start by working out where proofs fit in your operations. No technical details or confidential information needed.</p>
+        </div>
+        <div class="artcta-b">
+          <a class="cta48" href={consultUrl} target="_blank" rel="noopener"
+            ><span>Contact us</span><i aria-hidden="true">→</i></a
+          >
+          <small>A short email is enough to start.</small>
+        </div>
+      </div>
+    </div>
+  </main>
+  )}
 
   <Footer
     locale={locale}
     t={t.nav}
     footerT={t.footer}
     base={base}
-    otherLocaleAvailable={false}
   />
   <script is:inline>
     (function () {
@@ -2052,6 +2659,9 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       font-weight: 700;
       color: #4e7a00;
       margin-bottom: 4px;
+    }
+    .cmp-page.en .cmp3 td.lem::before {
+      content: "Combined with Lemma";
     }
   }
   /* ---- シャープに：灰色の線と記号をやめ、墨と黄緑ではっきり分ける ---- */

@@ -1,0 +1,11 @@
+---
+/* 「他の手段との違い」比較ページの英語版。/ja/compare/ と同じテンプレート（locale で本文を切り替える）。 */
+import CompareJaTemplate from "../../templates/CompareJaTemplate.astro";
+import { getTranslations } from "../../i18n/translations";
+
+const locale = "en";
+const t = getTranslations(locale);
+const base = "";
+---
+
+<CompareJaTemplate locale={locale} t={t} base={base} />

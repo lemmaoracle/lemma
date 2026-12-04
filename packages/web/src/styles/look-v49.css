@@ -313,3 +313,32 @@
 .top48 .vc .rec span{padding:0 !important;background:none !important;color:#fff !important;font-size:12.5px !important}
 @media(max-width:900px){.top48 .vc .rec i.lb{display:block !important}}
 @media(max-width:900px){.top48 .vc .rec #t48-vn{display:none}}
+/* ── 英語（.en）だけの調整：CSS の中の字と、長い語の折り返し ── */
+.top48.en .rng .lim:after,.uc48.en .rng .lim:after{content:"Delegated limit"}
+.top48.en .ver.cur:after,.uc48.en .ver.cur:after{content:"Latest"}
+.top48.en .rpf{gap:12px}.top48.en .rpf a{white-space:nowrap}
+.top48.en .keep3 div{white-space:nowrap}
+.top48.en .apf span{font-size:11.5px}
+@media (max-width:560px){.top48.en h1 span,.top48.en h2 span,.top48.en h2 em,.uc48.en h1 span,.uc48.en h1 em{white-space:normal !important}.top48.en .keep3 div{white-space:normal}}
+/* 英語：語の途中で折らない（コード・札）、スマホ幅で長い札と表の見出しを収める */
+.top48.en pre,.uc48.en pre,.top48.en .pv{word-break:normal !important;overflow-wrap:anywhere}
+.uc48.en code{white-space:nowrap}
+.top48.en .pill,.uc48.en .pill{height:auto;min-height:24px;padding-top:3px;padding-bottom:3px;border-radius:12px;line-height:1.45}
+@media (max-width:560px){.cmp-page.en .cmp2 thead th,.cmp-page.en .cmp3 thead th{font-size:10px;line-height:1.3;padding-left:2px;padding-right:2px;word-break:normal}}
+@media (max-width:1000px){.uc48.en .apis .spc code{white-space:nowrap !important;word-break:normal !important}.uc48.en .apis .spc span{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}
+@media (max-width:560px){.cmp-page.en .cmp2 thead th,.cmp-page.en .cmp3 thead th{white-space:normal !important;font-size:10px !important;padding:8px 3px !important;text-align:center}}
+/* 英語：ヒーローは短い2行（Prove it. / Don't show it.）なので字を大きく、3つの事実の1つ目は2行に */
+.top48.en .hero h1{font-size:clamp(40px,5vw,68px) !important;line-height:1.12 !important}
+.top48.en .keep3 div:first-child b{white-space:normal !important;max-width:15.5em;line-height:1.4}
+.top48.en .keep3 div{white-space:normal}
+/* 英語・スマホ：最初の画面に数字のパネルが入るように、見出しとボタンのすぐ下へ上げる（説明の文と3つの事実はその下）。 */
+@media (max-width:900px){
+  .top48.en .hero .hin{display:flex !important;flex-direction:column;align-items:stretch !important;gap:0 !important;padding-top:30px !important}
+  .top48.en .hero .hin>div:first-child{display:contents}
+  .top48.en .hero .hin>div:first-child>.mono{order:0;margin-bottom:12px !important}
+  .top48.en .hero h1{order:1;margin-bottom:20px !important}
+  .top48.en .hero .hin>div:first-child>.row{order:2;margin:0 !important}
+  .top48.en .hero .hin>figure.rp{order:3;margin-top:28px !important}
+  .top48.en .hero .sub{order:4;margin:28px 0 0 !important}
+  .top48.en .hero .hin>div:first-child>.keep3{order:5;margin-top:22px !important}
+}

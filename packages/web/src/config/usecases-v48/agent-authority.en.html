@@ -1,0 +1,69 @@
+
+<section class="uh"><div class="wrap">
+<div>
+<span class="ucn"><a href="/#usecases">Use cases</a> / 03 AI agent authorization</span>
+<h1>Before AI acts,<br><em>check its limits.</em></h1>
+<p class="ld">Before an AI agent pays or acts, check with a proof that it holds a credential from a trusted issuer and is within its delegated limit.</p>
+<p class="mix"><small>Proofs combined</small><b>03 Authority</b></p>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20AI%20agent%20authority" target="_blank" rel="noopener">Contact us →</a><a class="gh" href="#api">See how the API fits ↓</a></div>
+</div>
+<div class="fig">
+<div class="stk">
+<div class="pc bk"><div class="ph">Agent credential<small>Issuer · unexpired</small></div><div class="pr"><b>Role Purchasing</b></div><div class="pr"><b>Limit $50</b></div><div class="pr"><b>Expires Dec 31</b></div></div>
+<div class="pc fr"><div class="ph">Payment request<small>AI agent · API</small></div><div class="pr"><span>To</span><b>api.example.com</b></div><div class="pr"><span>Amount</span><b>$500</b></div><div class="pr"><span>Delegated limit</span><b>$50</b></div></div>
+<div class="pc nt stop"><i>✓</i><div><small>Lemma · now</small><b class="r">Payment stopped</b><span>Over the delegated limit</span></div></div>
+</div>
+<div class="apil"><span>POST /v1/proofs/verify</span><i>role-spend-limit-v1</i><i>→</i><b>{ "valid": false }</b></div>
+</div>
+</div></section>
+
+<section class="sec p3s"><div class="wrap">
+<span class="slab">What the proof shows</span>
+<h2>Three facts proven. No key handed over.</h2>
+<div class="p3">
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><rect x="5" y="9" width="32" height="24" rx="3" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="19" r="3.5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 28c1-3 3-4 5-4s4 1 5 4M23 17h9M23 23h6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>The credential is from a trusted issuer</b><em>Shows it was signed by an issuer you trust and the credential is unexpired and not revoked.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M5 30h34" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="26" width="16" height="8" rx="2" fill="#12140e"/><path d="M30 18v24" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="14" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 14 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>It is within the delegated limit</b><em>Shows the action is within the agent's role and spending limit.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="20" cy="15" r="7" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 40c0-8 6-13 13-13 3 0 5 .7 7 2" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>It belongs to the organization</b><em>Shows the agent belongs to the organization.</em></span></div>
+</div>
+</div></section>
+
+<section class="sec apis" id="api"><div class="wrap">
+<span class="slab">How the API fits</span>
+<h2>$0.01 goes through. $500 does not.</h2>
+<p class="lead">The agent generates proofs of its credential and limit locally and attaches them to the request. The receiving side verifies them before paying or acting. Trust402 builds this flow into HTTP payments.</p>
+<div class="ag">
+<div>
+<div class="spc">
+<div><small>Circuit</small><span><code>agent-identity-v1</code> · <code>role-spend-limit-v1</code></span></div>
+<div><small>Proof generation</small><span>On the agent side. No key handed over</span></div>
+<div><small>Call</small><span><code>POST /v1/proofs/verify</code></span></div>
+<div><small>Cost to verify</small><span>Free. No key or account needed</span></div>
+<div><small>Published</small><span>Trust402 (open source)</span></div>
+</div>
+<p class="stt">API payments · Purchasing · Privileged operations</p>
+</div>
+<div>
+<div class="flowx"><div><b>AI agent</b>Requests with a proof</div><span>→</span><div><b>Receiving system</b>Verifies before running</div><span>→</span><div class="lm"><b>Lemma</b>Verify</div></div>
+<div class="term"><div class="th"><span>agent.ts</span><span>Trust402</span></div>
+<pre><span class="c">// Pay with a proof attached</span><br><span class="k">import</span> { wrapFetchWithProof } <span class="k">from</span> <span class="s">"@trust402/protocol"</span>;<br><br><span class="c">// artifact: the agent's identity</span><br><span class="c">// gate: the delegated limit (role-spend-limit-v1)</span><br><span class="k">const</span> fetchWithProof = <span class="f">wrapFetchWithProof</span>(<br><span class="hl">  fetch, artifact, gate, client,</span>);<br><br><span class="k">await</span> <span class="f">fetchWithProof</span>(<span class="s">"https://api.example.com/pay"</span>, {<br>  method: <span class="s">"POST"</span>,<br>  body,<br>});</pre>
+<div class="out"><span>→</span><span>$0.01 passes · $500 stops</span></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="askb"><div class="wrap">
+<div><b>A delegated scope that fits your operations.</b><span>Which actions, and how far? We start by defining roles and limits with you.</span></div>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20AI%20agent%20authority" target="_blank" rel="noopener">Contact us →</a>
+</div></section>
+
+<section class="sec c5"><div class="wrap">
+<span class="slab">Other use cases</span>
+<div class="ucr">
+<a href="/solutions/impersonation/"><small>USE CASE 01</small><b>Impersonation protection</b><em>Verify a request right before it runs. No proof, no execution.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/dataless/"><small>USE CASE 02</small><b>Privacy-preserving verification</b><em>Check only that the condition is met, without holding the original.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/attribute-check/"><small>USE CASE 04</small><b>Identity, age and credential checks</b><em>Check age or credentials without seeing the values.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/origin-check/"><small>USE CASE 05</small><b>Verifiable official announcements</b><em>Check that a notice or article is exactly as issued.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/record-proof/"><small>USE CASE 06</small><b>Verifiable records and documents</b><em>Register a fingerprint for reports and documents. The recipient checks for themselves.</em><i><u>Learn more</u><s>→</s></i></a>
+</div>
+<p class="ucm"><span><b>Don't see your use case? Contact us. </b>Tell us about your workflow and we will suggest the right combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Contact us →</a></p>
+</div></section>

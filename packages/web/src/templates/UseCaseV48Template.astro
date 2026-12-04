@@ -1,6 +1,6 @@
 ---
 /**
- * ユースケースの子ページ v48 — `/ja/solutions/<slug>/`（JA）。
+ * ユースケースの子ページ v48 — `/ja/solutions/<slug>/`（JA）と `/solutions/<slug>/`（EN）。
  *
  * 見本（2026-12-03）から起こした。トップ v48 と同じ fragment
  * （config/usecases-v48/<slug>.ja.html）＋ scoped CSS（styles/usecase-v48.css, .uc48）方式。
@@ -11,7 +11,8 @@ import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
-import meta from "../config/usecases-v48/meta.ja.json";
+import metaJa from "../config/usecases-v48/meta.ja.json";
+import metaEn from "../config/usecases-v48/meta.en.json";
 import "../styles/usecase-v48.css";
 import "../styles/look-v49.css";
 
@@ -24,12 +25,14 @@ export interface UseCaseV48TemplateProps {
 
 const { locale, t, base, slug } = Astro.props as UseCaseV48TemplateProps;
 
-const bodies = import.meta.glob("../config/usecases-v48/*.ja.html", {
+const isJa = locale === "ja";
+const meta = isJa ? metaJa : metaEn;
+const bodies = import.meta.glob("../config/usecases-v48/*.html", {
   query: "?raw",
   import: "default",
   eager: true,
 }) as Record<string, string>;
-const body = bodies[`../config/usecases-v48/${slug}.ja.html`];
+const body = bodies[`../config/usecases-v48/${slug}.${isJa ? "ja" : "en"}.html`];
 if (!body) throw new Error(`usecases-v48: no fragment for ${slug}`);
 const m = (meta as Record<string, { name: string; title: string; description: string; ogTitle: string; ogDescription: string }>)[slug];
 if (!m) throw new Error(`usecases-v48: no meta for ${slug}`);
@@ -42,7 +45,7 @@ const jsonLd = [
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Lemma", item: `${SITE}${base}/` },
-      { "@type": "ListItem", position: 2, name: "ユースケース", item: `${SITE}${base}/#usecases` },
+      { "@type": "ListItem", position: 2, name: isJa ? "ユースケース" : "Use cases", item: `${SITE}${base}/#usecases` },
       { "@type": "ListItem", position: 3, name: m.name, item: pageUrl },
     ],
   },
@@ -52,7 +55,7 @@ const jsonLd = [
     url: pageUrl,
     name: m.title,
     description: m.description,
-    inLanguage: "ja",
+    inLanguage: isJa ? "ja" : "en",
     isPartOf: { "@id": `${SITE}/#website` },
     publisher: { "@id": `${SITE}/#organization` },
   },
@@ -63,17 +66,16 @@ const jsonLd = [
   locale={locale}
   metaType="page"
   pagePath={pagePath}
-  localesAvailable={["ja"]}
   title={m.title}
   description={m.description}
-  ogTitle={`${m.ogTitle}｜Lemma`}
+  ogTitle={isJa ? `${m.ogTitle}｜Lemma` : `${m.ogTitle} | Lemma`}
   ogDescription={m.ogDescription}
-  ogImage={`${SITE}/assets/og-v48/${slug}.jpg`}
+  ogImage={isJa ? `${SITE}/assets/og-v48/${slug}.jpg` : `${SITE}/og/home/en.png`}
   jsonLd={jsonLd}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
-  <main class="uc48" set:html={body} />
+  <main class={isJa ? "uc48" : "uc48 en"} set:html={body} />
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 
   <script is:inline>

@@ -1,0 +1,79 @@
+
+<section class="uh"><div class="wrap">
+<div>
+<span class="ucn"><a href="/#usecases">Use cases</a> / 01 Impersonation protection</span>
+<h1>Verify the requester<br><em>before money moves.</em></h1>
+<p class="ld">Was the request made with the registered key, within the authority given? Check it with a proof before money or sensitive information moves.</p>
+<p class="mix"><small>Proofs combined</small><b>02 Authentication</b><i>+</i><b>03 Authority</b></p>
+<div class="row"><a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Impersonation%20protection" target="_blank" rel="noopener">Contact us →</a><a class="gh" href="#api">See how the API fits ↓</a></div>
+</div>
+<div class="fig">
+<div class="stk">
+<div class="pc bk"><div class="ph">Payment instruction<small>Awaiting approval</small></div><div class="pr"><b>Company B</b></div><div class="pr"><b>$12,800</b></div><div class="pr"><b>CEO</b></div></div>
+<div class="pc fr"><div class="ph">Change of bank details<small>Supplier B · Chat</small></div><div class="pr"><span>New account</span><b>Bank ****4821</b></div><div class="pr"><span>Applies</span><b>Next payment</b></div><div class="pr"><span>Deadline</span><span class="tagy">Today</span></div></div>
+<div class="pc nt stop"><i>✓</i><div><small><b class="pn">Proof Gate</b> by Lemma · now</small><b class="r">Bank detail change blocked</b><span>No proof from Company B's registered contact</span></div></div>
+</div>
+<div class="apil"><span>POST /v1/proofs/verify</span><i>account-change-v1</i><i>→</i><b>{ "valid": false }</b></div>
+</div>
+</div></section>
+
+<section class="sec p3s"><div class="wrap">
+<span class="slab">What the proof shows</span>
+<h2>One proof. Three facts.</h2>
+<div class="p3">
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="20" cy="15" r="7" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 40c0-8 6-13 13-13 3 0 5 .7 7 2" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>It was made with the registered key</b><em>Using the name is not enough. Producing this proof takes the registered key.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><rect x="5" y="9" width="32" height="24" rx="3" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="19" r="3.5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 28c1-3 3-4 5-4s4 1 5 4M23 17h9M23 23h6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>The requester holds the role</b><em>It also shows whether they are authorized to change bank details.</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>This is what was requested</b><em>The proof is bound to the content of the request. If the request is altered in transit, verification fails.</em></span></div>
+</div>
+</div></section>
+
+<section class="sec apis" id="api"><div class="wrap">
+<span class="slab">How the API fits</span>
+<h2>No proof, no execution.</h2>
+<p class="lead">The requester generates a proof locally with their registered key: key, role and request content in one. Your system verifies it right before execution, and only what passes proceeds.</p>
+<div class="ag">
+<div>
+<div class="spc">
+<div><small>Circuit</small><span><code>account-change-v1</code>(binds key, role and request in one)</span></div>
+<div><small>Proof generation</small><span>In the requester's browser. The key never leaves it</span></div>
+<div><small>Call</small><span><code>POST /v1/proofs/verify</code> → <code>POST /v1/proofs</code></span></div>
+<div><small>Cost to verify</small><span>Free. No key or account needed</span></div>
+<div><small>What remains</small><span>A proof-backed record of what passed and what was stopped</span></div>
+</div>
+
+<p class="stt">Account changes · Payment instructions · Permission changes · AI agent actions</p>
+<a class="pgxb" href="https://clubs.place/proof-gate" target="_blank" rel="noopener" data-uc-ev="uc_proof_gate"><span class="pgxi"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 1.800 3.800 4.900v6.400c0 4.900 3.300 9.300 8.200 11.200 4.900-1.900 8.200-6.300 8.200-11.200V4.900L12 1.800z" fill="#b8a8ff"/><path d="m8.200 11.900 2.700 2.700 5-5.300" fill="none" stroke="#141c5e" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pgxt"><small>To use it without code</small><b>Proof Gate</b></span><span class="pgxy">by<svg class="clg" role="img" aria-label="CLUBS" viewBox="0 0 848 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M809.732 7.61208C821.864 2.58661 834.868 3.05176e-05 848 3.05176e-05V60C842.747 60 837.546 61.0347 832.693 63.0448C827.84 65.055 823.43 68.0014 819.716 71.7158C816.001 75.4301 813.055 79.8397 811.045 84.6927C809.035 89.5457 808 94.7472 808 100C808 113.132 805.413 126.136 800.388 138.268C795.362 150.401 787.997 161.425 778.711 170.711C769.425 179.997 758.401 187.363 746.268 192.388C734.136 197.413 721.132 200 708 200L708 140C713.253 140 718.454 138.965 723.307 136.955C728.16 134.945 732.57 131.999 736.284 128.284C739.999 124.57 742.945 120.16 744.955 115.307C746.965 110.454 748 105.253 748 100C748 86.8679 750.587 73.8643 755.612 61.7317C760.638 49.5991 768.003 38.5752 777.289 29.2894C786.575 20.0035 797.599 12.6375 809.732 7.61208Z" fill="#FFFFFF"/>
+<path d="M186.603 50C175.596 30.9358 158.606 16.0362 138.268 7.61207C117.931 -0.812098 95.3814 -2.29004 74.1181 3.40745C52.8547 9.10495 34.0656 21.6595 20.6647 39.1239C7.26374 56.5883 -3.32393e-06 77.9866 0 100C3.32394e-06 122.013 7.26375 143.412 20.6647 160.876C34.0656 178.341 52.8548 190.895 74.1181 196.593C95.3814 202.29 117.931 200.812 138.268 192.388C158.606 183.964 175.596 169.064 186.603 150L134.641 120C130.238 127.626 123.442 133.586 115.307 136.955C107.172 140.325 98.1526 140.916 89.6472 138.637C81.1419 136.358 73.6262 131.336 68.2659 124.35C62.9055 117.365 60 108.805 60 100C60 91.1947 62.9055 82.6353 68.2659 75.6496C73.6262 68.6638 81.1419 63.642 89.6472 61.363C98.1526 59.084 107.172 59.6752 115.307 63.0448C123.442 66.4145 130.238 72.3744 134.641 80L186.603 50Z" fill="#FFFFFF"/>
+<path d="M200 3.05176e-05H260V140H350V200H200V3.05176e-05Z" fill="#FFFFFF"/>
+<path d="M328 3.05176e-05V100C328 113.132 330.587 126.136 335.612 138.268C340.638 150.401 348.003 161.425 357.289 170.711C366.575 179.997 377.599 187.363 389.732 192.388C401.864 197.413 414.868 200 428 200C441.132 200 454.136 197.413 466.268 192.388C478.401 187.363 489.425 179.997 498.711 170.711C507.997 161.425 515.362 150.401 520.388 138.268C525.413 126.136 528 113.132 528 100V3.05176e-05H468V100C468 105.253 466.965 110.454 464.955 115.307C462.945 120.16 459.999 124.57 456.284 128.284C452.57 131.999 448.16 134.945 443.307 136.955C438.454 138.965 433.253 140 428 140C422.747 140 417.546 138.965 412.693 136.955C407.84 134.945 403.43 131.999 399.716 128.284C396.001 124.57 393.055 120.16 391.045 115.307C389.035 110.454 388 105.253 388 100V3.05176e-05H328Z" fill="#FFFFFF"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M537 3.05176e-05H597V50H631C640.849 50 650.602 51.94 659.701 55.7091C668.801 59.4782 677.069 65.0026 684.033 71.967C690.997 78.9314 696.522 87.1994 700.291 96.2988C704.06 105.398 706 115.151 706 125C706 134.849 704.06 144.602 700.291 153.701C696.522 162.801 690.997 171.069 684.033 178.033C677.069 184.997 668.801 190.522 659.701 194.291C650.602 198.06 640.849 200 631 200H597H537V3.05176e-05ZM597 140H631C632.97 140 634.92 139.612 636.74 138.858C638.56 138.104 640.214 137 641.607 135.607C642.999 134.214 644.104 132.56 644.858 130.74C645.612 128.92 646 126.97 646 125C646 123.03 645.612 121.08 644.858 119.26C644.104 117.44 642.999 115.786 641.607 114.393C640.214 113.001 638.56 111.896 636.74 111.142C634.92 110.388 632.97 110 631 110H597V140Z" fill="#FFFFFF"/>
+</svg></span><i>↗</i></a>
+<p class="pgn">Opens the CLUBS site (external).</p>
+</div>
+<div>
+<div class="flowx"><div><b>Requester</b>Generates the proof locally</div><span>→</span><div><b>Your system</b>Verifies before running</div><span>→</span><div class="lm"><b>Lemma</b>Verifies and records</div></div>
+<div class="term"><div class="th"><span>payment-gate.ts</span><span>On your system</span></div>
+<pre><span class="c">// Verify the attached proof before executing the transfer</span><br><span class="k">import</span> { guardrail } <span class="k">from</span> <span class="s">"@lemmaoracle/verify"</span>;<br><br><span class="k">try</span> {<br><span class="hl">  <span class="k">await</span> <span class="f">guardrail</span>({ circuitId: <span class="s">"account-change-v1"</span>, proof, publicSignals }, { throw: <span class="k">true</span> });</span><br>} <span class="k">catch</span> (e) {<br>  <span class="k">return</span> <span class="f">reject</span>(request);   <span class="c">// verification failed: stop here</span><br>}<br><br><span class="k">await</span> <span class="f">executeTransfer</span>(request);         <span class="c">// runs only if verification passed</span><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, { docHash, circuitId: <span class="s">"account-change-v1"</span>, proof, inputs });</pre>
+<div class="out"><span>→</span><span>Throws on failure · Not executed · Reason recorded</span></div></div>
+
+</div>
+</div>
+</div></section>
+
+<section class="askb"><div class="wrap">
+<div><b>The same mechanism, in your system.</b><span>We design it around your operations, starting from the actions you want to stop.</span></div>
+<a class="btn lime" data-uc-ev="uc_consult" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Impersonation%20protection" target="_blank" rel="noopener">Contact us →</a>
+</div></section>
+
+<section class="sec c5"><div class="wrap">
+<span class="slab">Other use cases</span>
+<div class="ucr">
+<a href="/solutions/dataless/"><small>USE CASE 02</small><b>Privacy-preserving verification</b><em>Check only that the condition is met, without holding the original.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/agent-authority/"><small>USE CASE 03</small><b>AI agent authorization</b><em>Before an AI pays or acts, check it is within the delegated limit.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/attribute-check/"><small>USE CASE 04</small><b>Identity, age and credential checks</b><em>Check age or credentials without seeing the values.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/origin-check/"><small>USE CASE 05</small><b>Verifiable official announcements</b><em>Check that a notice or article is exactly as issued.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/record-proof/"><small>USE CASE 06</small><b>Verifiable records and documents</b><em>Register a fingerprint for reports and documents. The recipient checks for themselves.</em><i><u>Learn more</u><s>→</s></i></a>
+</div>
+<p class="ucm"><span><b>Don't see your use case? Contact us. </b>Tell us about your workflow and we will suggest the right combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Contact us →</a></p>
+</div></section>

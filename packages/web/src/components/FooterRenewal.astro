@@ -47,7 +47,7 @@ const languageSwitchLabel = isJa ? "English" : "日本語";
 
 const brandLines = isJa
   ? ["情報の真正性を証明する基盤", "見せずに、確かめる。渡すのは、証明だけ。"]
-  : ["Prove what's real in the age of AI.", "Issue once. Verify free, any number of times."];
+  : ["The foundation for proving the authenticity of information", "Prove it. Don't show it."];
 
 interface FooterLink {
   label: string;
@@ -57,7 +57,7 @@ interface FooterLink {
 }
 
 /* 日本語のフッター（2026-12-03・トップ v48 とメニューに合わせた作り直し）。
-   新しい情報から並べ、前からあるものは下の1行「これまでのコンテンツ」に下げた。英語は前のまま。 */
+   新しい情報から並べ、前からあるものは下の1行「これまでのコンテンツ」に下げた。英語は下の columnsEn48。 */
 const columnsJa48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
   {
     heading: "ユースケース",
@@ -166,10 +166,61 @@ const columnsBase: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
     ],
   },
 ];
-const columns = isJa ? columnsJa48 : columnsBase;
+/* 英語のフッター（2026-12-04）：日本語の新しい形と同じ並び。日本語だけのページ（Proof Gate・CLUBS for PUBLIC・
+   不正送金の対策チェックツール）は入れない。 */
+const columnsEn48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
+  {
+    heading: "Use cases",
+    links: [
+      { label: "Impersonation protection", href: "/solutions/impersonation/" },
+      { label: "Privacy-preserving verification", href: "/solutions/dataless/" },
+      { label: "AI agent authorization", href: "/solutions/agent-authority/" },
+      { label: "Identity, age and credential checks", href: "/solutions/attribute-check/" },
+      { label: "Verifiable official announcements", href: "/solutions/origin-check/" },
+      { label: "Verifiable records and documents", href: "/solutions/record-proof/" },
+    ],
+  },
+  {
+    heading: "Products",
+    links: [
+      { label: "Lemma API", href: "/#api" },
+      { label: "Trust402", href: "/trust402/" },
+      { label: "Seal", href: "/seal/" },
+      { label: "CLUBS", href: "https://clubs.place/en", external: true },
+    ],
+  },
+  {
+    heading: "Read and verify",
+    links: [
+      { label: "Verification Center", href: "/verify/" },
+      { label: "Docs", href: "/guides/" },
+      { label: "Blog", href: "/blog/" },
+      { label: "GitHub", href: "https://github.com/lemmaoracle", external: true },
+      { label: "Dashboard", href: dashHref, external: true },
+    ],
+  },
+  {
+    heading: "Company",
+    links: [
+      { label: "About us", href: "https://corp.frame00.com/index-en", external: true },
+      { label: "Contact", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20inquiry", external: true },
+      ...(otherLocaleAvailable ? [{ label: languageSwitchLabel, href: languageSwitchHref }] : []),
+    ],
+  },
+];
+const olderEn48: FooterLink[] = [
+  { label: "Critical Brief", href: "/critical/briefs/" },
+  { label: "By industry", href: "/solutions/use-cases/" },
+  { label: "Pricing", href: "/pricing/" },
+  { label: "Glossary", href: "/glossary/" },
+  { label: "FAQ", href: "/faq/" },
+  { label: "What is authenticity", href: "/authenticity/" },
+];
+const older48 = isJa ? olderJa48 : olderEn48;
+const columns = isJa ? columnsJa48 : columnsEn48;
 ---
 
-<footer class="rfooter" data-v48={isJa ? "" : undefined}>
+<footer class="rfooter" data-v48="">
   <div class="rfooter-wrap">
     <div class="rfooter-head">
       <div class="rfooter-brand">
@@ -215,12 +266,10 @@ const columns = isJa ? columnsJa48 : columnsBase;
       ))}
     </div>
 
-    {isJa && (
-      <div class="rfooter-older">
-        <span>これまでのコンテンツ</span>
-        {olderJa48.map((l) => <a href={l.href}>{l.label}</a>)}
-      </div>
-    )}
+    <div class="rfooter-older">
+      <span>{isJa ? "これまでのコンテンツ" : "More"}</span>
+      {older48.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
     <div class="rfooter-bottom">
       <span class="rfooter-copy">© 2026 FRAME00, INC.</span>
       <span class="rfooter-bottom-links">
