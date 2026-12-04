@@ -1,0 +1,92 @@
+/* ドキュメント（/ja/docs/）— 2026-12-04
+   読むページは「目次｜本文｜このページ」の形。本文は1列で、コードは本文の中に置く。
+   3カラム（説明の右にコード）は、API リファレンスのページだけに使う（まだ無い）。
+   色・角丸・影は look-v49.css の決まりと同じ。 */
+.docs49{--ink:#12140e;--ok:#a8e010;--deep:#4e7a00;--pale:#f1f9d4;--line:#e1e3dd;--mu:#5c6156;--hair:rgba(18,20,14,.14);
+  --sans:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;--head:"Space Grotesk","Noto Sans JP",sans-serif;--mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-family:var(--sans);color:var(--ink);background:radial-gradient(900px 380px at 58% -120px,rgba(168,224,16,.26),transparent 70%),#f8f8f6}
+.docs49 *{box-sizing:border-box}
+.docs49 .dshell{display:grid;grid-template-columns:260px minmax(0,1fr) 250px;max-width:1440px;margin:0 auto;min-height:80vh}
+
+/* 左の目次 */
+.docs49 .dnav{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow:auto;padding:26px 14px 60px;font-size:14px;background:#fff;border-right:1px solid var(--line)}
+.docs49 .dnav .lab{display:flex;align-items:center;gap:8px;margin:24px 8px 8px;padding-top:16px;border-top:1px solid #eceee9;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.docs49 .dnav .lab:first-child{margin-top:0;padding-top:0;border-top:0}
+.docs49 .dnav .lab i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--deep);background:var(--pale);border-radius:4px;padding:1px 5px}
+.docs49 .dnav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:#3d4238;line-height:1.45;text-decoration:none}
+.docs49 .dnav a:hover{background:#f3f4f1;color:var(--ink)}
+.docs49 .dnav a.on{background:var(--ink);color:#fff;font-weight:700}
+.docs49 .dnav a.on:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.docs49 .dnav a .ext{margin-left:auto;font-size:11px;color:#9aa093}
+
+/* 本文 */
+.docs49 .dmain{max-width:780px;width:100%;margin:0 auto;padding:40px 48px 110px}
+.docs49 .crumb{font-size:13px;color:var(--mu)}.docs49 .crumb b{color:var(--ink);font-weight:500}
+.docs49 .dmain h1{font-family:var(--head);font-weight:700;font-size:40px;line-height:1.3;letter-spacing:-.01em;margin:10px 0 14px}
+.docs49 .dmain h2{font-family:var(--head);font-weight:700;font-size:21px;margin:46px 0 10px;scroll-margin-top:84px}
+.docs49 .dmain h3{font-size:15px;margin:26px 0 10px;scroll-margin-top:84px}
+.docs49 .dmain p{font-size:15.5px;line-height:2;color:#2f332b;margin:0 0 6px}
+.docs49 .dlead b{color:var(--ink)}
+.docs49 .dgo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 6px}
+.docs49 .dgo a{position:relative;display:block;padding:16px 16px 14px;border-radius:12px;background:#fff;text-decoration:none;color:var(--ink);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(18,20,14,.05);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.docs49 .dgo a:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(18,20,14,.3),0 14px 24px -16px rgba(18,20,14,.4)}
+.docs49 .dgo a:first-child{background:var(--ink);color:#fff}
+.docs49 .dgo a:first-child small{color:var(--ok)}.docs49 .dgo a:first-child span{color:rgba(255,255,255,.7)}.docs49 .dgo a:first-child i{background:var(--ok);color:var(--ink)}
+.docs49 .dgo small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--deep)}
+.docs49 .dgo b{display:block;font-size:14.5px;margin:6px 0 4px;line-height:1.45}
+.docs49 .dgo span{display:block;font-size:12px;color:var(--mu);line-height:1.6;padding-right:22px}
+.docs49 .dgo i{position:absolute;right:12px;bottom:12px;font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--pale);display:flex;align-items:center;justify-content:center;font-size:12px}
+.docs49 .dzk{display:flex;align-items:center;gap:14px;margin:14px 0 4px}
+.docs49 .dzk>div{flex:1;padding:14px 16px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+.docs49 .dzk>div.on{background:var(--pale);box-shadow:0 0 0 1px rgba(78,122,0,.3)}
+.docs49 .dzk small{display:block;font-size:11px;color:var(--mu)}.docs49 .dzk b{display:block;font-size:15px;margin:3px 0 2px}.docs49 .dzk span{font-family:var(--mono);font-size:12px;color:var(--mu)}
+.docs49 .dzk>i{font-style:normal;color:var(--mu)}
+.docs49 table.dpar{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--hair);overflow:hidden;font-size:14px;margin-top:10px}
+.docs49 .dpar th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;font-weight:400;color:var(--mu);padding:10px 14px;border-bottom:1px solid var(--line)}
+.docs49 .dpar td{padding:13px 14px;border-bottom:1px solid #eceee9;vertical-align:top;line-height:1.7}
+.docs49 .dpar tr:last-child td{border-bottom:0}
+.docs49 .dpar td b{display:block}
+.docs49 .dpar td.mono{font-family:var(--mono);font-size:12px;line-height:1.8;white-space:nowrap}
+.docs49 .dpar td:first-child{white-space:nowrap}
+.docs49 .dpar em.n{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--ok);font-family:var(--mono);font-size:11.5px;display:flex;align-items:center;justify-content:center}
+.docs49 .chip{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;background:#fff;box-shadow:0 0 0 1px var(--hair);white-space:nowrap}
+.docs49 .chip.d{background:var(--pale);box-shadow:0 0 0 1px rgba(78,122,0,.3);color:var(--deep);font-weight:700}
+.docs49 .code{background:var(--ink);color:#e9ede2;border-radius:12px;overflow:hidden;box-shadow:0 24px 44px -30px rgba(18,20,14,.6);margin-top:10px}
+.docs49 .code .ch{display:flex;justify-content:space-between;padding:10px 16px;font-family:var(--mono);font-size:11px;color:#9aa093;border-bottom:1px solid rgba(255,255,255,.1)}
+.docs49 .code pre{margin:0;padding:16px 18px 18px;font-family:var(--mono);font-size:13px;line-height:1.75;overflow:auto;white-space:pre}
+.docs49 .code .k{color:#8ec7ff}.docs49 .code .s{color:#c6f55a}.docs49 .code .c{color:#8b9285}
+.docs49 .dtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.docs49 .dtwo>div{padding:14px 18px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+.docs49 .dtwo .in{background:var(--pale);box-shadow:0 0 0 1px rgba(78,122,0,.3)}
+.docs49 .dtwo small{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--deep)}.docs49 .dtwo .out small{color:var(--mu)}
+.docs49 .dtwo ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.9}
+.docs49 .dmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.docs49 .dmore a{display:block;padding:14px 16px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--hair);text-decoration:none;color:var(--ink);transition:box-shadow .2s}
+.docs49 .dmore a:hover{box-shadow:0 0 0 1px rgba(18,20,14,.3)}
+.docs49 .dmore b{display:block;font-size:14px}.docs49 .dmore span{display:block;font-size:12px;color:var(--mu);margin-top:4px;line-height:1.6}
+
+/* 右：このページ */
+.docs49 .dtoc{position:sticky;top:64px;align-self:start;padding:44px 22px 40px 6px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.docs49 .dtoc small{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:#7d8377;margin:0 0 8px 12px}
+.docs49 .dtoc>a:not(.dtry){padding:6px 12px;border-left:2px solid var(--line);color:var(--mu);text-decoration:none;line-height:1.5}
+.docs49 .dtoc>a:not(.dtry):hover{color:var(--ink);border-left-color:var(--ok)}
+.docs49 .dtry{position:relative;display:block;margin-top:22px;padding:16px 46px 16px 16px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none}
+.docs49 .dtry b{display:block;font-size:14px;line-height:1.5}.docs49 .dtry span{display:block;font-size:11.5px;color:rgba(255,255,255,.7);margin-top:4px;line-height:1.6}
+.docs49 .dtry i{position:absolute;right:14px;top:50%;margin-top:-13px;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ok);color:var(--ink);display:flex;align-items:center;justify-content:center}
+
+@media (max-width:1100px){.docs49 .dshell{grid-template-columns:240px minmax(0,1fr)}.docs49 .dtoc{display:none}}
+@media (max-width:820px){
+  .docs49 .dshell{display:block}
+  .docs49 .dnav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px 16px;display:flex;flex-wrap:wrap;gap:6px}
+  .docs49 .dnav .lab{display:none}
+  .docs49 .dnav a{padding:6px 12px;border-radius:999px;box-shadow:0 0 0 1px var(--hair);font-size:13px}
+  .docs49 .dnav a .ext{margin-left:2px}
+  .docs49 .dmain{padding:28px 20px 80px}
+  .docs49 .dmain h1{font-size:30px}
+  .docs49 .dgo,.docs49 .dmore,.docs49 .dtwo{grid-template-columns:1fr}
+  .docs49 .dzk{flex-direction:column;align-items:stretch}.docs49 .dzk>i{align-self:center;transform:rotate(90deg)}
+  .docs49 .dpar td.mono{white-space:normal;overflow-wrap:anywhere;font-size:11px}
+  .docs49 .dpar.steps th:last-child,.docs49 .dpar.steps td:last-child{display:none}
+  .docs49 .dpar td{padding:12px 10px}
+  .docs49 .code pre{font-size:12px}
+}

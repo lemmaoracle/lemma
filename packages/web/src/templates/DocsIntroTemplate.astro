@@ -1,0 +1,258 @@
+---
+/**
+ * ドキュメントの入口 — `/ja/docs/`（2026-12-04）
+ *
+ * 「Lemma とは」を1ページで読ませる。サイトの技術ドキュメント（/ja/guides/）の考え方と、
+ * API の1周（登録 → 証明 → 検証）を、同じ目次にまとめるための最初のページ。
+ *
+ * - 読むページは「目次｜本文｜このページ」の形（docs-v49.css）。コードは本文の中に置く。
+ * - 左の目次に並べるのは、いま実在するページだけ（リンク切れを作らない）。
+ *   「5分で試す」と API リファレンスは、ページができてから足す。
+ * - コードの名前は SDK の実物（@lemmaoracle/sdk の create・documents.register・proofs.submit、
+ *   @lemmaoracle/verify の prove・guardrail）。変えたら packages/sdk・packages/verify と合わせる。
+ * - 「防げる」「漏れない」のように言い切らない。金額は出さない。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import "../styles/docs-v49.css";
+
+export interface DocsIntroTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as DocsIntroTemplateProps;
+
+const title = "Lemma ドキュメント｜データを渡さずに確かめる API";
+const description =
+  "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。登録・証明・検証のしくみと、最初のコード。";
+
+const NAV: ReadonlyArray<{
+  no: string;
+  label: string;
+  items: ReadonlyArray<{ label: string; href: string; on?: boolean; ext?: boolean }>;
+}> = [
+  {
+    no: "01",
+    label: "はじめに",
+    items: [
+      { label: "Lemma とは", href: `${base}/docs/`, on: true },
+      { label: "考え方と実装の手引き", href: `${base}/guides/` },
+    ],
+  },
+  {
+    no: "02",
+    label: "ユースケース",
+    items: [
+      { label: "なりすまし対策", href: `${base}/solutions/impersonation/` },
+      { label: "持たないデータ基盤", href: `${base}/solutions/dataless/` },
+      { label: "AI エージェントの権限", href: `${base}/solutions/agent-authority/` },
+      { label: "本人・年齢・資格の確認", href: `${base}/solutions/attribute-check/` },
+      { label: "公式発信の発信元の確認", href: `${base}/solutions/origin-check/` },
+      { label: "記録・書類の証明", href: `${base}/solutions/record-proof/` },
+    ],
+  },
+  {
+    no: "03",
+    label: "仕様・読みもの",
+    items: [
+      { label: "Lemma 仕様", href: `${base}/blog/lemma-oracle-specs/` },
+      { label: "用語集", href: `${base}/glossary/` },
+      { label: "ほかの方法との違い", href: `${base}/compare/` },
+    ],
+  },
+  {
+    no: "04",
+    label: "試す・確かめる",
+    items: [
+      { label: "検証センター", href: `${base}/verify/` },
+      { label: "ダッシュボード", href: DASHBOARD_URL, ext: true },
+      { label: "GitHub", href: "https://github.com/lemmaoracle", ext: true },
+    ],
+  },
+];
+
+const SITE = "https://lemma.frame00.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "Lemma とは：データを渡さずに確かめる API",
+  description,
+  inLanguage: "ja",
+  url: `${SITE}${base}/docs/`,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+---
+
+<Layout locale={locale} title={title} description={description} metaType="page" pagePath="/docs/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <nav class="dnav" aria-label="ドキュメントの目次">
+        {NAV.map((g) => (
+          <Fragment>
+            <div class="lab"><i>{g.no}</i>{g.label}</div>
+            {g.items.map((it) => (
+              <a
+                href={it.href}
+                class={it.on ? "on" : undefined}
+                aria-current={it.on ? "page" : undefined}
+                target={it.ext ? "_blank" : undefined}
+                rel={it.ext ? "noopener" : undefined}
+              >
+                {it.label}
+                {it.ext && <span class="ext">↗</span>}
+              </a>
+            ))}
+          </Fragment>
+        ))}
+      </nav>
+
+      <article class="dmain">
+        <div class="crumb">ドキュメント　/　<b>Lemma とは</b></div>
+        <h1>データを渡さずに、確かめる。</h1>
+        <p class="dlead">
+          <b>Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。</b
+          >原本や個人情報は手元に置いたまま、その事実だけを、ゼロ知識証明で相手に示します。
+        </p>
+
+        <div class="dgo">
+          <a href={DASHBOARD_URL} target="_blank" rel="noopener">
+            <small>試す</small><b>Seal でログインして動かす</b><span
+              >ログインそのものが、最初の証明です</span
+            ><i>→</i>
+          </a>
+          <a href="#how">
+            <small>しくみ</small><b>登録・証明・検証</b><span>3つの呼び出しで1周します</span><i>→</i>
+          </a>
+          <a href={`${base}/verify/`}>
+            <small>確かめる</small><b>検証センター</b><span>登録された実物の記録を見る</span><i>→</i>
+          </a>
+        </div>
+
+        <h2 id="zk">ゼロ知識証明とは</h2>
+        <p>
+          「中身を見せずに、ある事実が正しいことだけを示す」ための暗号の技術です。年齢の確認なら、相手に届くのは「20歳以上である」という事実と、その証明だけです。生年月日は届きません。
+        </p>
+        <div class="dzk">
+          <div><small>手元にあるもの</small><b>生年月日</b><span>1998-04-12</span></div>
+          <i>→</i>
+          <div class="on"><small>相手に届くもの</small><b>20歳以上である</b><span>と、その証明</span></div>
+        </div>
+
+        <h2 id="how">しくみ：登録・証明・検証</h2>
+        <p>どの使い方も、同じ3つの段でできています。下のコードが、その1周です。</p>
+        <table class="dpar steps">
+          <tr><th></th><th>すること</th><th>呼び出し</th><th>API キー</th></tr>
+          <tr>
+            <td><em class="n">1</em></td>
+            <td><b>登録</b>あとで確かめたいものの指紋と印を、先に置く</td>
+            <td class="mono">POST /v1/documents</td>
+            <td><span class="chip">要る</span></td>
+          </tr>
+          <tr>
+            <td><em class="n">2</em></td>
+            <td><b>証明</b>手元で証明を作り、記録に残す。元の値は送らない</td>
+            <td class="mono">prove()<br />POST /v1/proofs</td>
+            <td><span class="chip">要る</span></td>
+          </tr>
+          <tr>
+            <td><em class="n">3</em></td>
+            <td><b>検証</b>受け取った側が、実行の前に確かめる</td>
+            <td class="mono">guardrail()<br />POST /v1/proofs/verify</td>
+            <td><span class="chip d">不要・無料</span></td>
+          </tr>
+        </table>
+
+        <h3 id="code">1周のコード</h3>
+        <div class="code">
+          <div class="ch"><span>register → prove → verify</span><span>Node.js</span></div>
+          <pre><span class="k">import</span> &#123; create, documents, proofs &#125; <span class="k">from</span> <span class="s">"@lemmaoracle/sdk"</span>
+<span class="k">import</span> &#123; prove, guardrail &#125; <span class="k">from</span> <span class="s">"@lemmaoracle/verify"</span>
+
+<span class="k">const</span> client = create(&#123; apiKey: process.env.LEMMA_API_KEY &#125;)
+
+<span class="c">// 1. 登録：指紋と印だけを置く</span>
+<span class="k">await</span> documents.register(client, &#123;
+  docHash, commitments, issuerId, subjectId, …
+&#125;)
+
+<span class="c">// 2. 証明：手元で作り、記録に残す</span>
+<span class="k">const</span> &#123; proof, inputs &#125; =
+  <span class="k">await</span> prove(&#123; circuitId, witness &#125;)
+<span class="k">await</span> proofs.submit(client, &#123;
+  docHash, circuitId, proof, inputs,
+&#125;)
+
+<span class="c">// 3. 検証：API キーなし・無料</span>
+<span class="k">const</span> r = <span class="k">await</span> guardrail(&#123;
+  circuitId, proof, publicSignals: inputs,
+&#125;)
+<span class="k">if</span> (!r.ok) <span class="k">throw new</span> Error(r.reason)</pre>
+        </div>
+        <div class="code">
+          <div class="ch"><span>入れる</span><span>npm</span></div>
+          <pre>npm i @lemmaoracle/sdk @lemmaoracle/verify</pre>
+        </div>
+
+        <h2 id="reach">Lemma に届くもの・届かないもの</h2>
+        <div class="dtwo">
+          <div class="in">
+            <small>届く</small>
+            <ul>
+              <li>指紋（ハッシュ）</li>
+              <li>項目ごとの印（コミットメント）</li>
+              <li>証明</li>
+              <li>識別子（発行者・対象）</li>
+            </ul>
+          </div>
+          <div class="out">
+            <small>届かない</small>
+            <ul>
+              <li>原本（ファイル・本文）</li>
+              <li>値そのもの（生年月日・金額・上限）</li>
+              <li>証明を作るための鍵</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2 id="five">5つの証明</h2>
+        <table class="dpar">
+          <tr><th>証明</th><th>示せること</th><th>使う場面</th></tr>
+          <tr><td><b>来歴</b></td><td>登録したときから変わっていない</td><td>記録・書類、公式の発信</td></tr>
+          <tr><td><b>認証</b></td><td>登録した鍵を持っている</td><td>なりすまし対策、ログイン（Seal）</td></tr>
+          <tr><td><b>権限</b></td><td>任された範囲と上限の内にある</td><td>AI エージェント、送金の指示</td></tr>
+          <tr><td><b>推論</b></td><td>モデル・入力・出力の組が結び付いている</td><td>AI の出力の記録</td></tr>
+          <tr><td><b>属性</b></td><td>値を見せずに、条件を満たす</td><td>年齢・資格の確認</td></tr>
+        </table>
+
+        <h2 id="more">もっと読む</h2>
+        <div class="dmore">
+          <a href={`${base}/guides/`}><b>考え方と実装の手引き</b><span>スキーマの定義から、開示・来歴まで</span></a>
+          <a href={`${base}/blog/lemma-oracle-specs/`}><b>Lemma 仕様</b><span>回路・スキーマ・書き込み先の定義</span></a>
+          <a href={`${base}/glossary/`}><b>用語集</b><span>指紋・コミットメント・回路などの言葉</span></a>
+        </div>
+      </article>
+
+      <aside class="dtoc" aria-label="このページの見出し">
+        <small>このページ</small>
+        <a href="#zk">ゼロ知識証明とは</a>
+        <a href="#how">しくみ：登録・証明・検証</a>
+        <a href="#code">1周のコード</a>
+        <a href="#reach">届くもの・届かないもの</a>
+        <a href="#five">5つの証明</a>
+        <a href="#more">もっと読む</a>
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>Seal でログインして試す</b><span>ブラウザの中で動かせます</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
