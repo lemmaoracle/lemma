@@ -13,7 +13,7 @@
 .docs49 .dnav .lab{margin:22px 0 6px;padding:18px 12px 0;border-top:1px solid #eceee9;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink);line-height:1.4}
 .docs49 .dnav .lab:first-child{margin-top:0;padding-top:0;border-top:0}
 .docs49 .dnav .lab i{display:none}
-.docs49 .dnav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;border-radius:8px;color:#3d4238;line-height:1.4;text-decoration:none}
+.docs49 .dnav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:6px 12px;border-radius:8px;color:#3d4238;line-height:1.4;text-decoration:none}
 .docs49 .dnav a:hover{background:#f3f4f1;color:var(--ink)}
 .docs49 .dnav a.on{background:var(--ink);color:#fff;font-weight:700}
 .docs49 .dnav a.on:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
@@ -96,3 +96,13 @@
 .docs49 .dnav a.on .tx em{background:var(--ok);color:var(--ink);box-shadow:none}
 .docs49 .dtoc>a:not(.dtry){display:flex;gap:10px;align-items:baseline}
 .docs49 .dtoc>a em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:#9aa093;flex:none;width:12px}
+
+/* 実装の手引き：順に進める6本を、番号つきの行で */
+.docs49 .dsteps6{list-style:none;margin:12px 0 0;padding:0;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--hair);overflow:hidden}
+.docs49 .dsteps6 li+li{border-top:1px solid #eceee9}
+.docs49 .dsteps6 a{display:flex;align-items:center;gap:14px;padding:14px 16px;text-decoration:none;color:var(--ink);transition:background .2s}
+.docs49 .dsteps6 a:hover{background:#f8f8f6}
+.docs49 .dsteps6 em{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--ok);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.docs49 .dsteps6 span{flex:1;font-size:13px;color:var(--mu);line-height:1.6}
+.docs49 .dsteps6 b{display:block;font-size:15px;color:var(--ink)}
+.docs49 .dsteps6 i{font-style:normal;color:#9aa093}

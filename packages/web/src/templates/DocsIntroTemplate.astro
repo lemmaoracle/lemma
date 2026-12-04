@@ -30,6 +30,16 @@ const title = "Lemma ドキュメント｜データを渡さずに確かめる A
 const description =
   "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。登録・証明・検証のしくみと、最初のコード。";
 
+/* 実装の手引き（記事6本）。label は記事の題名のまま、nav は左の目次に出す短い呼び名。並びは作る順。 */
+const GUIDES: ReadonlyArray<{ slug: string; nav: string; label: string; sub: string }> = [
+  { slug: "define-your-domain-as-a-schema", nav: "スキーマを定義する", label: "ドメインをスキーマとして定義する", sub: "項目の型と、正規化のしかたを決める" },
+  { slug: "encrypt-everything-expose-nothing", nav: "暗号化して登録する", label: "すべてを暗号化し、何も露出しない", sub: "原本を手元で暗号化してから登録する" },
+  { slug: "prove-facts-with-zero-knowledge", nav: "事実を証明する", label: "ゼロ知識で事実を証明する", sub: "業務のルールを、証明できる事実にする" },
+  { slug: "disclose-only-what-ai-needs", nav: "必要なものだけ開示する", label: "AI に必要なものだけを開示する", sub: "必要な項目だけを、証明つきで渡す" },
+  { slug: "query-verified-attributes", nav: "属性をクエリする", label: "検証済み属性をクエリする", sub: "検証済みの属性を、条件で取り出す" },
+  { slug: "provenance-that-never-disappears", nav: "来歴を残す", label: "消えることのない来歴", sub: "来歴を、ブロックチェーンに残す" },
+];
+
 const NAV: ReadonlyArray<{
   no: string;
   label: string;
@@ -43,11 +53,26 @@ const NAV: ReadonlyArray<{
     ordered: true,
     items: [
       { label: "Lemma とは", href: `${base}/docs/`, on: true },
-      { label: "考え方と実装の手引き", href: `${base}/guides/` },
+      { label: "5分で試す", href: `${base}/blog/dashboard-quickstart/` },
     ],
   },
   {
+    /* 実装の手引き：スキーマの定義から来歴まで、作る順に並べた6本（/ja/guides/ の並びと同じ）。 */
     no: "02",
+    label: "実装の手引き",
+    ordered: true,
+    items: GUIDES.map((g) => ({ label: g.nav, href: `${base}/blog/${g.slug}/` })),
+  },
+  {
+    no: "03",
+    label: "しくみを深く",
+    items: [
+      { label: "発行・開示・検証の流れ", href: `${base}/guides/` },
+      { label: "3つの中核の技術", href: `${base}/guides/#core-crypto` },
+    ],
+  },
+  {
+    no: "04",
     label: "ユースケース",
     items: [
       { label: "なりすまし対策", href: `${base}/solutions/impersonation/` },
@@ -59,7 +84,7 @@ const NAV: ReadonlyArray<{
     ],
   },
   {
-    no: "03",
+    no: "05",
     label: "仕様・読みもの",
     items: [
       { label: "Lemma 仕様", href: `${base}/blog/lemma-oracle-specs/` },
@@ -68,7 +93,7 @@ const NAV: ReadonlyArray<{
     ],
   },
   {
-    no: "04",
+    no: "06",
     label: "試す・確かめる",
     items: [
       { label: "検証センター", href: `${base}/verify/` },
@@ -234,9 +259,17 @@ const jsonLd = {
           <tr><td><b>属性</b></td><td>値を見せずに、条件を満たす</td><td>年齢・資格の確認</td></tr>
         </table>
 
+        <h2 id="guides">実装の手引き</h2>
+        <p>作る順に、6つの段に分けて書いています。上から読むと、1つの業務を最後まで組めます。</p>
+        <ol class="dsteps6">
+          {GUIDES.map((g, n) => (
+            <li><a href={`${base}/blog/${g.slug}/`}><em>{n + 1}</em><span><b>{g.label}</b>{g.sub}</span><i>→</i></a></li>
+          ))}
+        </ol>
+
         <h2 id="more">もっと読む</h2>
         <div class="dmore">
-          <a href={`${base}/guides/`}><b>考え方と実装の手引き</b><span>スキーマの定義から、開示・来歴まで</span></a>
+          <a href={`${base}/guides/#core-crypto`}><b>3つの中核の技術</b><span>図で読む、暗号のしくみ</span></a>
           <a href={`${base}/blog/lemma-oracle-specs/`}><b>Lemma 仕様</b><span>回路・スキーマ・書き込み先の定義</span></a>
           <a href={`${base}/glossary/`}><b>用語集</b><span>指紋・コミットメント・回路などの言葉</span></a>
         </div>
@@ -249,7 +282,8 @@ const jsonLd = {
         <a href="#code"><em>3</em>1周のコード</a>
         <a href="#reach"><em>4</em>届くもの・届かないもの</a>
         <a href="#five"><em>5</em>5つの証明</a>
-        <a href="#more"><em>6</em>もっと読む</a>
+        <a href="#guides"><em>6</em>実装の手引き</a>
+        <a href="#more"><em>7</em>もっと読む</a>
         <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
           <b>Seal でログインして試す</b><span>ブラウザの中で動かせます</span><i>→</i>
         </a>
