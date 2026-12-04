@@ -133,10 +133,10 @@ export const SOLUTIONS: SolutionsContent = {
   meta: {
     title: {
       ja: "Industries — Civic · Critical · Compliance | Lemma",
-      en: "The data-less trust infrastructure — Solutions | Lemma",
+      en: "The data-less proof infrastructure — Solutions | Lemma",
     },
     description: {
-      ja: "公共インフラ・製造業・規制金融に最適化した Civic / Critical / Compliance の 3 製品ライン。データを持たないままで、業界の現場に信頼インフラを実装。",
+      ja: "公共インフラ・製造業・規制金融に最適化した Civic / Critical / Compliance の 3 製品ライン。データを持たないままで、業界の現場に信頼基盤を実装。",
       en: "Three walls that stall AI adoption, dissolved structurally by a data-less design.",
     },
   },
@@ -374,17 +374,17 @@ export const SOLUTIONS: SolutionsContent = {
     ],
     pillarLink: {
       prefix: { ja: "証明層の概念整理は", en: "Conceptual structure →" },
-      label: { ja: "信頼インフラ(Why) →", en: "Trust Infrastructure (Why) →" },
+      label: { ja: "信頼基盤(Why) →", en: "Proof Infrastructure (Why) →" },
     },
   },
 
   adoption: {
     eyebrow: { ja: "採用ステップ", en: "Adoption" },
     h2Head: { ja: "3 ヶ月で、", en: "From Discovery" },
-    h2Accent: { ja: "信頼インフラを本番運用へ。", en: "to production in 3 months." },
+    h2Accent: { ja: "信頼基盤を本番運用へ。", en: "to production in 3 months." },
     sub: {
-      ja: "既存システムは止めない。共存設計で、信頼インフラを前段に組み込むだけ。",
-      en: "Existing systems keep running. Coexistence design: drop the trust infrastructure in front.",
+      ja: "既存システムは止めない。共存設計で、信頼基盤を前段に組み込むだけ。",
+      en: "Existing systems keep running. Coexistence design: drop the proof infrastructure in front.",
     },
     steps: [
       {
@@ -402,8 +402,8 @@ export const SOLUTIONS: SolutionsContent = {
         label: { ja: "PoC", en: "PoC" },
         title: { ja: "4 週間で動く構成に", en: "Working integration in 4 weeks" },
         desc: {
-          ja: "対象業務の 1 シナリオで、Lemma を組み込んだ信頼インフラを実装、社内検証まで。",
-          en: "Implement the trust infrastructure for one target scenario, end-to-end through internal validation.",
+          ja: "対象業務の 1 シナリオで、Lemma を組み込んだ信頼基盤を実装、社内検証まで。",
+          en: "Implement the proof infrastructure for one target scenario, end-to-end through internal validation.",
         },
         duration: { ja: "4 週間 · 1 シナリオ", en: "4 weeks · 1 scenario" },
       },
@@ -412,8 +412,8 @@ export const SOLUTIONS: SolutionsContent = {
         label: { ja: "本番", en: "Production" },
         title: { ja: "1 行追加で展開", en: "Roll out with one line added" },
         desc: {
-          ja: "PoC の構成をそのまま本番に展開。既存システムを止めず、信頼インフラを前段に組み込む。",
-          en: "Promote the PoC configuration as-is. Keep existing systems running; the trust infrastructure sits in front.",
+          ja: "PoC の構成をそのまま本番に展開。既存システムを止めず、信頼基盤を前段に組み込む。",
+          en: "Promote the PoC configuration as-is. Keep existing systems running; the proof infrastructure sits in front.",
         },
         duration: { ja: "2 ヶ月以内 · 共存運用", en: "Within 2 months · coexistence" },
       },
@@ -445,7 +445,7 @@ export const SOLUTIONS: SolutionsContent = {
   checklist: {
     eyebrow: { ja: "自己診断", en: "Self-check" },
     h2Head: { ja: "チェックリスト:", en: "Checklist:" },
-    h2Accent: { ja: "信頼インフラが必要か?", en: "do you need trust infrastructure?" },
+    h2Accent: { ja: "信頼基盤が必要か?", en: "do you need proof infrastructure?" },
     intro: {
       ja: "該当する項目にチェック。3 つ以上で、Lemma の組み込み検討フェーズに入る価値あり。",
       en: "Check each item that applies. Three or more means it's worth a serious look at integrating Lemma.",
@@ -474,8 +474,8 @@ export const SOLUTIONS: SolutionsContent = {
     },
     threshold: 3,
     resultText: {
-      ja: "3 つ以上の該当で、信頼インフラの組み込みを検討する価値があります。Discovery Call で機能や活用場面についてのご質問にお答えします。技術的な詳細や機微情報（個人情報や機密情報など）の開示は不要です。",
-      en: "Three or more matches means trust infrastructure is worth integrating. The Discovery Call answers your questions about capabilities and fit. No technical details, personal information, or confidential data required.",
+      ja: "3 つ以上の該当で、信頼基盤の組み込みを検討する価値があります。Discovery Call で機能や活用場面についてのご質問にお答えします。技術的な詳細や機微情報（個人情報や機密情報など）の開示は不要です。",
+      en: "Three or more matches means proof infrastructure is worth integrating. The Discovery Call answers your questions about capabilities and fit. No technical details, personal information, or confidential data required.",
     },
     resultCta: {
       label: { ja: "Discovery Call を予約 →", en: "Book a Discovery Call →" },
