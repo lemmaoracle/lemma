@@ -8,16 +8,16 @@
 .docs49 *{box-sizing:border-box}
 .docs49 .dshell{display:grid;grid-template-columns:260px minmax(0,1fr) 250px;max-width:1440px;margin:0 auto;min-height:80vh}
 
-/* 左の目次 */
-.docs49 .dnav{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow:auto;padding:26px 14px 60px;font-size:14px;background:#fff;border-right:1px solid var(--line)}
-.docs49 .dnav .lab{display:flex;align-items:center;gap:8px;margin:24px 8px 8px;padding-top:16px;border-top:1px solid #eceee9;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+/* 左の目次：章の名前も項目も、字の頭を同じ位置にそろえる（札や点で字をずらさない） */
+.docs49 .dnav{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow:auto;padding:28px 16px 60px;font-size:14px;background:#fff;border-right:1px solid var(--line)}
+.docs49 .dnav .lab{margin:22px 0 6px;padding:18px 12px 0;border-top:1px solid #eceee9;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink);line-height:1.4}
 .docs49 .dnav .lab:first-child{margin-top:0;padding-top:0;border-top:0}
-.docs49 .dnav .lab i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--deep);background:var(--pale);border-radius:4px;padding:1px 5px}
-.docs49 .dnav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:#3d4238;line-height:1.45;text-decoration:none}
+.docs49 .dnav .lab i{display:none}
+.docs49 .dnav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;border-radius:8px;color:#3d4238;line-height:1.4;text-decoration:none}
 .docs49 .dnav a:hover{background:#f3f4f1;color:var(--ink)}
 .docs49 .dnav a.on{background:var(--ink);color:#fff;font-weight:700}
-.docs49 .dnav a.on:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
-.docs49 .dnav a .ext{margin-left:auto;font-size:11px;color:#9aa093}
+.docs49 .dnav a.on:after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.docs49 .dnav a .ext{font-size:11px;color:#9aa093;flex:none}
 
 /* 本文 */
 .docs49 .dmain{max-width:780px;width:100%;margin:0 auto;padding:40px 48px 110px}
@@ -79,8 +79,7 @@
   .docs49 .dshell{display:block}
   .docs49 .dnav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px 16px;display:flex;flex-wrap:wrap;gap:6px}
   .docs49 .dnav .lab{display:none}
-  .docs49 .dnav a{padding:6px 12px;border-radius:999px;box-shadow:0 0 0 1px var(--hair);font-size:13px}
-  .docs49 .dnav a .ext{margin-left:2px}
+  .docs49 .dnav a{min-height:32px;padding:0 12px;border-radius:999px;box-shadow:0 0 0 1px var(--hair);font-size:13px}
   .docs49 .dmain{padding:28px 20px 80px}
   .docs49 .dmain h1{font-size:30px}
   .docs49 .dgo,.docs49 .dmore,.docs49 .dtwo{grid-template-columns:1fr}
