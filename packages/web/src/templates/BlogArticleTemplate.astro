@@ -36,6 +36,8 @@ import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
 import { localePath } from "../lib/urls";
 
 export interface BlogArticleTemplateProps {
+  /** 同じ本文が別の正のページにあるとき、その絶対 URL（実装の手引きの6本＝/ja/docs/guides/…）。 */
+  canonicalOverride?: string;
   locale: Locale;
   t: Translations;
   base: string;
@@ -79,6 +81,7 @@ const {
   relatedLabel,
   relatedLinksLabel,
   readingTimeLabel,
+  canonicalOverride,
 } = Astro.props as BlogArticleTemplateProps;
 
 const homeLabel = locale === "ja" ? "ホーム" : "Home";
@@ -190,6 +193,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
   blogPath={blogPath}
   ogImage={`https://lemma.frame00.com/og/blog/${locale}/${post.slug}.png`}
   jsonLd={[blogSchema]}
+  canonicalOverride={canonicalOverride}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />

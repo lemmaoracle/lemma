@@ -17,6 +17,8 @@ import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import { DASHBOARD_URL } from "../config/cta";
+import DocsNav from "../components/DocsNav.astro";
+import { DOCS_GUIDES, docsGuidePath } from "../config/docs-nav";
 import "../styles/docs-v49.css";
 
 export interface DocsIntroTemplateProps {
@@ -29,79 +31,6 @@ const { locale, t, base } = Astro.props as DocsIntroTemplateProps;
 const title = "Lemma ドキュメント｜データを渡さずに確かめる API";
 const description =
   "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。登録・証明・検証のしくみと、最初のコード。";
-
-/* 実装の手引き（記事6本）。label は記事の題名のまま、nav は左の目次に出す短い呼び名。並びは作る順。 */
-const GUIDES: ReadonlyArray<{ slug: string; nav: string; label: string; sub: string }> = [
-  { slug: "define-your-domain-as-a-schema", nav: "スキーマを定義する", label: "ドメインをスキーマとして定義する", sub: "項目の型と、正規化のしかたを決める" },
-  { slug: "encrypt-everything-expose-nothing", nav: "暗号化して登録する", label: "すべてを暗号化し、何も露出しない", sub: "原本を手元で暗号化してから登録する" },
-  { slug: "prove-facts-with-zero-knowledge", nav: "事実を証明する", label: "ゼロ知識で事実を証明する", sub: "業務のルールを、証明できる事実にする" },
-  { slug: "disclose-only-what-ai-needs", nav: "必要なものだけ開示する", label: "AI に必要なものだけを開示する", sub: "必要な項目だけを、証明つきで渡す" },
-  { slug: "query-verified-attributes", nav: "属性をクエリする", label: "検証済み属性をクエリする", sub: "検証済みの属性を、条件で取り出す" },
-  { slug: "provenance-that-never-disappears", nav: "来歴を残す", label: "消えることのない来歴", sub: "来歴を、ブロックチェーンに残す" },
-];
-
-const NAV: ReadonlyArray<{
-  no: string;
-  label: string;
-  /** 順に読む・順に進める章だけ true（項目に番号を付ける）。並びに意味の無い章には付けない。 */
-  ordered?: boolean;
-  items: ReadonlyArray<{ label: string; href: string; on?: boolean; ext?: boolean }>;
-}> = [
-  {
-    no: "01",
-    label: "はじめに",
-    ordered: true,
-    items: [
-      { label: "Lemma とは", href: `${base}/docs/`, on: true },
-      { label: "5分で試す", href: `${base}/blog/dashboard-quickstart/` },
-    ],
-  },
-  {
-    /* 実装の手引き：スキーマの定義から来歴まで、作る順に並べた6本（/ja/guides/ の並びと同じ）。 */
-    no: "02",
-    label: "実装の手引き",
-    ordered: true,
-    items: GUIDES.map((g) => ({ label: g.nav, href: `${base}/blog/${g.slug}/` })),
-  },
-  {
-    no: "03",
-    label: "しくみを深く",
-    items: [
-      { label: "発行・開示・検証の流れ", href: `${base}/guides/` },
-      { label: "3つの中核の技術", href: `${base}/guides/#core-crypto` },
-    ],
-  },
-  {
-    no: "04",
-    label: "ユースケース",
-    items: [
-      { label: "なりすまし対策", href: `${base}/solutions/impersonation/` },
-      { label: "持たないデータ基盤", href: `${base}/solutions/dataless/` },
-      { label: "AI エージェントの権限", href: `${base}/solutions/agent-authority/` },
-      { label: "本人・年齢・資格の確認", href: `${base}/solutions/attribute-check/` },
-      { label: "公式発信の発信元の確認", href: `${base}/solutions/origin-check/` },
-      { label: "記録・書類の証明", href: `${base}/solutions/record-proof/` },
-    ],
-  },
-  {
-    no: "05",
-    label: "仕様・読みもの",
-    items: [
-      { label: "Lemma 仕様", href: `${base}/blog/lemma-oracle-specs/` },
-      { label: "用語集", href: `${base}/glossary/` },
-      { label: "ほかの方法との違い", href: `${base}/compare/` },
-    ],
-  },
-  {
-    no: "06",
-    label: "試す・確かめる",
-    items: [
-      { label: "検証センター", href: `${base}/verify/` },
-      { label: "ダッシュボード", href: DASHBOARD_URL, ext: true },
-      { label: "GitHub", href: "https://github.com/lemmaoracle", ext: true },
-    ],
-  },
-];
 
 const SITE = "https://lemma.frame00.com";
 const jsonLd = {
@@ -121,25 +50,7 @@ const jsonLd = {
 
   <main class="docs49">
     <div class="dshell">
-      <nav class="dnav" aria-label="ドキュメントの目次">
-        {NAV.map((g) => (
-          <Fragment>
-            <div class="lab"><i>{g.no}</i>{g.label}</div>
-            {g.items.map((it, n) => (
-              <a
-                href={it.href}
-                class={it.on ? "on" : undefined}
-                aria-current={it.on ? "page" : undefined}
-                target={it.ext ? "_blank" : undefined}
-                rel={it.ext ? "noopener" : undefined}
-              >
-                <span class="tx">{g.ordered && <em>{n + 1}</em>}{it.label}</span>
-                {it.ext && <span class="ext">↗</span>}
-              </a>
-            ))}
-          </Fragment>
-        ))}
-      </nav>
+      <DocsNav base={base} current="intro" />
 
       <article class="dmain">
         <div class="crumb">ドキュメント　/　<b>Lemma とは</b></div>
@@ -259,11 +170,11 @@ const jsonLd = {
           <tr><td><b>属性</b></td><td>値を見せずに、条件を満たす</td><td>年齢・資格の確認</td></tr>
         </table>
 
-        <h2 id="guides">実装の手引き</h2>
-        <p>作る順に、6つの段に分けて書いています。上から読むと、1つの業務を最後まで組めます。</p>
+        <h2 id="guides">考え方を、6つの段で読む</h2>
+        <p>スキーマの定義から来歴まで、Lemma の考え方を、作る順に6つの段で説明しています。</p>
         <ol class="dsteps6">
-          {GUIDES.map((g, n) => (
-            <li><a href={`${base}/blog/${g.slug}/`}><em>{n + 1}</em><span><b>{g.label}</b>{g.sub}</span><i>→</i></a></li>
+          {DOCS_GUIDES.map((g, n) => (
+            <li><a href={docsGuidePath(base, g.slug)}><em>{n + 1}</em><span><b>{g.label}</b>{g.sub}</span><i>→</i></a></li>
           ))}
         </ol>
 
@@ -282,7 +193,7 @@ const jsonLd = {
         <a href="#code"><em>3</em>1周のコード</a>
         <a href="#reach"><em>4</em>届くもの・届かないもの</a>
         <a href="#five"><em>5</em>5つの証明</a>
-        <a href="#guides"><em>6</em>実装の手引き</a>
+        <a href="#guides"><em>6</em>考え方を、6つの段で読む</a>
         <a href="#more"><em>7</em>もっと読む</a>
         <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
           <b>Seal でログインして試す</b><span>ブラウザの中で動かせます</span><i>→</i>
