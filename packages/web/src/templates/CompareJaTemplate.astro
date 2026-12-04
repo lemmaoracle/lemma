@@ -20,6 +20,7 @@ import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { localePath } from "../lib/urls";
+import "../styles/look-v49.css";
 
 export interface CompareJaTemplateProps {
   locale: Locale;
@@ -33,15 +34,19 @@ const SITE = "https://lemma.frame00.com";
 const pageUrl = `${SITE}${base}/compare/`;
 /** 問い合わせの経由面を Tally 側で拾うためのパラメータ（plan 隠しフィールド）。 */
 const discoveryUrl = `${DISCOVERY_CALL_URL[locale]}?plan=compare`;
+// 問い合わせは CLUBS のフォームへ（トップ・子ページと同じ）
+const consultUrl = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent("Lemma：エンタープライズ相談（他の手段との違い）")}`;
 const L = (path: string) => localePath(base, path);
 
 const metaTitle = "電子署名・タイムスタンプとの違い ｜ Lemma";
 const metaDescription =
-  "署名の手続きに乗らない大量の記録に証明を付ける。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いを整理します。";
+  "Lemma は、情報の真正性を証明する基盤です。電子署名・タイムスタンプ・ブロックチェーン記録・検出AIとの違いと、来歴ラベル（C2PA）・発信者の認証・秘密計算・電子透かしとの組み合わせ方を整理します。";
 
 /**
- * FAQ 7問。画面表示と FAQPage JSON-LD の両方をこの配列から作る
- * （受け入れ基準:「JSON-LD が全7問を含み、画面にも同じ内容が表示されている」）。
+ * FAQ 8問。画面表示と FAQPage JSON-LD の両方をこの配列から作る
+ * （受け入れ基準:「JSON-LD が全問を含み、画面にも同じ内容が表示されている」）。
+ * 8問目（スクリーンショット・改変・漏えい）は、できないことを先に書くための問い
+ * （2026-12-03 追加）。
  */
 const faq = [
   {
@@ -71,6 +76,10 @@ const faq = [
   {
     q: "データを預ける必要はありますか？",
     a: "ありません。Lemma が受け取るのはハッシュだけで、記録の本文は保持しません。データは御社の手元に残ります。",
+  },
+  {
+    q: "スクリーンショットや、改変された画像にも効きますか？",
+    a: "効きません。証明が示すのは、<strong>「このデータは、この原本から、この条件で、この時刻に」</strong>までです。画面を撮り直した画像や、手を加えられた画像が元と似ているかを判定する仕組みではありません。そこは近似性の判定や電子透かしの領域で、組み合わせて使います。<br/>また、<strong>情報の漏えいそのものを防ぐものでもありません。</strong>Lemma が引き受けるのは、渡された記録が本物かどうかを、受け取った側が確かめられるようにすることです。",
   },
 ] as const;
 
@@ -135,6 +144,37 @@ const cmpRows = [
     esig: "x",
     ts: "t",
     lemma: "APIで自動発行",
+  },
+] as const;
+
+/**
+ * 補完表（組み合わせて使う手段）。競合ではなく、示すものが違う手段を並べる。
+ * 個別サービスは名指しせず、規格名・手段の種類で書く。記述は 2026-12-03 に
+ * 一次ソースで確認（C2PA Explainer 2.2: 来歴の記録・メタデータは外せる・
+ * 内容の真偽は判定しない／Originator Profile 技術研究組合: ファクトではなく
+ * 「誰が作成・発信したか」を第三者機関が確認）。
+ */
+const pairRows = [
+  {
+    label: "来歴ラベル（C2PA）",
+    shows:
+      "いつ・どの機器やソフトで作られ、編集されたか。署名つきでファイルに付く",
+    pair: "来歴は来歴ラベルで。権利や契約の条件を満たすことは Lemma で",
+  },
+  {
+    label: "発信者の認証（Originator Profile）",
+    shows: "その記事や広告を、誰が作成・発信したか。第三者機関が確認する",
+    pair: "発信者は発信者の認証で。データそのものの条件と、加工の経過は Lemma で",
+  },
+  {
+    label: "秘密計算",
+    shows: "データを見せ合わずに、複数の組織で計算する",
+    pair: "計算は秘密計算で。入力が本物であることと、結果が書き換えられていないことは Lemma で",
+  },
+  {
+    label: "電子透かし",
+    shows: "画像や映像に印を埋め込み、撮り直しや再圧縮のあとも追跡する",
+    pair: "流出したあとの追跡は電子透かしで。渡す前の「本物かどうか」は Lemma で",
   },
 ] as const;
 
@@ -400,7 +440,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       <!-- 03 そのほかの手段 -->
       <section class="isec">
         <div class="isec-h">
-          <span>03 — Other approaches</span><b>よく並べて語られる、2つの手段。</b>
+          <span>03 — Other approaches</span><b>よく並べて語られる手段。</b>
         </div>
         <div class="others">
           <div class="other">
@@ -461,6 +501,32 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
               >効きます。両者は競合しません——検出を外す必要はなく、その前段に一層を足す構成になります。
             </p>
           </div>
+        </div>
+        <div class="pairhead">置き換えではなく、組み合わせて使う手段</div>
+        <div class="cmpwrap">
+          <table class="cmp3">
+            <thead>
+              <tr>
+                <th>手段</th><th>示すもの</th><th class="lem"
+                  >Lemma との組み合わせ</th
+                >
+              </tr>
+            </thead>
+            <tbody>
+              {
+                pairRows.map((r) => (
+                  <tr>
+                    <th>{r.label}</th>
+                    <td>{r.shows}</td>
+                    <td class="lem">{r.pair}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span>※ 仕様は規格の版・サービス・事業者により異なります</span>
         </div>
       </section>
 
@@ -632,13 +698,22 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       </section>
 
       <!-- 05 よくある質問 -->
-      <section class="isec">
-        <div class="isec-h"><span>05 — Questions</span><b>よく聞かれること</b></div>
-        <div class="qa">
+      <section class="faq48" id="faq">
+        <div class="faq48-h">
+          <span>FAQ</span>
+          <h2>よく聞かれること</h2>
+          <p>ほかの手段との違いと、Lemma では示せないことをまとめました。</p>
+          <a href={consultUrl} target="_blank" rel="noopener">ここに無い質問を相談する<i aria-hidden="true">→</i></a>
+        </div>
+        <div class="faq48-l">
           {
             faq.map((item, i) => (
               <details open={i === 0}>
-                <summary>{item.q}</summary>
+                <summary>
+                  <small>{String(i + 1).padStart(2, "0")}</small>
+                  <b>{item.q}</b>
+                  <i aria-hidden="true" />
+                </summary>
                 <div class="a" set:html={item.a} />
               </details>
             ))
@@ -647,16 +722,15 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
       </section>
 
       <div class="artcta">
-        <div class="k">Get Started</div>
-        <h2>まず、動いている証明を<br />1件だけ確かめてください。</h2>
-        <p>
-          キーもアカウントも要りません。稼働中の証明を、その場で検証できます。自社の記録にどう当てはまるかは、専任チームと一緒に洗い出します。
-        </p>
-        <div class="row">
-          <a class="btn primary" href={discoveryUrl} target="_blank" rel="noopener"
-            >導入を相談する</a
+        <div class="artcta-t">
+          <h2>データを渡さずに、<em>確かめる仕組みへ。</em></h2>
+          <p>業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。</p>
+        </div>
+        <div class="artcta-b">
+          <a class="cta48" href={consultUrl} target="_blank" rel="noopener"
+            ><span>エンタープライズ相談</span><i aria-hidden="true">→</i></a
           >
-          <a class="btn ghostd" href={L("/verify/")}>検証センターを見る</a>
+          <small>まずは、30分ほどのご相談から。</small>
         </div>
       </div>
     </div>
@@ -669,6 +743,18 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     base={base}
     otherLocaleAvailable={false}
   />
+  <script is:inline>
+    (function () {
+      if (!("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("mk-js");
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (x) {
+          if (x.isIntersecting) { x.target.classList.add("mk-in"); io.unobserve(x.target); }
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll("h1,h2").forEach(function (e) { io.observe(e); });
+    })();
+  </script>
 </Layout>
 
 <style>
@@ -1154,6 +1240,59 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     margin-top: 10px;
   }
 
+  /* 補完表（03 の下段）。比較表 .cmp2 と同じ罫線・Lemma 列の地で、
+     記号ではなく文で書くので左寄せ・上揃えにする。 */
+  .pairhead {
+    margin: 26px 0 8px;
+    font-family: var(--font-serif-jp);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--tx);
+  }
+  .cmp3 {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.2px;
+    line-height: 1.8;
+  }
+  .cmp3 th,
+  .cmp3 td {
+    padding: 13px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  .cmp3 thead th {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--tx-soft);
+    padding: 12px 16px;
+    white-space: nowrap;
+  }
+  .cmp3 thead th.lem {
+    background: var(--ok);
+    color: var(--ink);
+    font-weight: 700;
+    border-radius: 9px 9px 0 0;
+  }
+  .cmp3 tbody th {
+    font-weight: 500;
+    color: var(--tx);
+    width: 210px;
+  }
+  .cmp3 td {
+    color: var(--tx-soft);
+  }
+  .cmp3 td.lem {
+    background: rgba(168, 224, 16, 0.07);
+    width: 42%;
+  }
+  .cmp3 tbody tr:last-child td.lem {
+    border-radius: 0 0 9px 9px;
+  }
+
   /* ---- 04 無料の理由 ----
      freewrap は上揃え（図が本文より背が高いとき、center だと本文の
      上下に大きな空きが出る）。figure はブラウザ既定 margin を潰す。 */
@@ -1208,60 +1347,160 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
   }
 
   /* ---- 05 FAQ ---- */
-  .qa {
-    border-top: 1px solid var(--line);
-    margin-top: 2px;
+  /* ---- FAQ（新デザイン・白い面に 見出し｜問いの一覧） ---- */
+  .faq48 {
+    margin: 56px 0 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 52px 52px 44px;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
   }
-  .qa details {
+  .faq48-h {
+    position: sticky;
+    top: 96px;
+  }
+  .faq48-h > span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+  }
+  .faq48-h h2 {
+    font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin: 12px 0 14px;
+    color: var(--tx);
+  }
+  .faq48-h p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .faq48-h a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tx);
+    text-decoration: none;
+    border-bottom: 1px solid var(--tx);
+    padding-bottom: 3px;
+  }
+  .faq48-h a i {
+    font-style: normal;
+    transition: transform 0.18s;
+  }
+  .faq48-h a:hover i {
+    transform: translateX(3px);
+  }
+  .faq48-l {
+    border-top: 1px solid var(--tx);
+  }
+  .faq48-l details {
     border-bottom: 1px solid var(--line);
   }
-  .qa summary {
+  .faq48-l summary {
     list-style: none;
     cursor: pointer;
-    padding: 15px 0;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--tx);
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 30px;
+    gap: 10px;
+    align-items: center;
+    padding: 20px 0;
   }
-  .qa summary::-webkit-details-marker {
+  .faq48-l summary::-webkit-details-marker {
     display: none;
   }
-  .qa summary::before {
-    content: "+";
-    flex: none;
-    width: 14px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--ok-ink);
+  .faq48-l summary small {
+    font-family: "Inter", var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
   }
-  .qa details[open] summary::before {
-    content: "–";
-  }
-  .qa .a {
-    padding: 0 0 16px 26px;
-    font-size: 13.5px;
-    line-height: 1.9;
-    color: var(--tx-soft);
-    max-width: 64ch;
-  }
-  .qa .a :global(strong) {
+  .faq48-l summary b {
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.6;
     color: var(--tx);
-    font-weight: 600;
+  }
+  .faq48-l summary > i {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    transition:
+      background 0.18s,
+      border-color 0.18s;
+  }
+  .faq48-l summary > i::before,
+  .faq48-l summary > i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 1.5px;
+    background: var(--tx);
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s;
+  }
+  .faq48-l summary > i::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .faq48-l summary:hover > i {
+    border-color: var(--tx);
+  }
+  .faq48-l details[open] summary > i {
+    background: var(--tx);
+    border-color: var(--tx);
+  }
+  .faq48-l details[open] summary > i::before {
+    background: var(--ok);
+  }
+  .faq48-l details[open] summary > i::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+    background: var(--ok);
+  }
+  .faq48-l .a {
+    padding: 0 40px 24px 44px;
+    font-size: 14.5px;
+    line-height: 1.95;
+    color: var(--tx-soft);
+    max-width: 62ch;
+  }
+  .faq48-l .a :global(strong) {
+    color: var(--tx);
+    font-weight: 700;
+  }
+  .faq48-l .a :global(a) {
+    color: var(--tx);
   }
 
   /* ---- CTA ---- */
   .artcta {
-    margin: 26px 0 0;
-    background: linear-gradient(172deg, #3c443d 0%, #333b34 55%, #2e362f 100%);
-    border-radius: 16px;
-    padding: 38px 36px 34px;
+    margin: 88px 0 0;
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+    border-radius: 12px;
+    padding: 52px 52px;
     position: relative;
     overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 56px;
+    align-items: center;
   }
   .artcta::before {
     content: "";
@@ -1269,41 +1508,77 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: radial-gradient(
-      125% 78% at 92% -18%,
-      rgba(168, 224, 16, 0.18),
-      rgba(168, 224, 16, 0) 62%
-    );
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.2), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
   }
   .artcta > * {
     position: relative;
     z-index: 2;
-  }
-  .artcta .k {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: #9ba296;
+    min-width: 0;
   }
   .artcta h2 {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: clamp(20px, 2.2vw, 26px);
-    line-height: 1.6;
-    color: #ebefe6;
-    margin: 12px 0 10px;
+    font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: #f4f7ef;
+    margin: 0;
+  }
+  .artcta h2 em {
+    font-style: normal;
+    color: var(--ok);
   }
   .artcta p {
-    margin: 0 0 24px;
-    font-size: 13.5px;
+    margin: 16px 0 0;
+    font-size: 15px;
     line-height: 1.9;
-    color: #bcc3b6;
+    color: #b9c4ad;
+    max-width: 36em;
   }
-  .artcta .row {
+  .artcta-b {
     display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta48 {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 60px;
+    padding: 0 10px 0 28px;
+    border-radius: 6px;
+    background: var(--ok);
+    color: #12140e;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    transition: filter 0.18s;
+  }
+  .cta48:hover {
+    filter: brightness(1.06);
+  }
+  .cta48 i {
+    font-style: normal;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #12140e;
+    color: var(--ok);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.18s;
+  }
+  .cta48:hover i {
+    transform: translateX(3px);
+  }
+  .artcta-b small {
+    text-align: center;
+    font-size: 12.5px;
+    color: #aab59e;
   }
   .btn {
     display: inline-block;
@@ -1340,6 +1615,21 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
 
   /* ---- レスポンシブ ---- */
   @media (max-width: 1020px) {
+    .faq48 {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      padding: 34px 22px 26px;
+      margin-top: 40px;
+    }
+    .faq48-h {
+      position: static;
+    }
+    .faq48-l .a {
+      padding: 0 0 20px 44px;
+    }
+    .artcta {
+      padding: 28px 22px;
+    }
     .ihero {
       grid-template-columns: 1fr;
       gap: 26px;
@@ -1355,16 +1645,560 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
     .cmp2 td {
       width: auto;
     }
+    .cmp3 tbody th {
+      width: 150px;
+    }
   }
   @media (max-width: 760px) {
     .iwrap {
       padding: 0 24px;
     }
-    .cmp2 {
+    .cmp2,
+    .cmp3 {
       min-width: 620px;
     }
     .artcta {
       padding: 30px 24px 28px;
     }
+  }
+
+  /* ================================================================
+     新デザイン（トップ v48）に揃える上書き。
+     白・墨・黄緑／見出しはサンセリフ／節の上下 88px／カード角 12px。
+     薄い黄緑の面・線のラベル・小さなアイコン・チャコールは使わない。
+     ================================================================ */
+  .cmp-page {
+    --font-serif-jp: "Space Grotesk", "Noto Sans JP", sans-serif;
+    --font-body: "Noto Sans JP", system-ui, sans-serif;
+    --ok-ink: #4e7a00;
+    background: #fff;
+    padding-bottom: 88px;
+  }
+  .iwrap {
+    max-width: calc(1080px + 12vw);
+  }
+  .crumb {
+    padding-top: 40px;
+  }
+  .ihero {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 56px;
+    padding: 28px 0 0;
+  }
+  .ih1 {
+    font-weight: 700;
+    font-size: clamp(30px, 3.8vw, 46px);
+    line-height: 1.34;
+    letter-spacing: -0.01em;
+    margin: 12px 0 22px;
+  }
+  .ilead {
+    font-size: 16px;
+    line-height: 2;
+  }
+  .ilead strong {
+    font-weight: 700;
+  }
+  .cmppeek {
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 24px 26px;
+  }
+  .cp-k,
+  .splitcol .k,
+  .other .k,
+  .uc-k {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+  .cp-i svg,
+  .cp-lem svg,
+  .cardic {
+    display: none;
+  }
+  .cp-i {
+    font-size: 14.5px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cp-list {
+    gap: 11px;
+  }
+  .cp-vs {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 14px;
+  }
+  .cp-vs::before {
+    position: static;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .cp-lem {
+    background: #12140e;
+    color: var(--ok);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-weight: 700;
+  }
+  .isec,
+  .band + .isec,
+  .isec + .band {
+    margin: 88px 0 0;
+  }
+  .band {
+    padding: 0;
+  }
+  .band.alt::before {
+    background: none;
+  }
+  .isec-h {
+    margin-bottom: 36px;
+  }
+  .isec-h > span {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    margin-bottom: 12px;
+  }
+  .isec-h b {
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+  }
+  .splitcol,
+  .other {
+    border-radius: 12px;
+    padding: 30px 32px;
+  }
+  .splitcol .t,
+  .other .t {
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .cardhead {
+    margin-bottom: 18px;
+  }
+  .splitcol li,
+  .other p {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  .splitcol li::before {
+    top: 13px;
+  }
+  .splitcol.on {
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+    border-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .splitcol.on::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.18), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
+  }
+  .splitcol.on > * {
+    position: relative;
+  }
+  .splitcol.on .k {
+    color: var(--ok);
+  }
+  .splitcol.on .t {
+    color: #fff;
+  }
+  .splitcol.on li {
+    color: #dfe5d8;
+  }
+  .splitcol.on li::before {
+    background: var(--ok);
+  }
+  .cmpnote {
+    margin-top: 18px;
+    font-size: 13.5px;
+  }
+  .cmpnote strong,
+  .usecall strong,
+  .other strong,
+  .itext strong {
+    font-weight: 700;
+  }
+  /* 比較表：Lemma の列は、墨の見出しと墨の枠で示す（薄い黄緑の面はやめる） */
+  .cmp2,
+  .cmp3 {
+    font-size: 14.5px;
+  }
+  .cmp2 th,
+  .cmp2 td,
+  .cmp3 th,
+  .cmp3 td {
+    padding: 18px 20px;
+  }
+  .cmp2 thead th,
+  .cmp3 thead th {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--tx);
+    border-bottom: 1px solid var(--tx);
+  }
+  .cmp2 thead th.lem,
+  .cmp3 thead th.lem {
+    background: #12140e;
+    color: var(--ok);
+    border-radius: 12px 12px 0 0;
+    border-bottom-color: #12140e;
+  }
+  .cmp2 tbody th,
+  .cmp3 tbody th {
+    font-weight: 700;
+  }
+  .cmp2 td.lem,
+  .cmp3 td.lem {
+    background: #fff;
+    border-left: 1.5px solid #12140e;
+    border-right: 1.5px solid #12140e;
+    color: var(--tx);
+  }
+  .cmp2 tbody tr:last-child td.lem,
+  .cmp3 tbody tr:last-child td.lem {
+    border-bottom: 1.5px solid #12140e;
+    border-radius: 0 0 12px 12px;
+  }
+  .mk2 .o {
+    color: var(--tx);
+  }
+  .cmp2 td.lem .mk2 .o {
+    color: #4e7a00;
+  }
+  .mk2 .t {
+    color: #9a9f93;
+  }
+  .mk2 .x {
+    color: #c25438;
+  }
+  .mk2 span {
+    font-size: 12.5px;
+  }
+  .cmp2 td.lem .mk2 span {
+    color: var(--tx);
+    font-weight: 500;
+  }
+  .legend {
+    font-size: 12.5px;
+  }
+  .usecall {
+    margin-top: 28px;
+    padding: 26px 30px;
+    border: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .uc-k {
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .usecall p {
+    font-size: 14.5px;
+  }
+  .others {
+    gap: 16px;
+  }
+  .pairhead {
+    margin: 48px 0 16px;
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .freewrap {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 56px;
+    align-items: center;
+  }
+  .itext {
+    font-size: 15.5px;
+    line-height: 2;
+    margin-bottom: 14px;
+  }
+  .motif {
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 18px 18px;
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+  }
+  .motif::before {
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.2), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
+  }
+  .faq48 {
+    margin-top: 88px;
+  }
+  @media (max-width: 1020px) {
+    .ihero,
+    .freewrap {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .isec,
+    .band + .isec,
+    .isec + .band,
+    .faq48,
+    .artcta {
+      margin-top: 56px;
+    }
+    .isec-h {
+      margin-bottom: 24px;
+    }
+    .splitcol,
+    .other {
+      padding: 24px 22px;
+    }
+    .cmp2 th,
+    .cmp2 td,
+    .cmp3 th,
+    .cmp3 td {
+      padding: 14px 12px;
+    }
+    .artcta {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      padding: 34px 22px;
+    }
+  }
+  .artcta h2 em {
+    display: inline-block;
+  }
+  /* スマホ：比較表は横に流さず収める。補完表は1行ずつ縦に積む */
+  @media (max-width: 640px) {
+    .cmp2,
+    .cmp3 {
+      min-width: 0;
+    }
+    .cmp2 {
+      table-layout: fixed;
+      font-size: 13px;
+    }
+    .cmp2 th,
+    .cmp2 td {
+      padding: 13px 4px;
+      width: auto;
+    }
+    .cmp2 thead th {
+      white-space: normal;
+      font-size: 11.5px;
+      line-height: 1.4;
+      text-align: center;
+      vertical-align: bottom;
+    }
+    .cmp2 thead th:first-child,
+    .cmp2 tbody th {
+      width: 36%;
+      padding-left: 0;
+      text-align: left;
+    }
+    .cmp2 thead th.lem {
+      border-radius: 8px 8px 0 0;
+      padding: 10px 4px;
+    }
+    .mk2 span {
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    .cmp3,
+    .cmp3 tbody,
+    .cmp3 tr,
+    .cmp3 th,
+    .cmp3 td {
+      display: block;
+      width: auto;
+    }
+    .cmp3 thead {
+      display: none;
+    }
+    .cmp3 tbody tr {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .cmp3 tbody tr:first-child {
+      border-top: 1px solid var(--tx);
+    }
+    .cmp3 tbody th,
+    .cmp3 td {
+      padding: 0;
+      border: 0;
+    }
+    .cmp3 tbody th {
+      font-size: 15.5px;
+      margin-bottom: 6px;
+      width: auto;
+    }
+    .cmp3 td.lem,
+    .cmp3 tbody tr:last-child td.lem {
+      width: auto;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid #12140e;
+      border-radius: 8px;
+    }
+    .cmp3 td.lem::before {
+      content: "Lemma との組み合わせ";
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4e7a00;
+      margin-bottom: 4px;
+    }
+  }
+  /* ---- シャープに：灰色の線と記号をやめ、墨と黄緑ではっきり分ける ---- */
+  .cmp-page {
+    --line: #d3d7cd;
+    --muted: #4a4f45;
+  }
+  .isec-h > span,
+  .faq48-h > span {
+    color: var(--tx);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .isec-h > span::before,
+  .faq48-h > span::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: var(--ok);
+    flex: none;
+  }
+  /* 最初の画面の右：墨の面に */
+  .cmppeek {
+    background: linear-gradient(172deg, #252d26, #1a201b 60%, #161b17);
+    border-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .cmppeek::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 92% -20%, rgba(168, 224, 16, 0.2), transparent 62%),
+      radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px) 0 0 / 34px 34px;
+  }
+  .cmppeek > * {
+    position: relative;
+  }
+  .cp-k {
+    color: #aab59e;
+  }
+  .cp-i {
+    color: #e8ece5;
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+  .cp-vs::before {
+    background: none;
+    color: #aab59e;
+    padding: 0;
+  }
+  .cp-lem {
+    background: var(--ok);
+    color: #12140e;
+  }
+  /* 表：Lemma の列は墨で塗る。記号は墨、該当は黄緑の丸に */
+  .cmp2 td.lem,
+  .cmp3 td.lem {
+    background: #161b17;
+    border-left-color: #161b17;
+    border-right-color: #161b17;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+    color: #eef2e8;
+  }
+  .cmp2 tbody tr:last-child td.lem,
+  .cmp3 tbody tr:last-child td.lem {
+    border-bottom-color: #161b17;
+  }
+  .cmp2 thead th.lem,
+  .cmp3 thead th.lem {
+    background: #161b17;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+  .cmp2 td.lem .mk2 span {
+    color: #eef2e8;
+  }
+  .cmp2 td.lem .mk2 .o {
+    color: transparent;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ok)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.4l3 3 6-6.6' fill='none' stroke='%2312140e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 22px no-repeat;
+    overflow: hidden;
+  }
+  .mk2 .o,
+  .mk2 .t {
+    color: var(--tx);
+  }
+  .mk2 .x {
+    color: #c25438;
+    font-weight: 700;
+  }
+  .cmp2 tbody th,
+  .cmp3 tbody th {
+    color: var(--tx);
+  }
+  .usecall,
+  .splitcol:not(.on),
+  .other {
+    border-color: var(--tx);
+  }
+  .faq48 {
+    border-color: var(--tx);
+  }
+  .faq48-l summary > i {
+    border-color: var(--tx);
+  }
+  @media (max-width: 640px) {
+    .cmp3 td.lem,
+    .cmp3 tbody tr:last-child td.lem {
+      border-color: #161b17;
+    }
+    .cmp3 td.lem::before {
+      color: var(--ok);
+    }
+  }
+  /* ---- 背景：白の上に、墨の面と同じ点の柄と黄緑の光を、上のほうだけ薄く ---- */
+  .cmp-page {
+    position: relative;
+    background: #fff;
+  }
+  .cmp-page::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 820px;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 70% at 88% 0%, rgba(168, 224, 16, 0.13), transparent 70%),
+      radial-gradient(rgba(18, 20, 14, 0.13) 1.1px, transparent 1.1px) 0 0 / 28px 28px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  }
+  .iwrap {
+    position: relative;
+    z-index: 1;
+  }
+  .splitcol:not(.on),
+  .other,
+  .usecall,
+  .faq48 {
+    background: #fff;
   }
 </style>

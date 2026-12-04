@@ -1,0 +1,294 @@
+/*
+ * look-v49：サイトの見た目の決まり（2026-12-04）
+ *
+ * - 押すところ（ボタン）は墨。黄緑のボタンは作らない。
+ * - 黄緑は、面（帯）・マーカー（見出しの下線）・印 で使う。薄い面は #f1f9d4。
+ * - 濃い面（墨）は、1画面に1つまで。証明の数・コードのように意味のある場面だけ。
+ * - 明るい地の上で、黄緑を字の色にしない。
+ * - 動きは、状態が変わったときだけ。見出しのマーカーは、画面に入ったときに1回。
+ * - ぼかした光・ずらした色の面（立体）・太い枠は使わない。面は平らな色で塗り分け、
+ *   浮かせるのは細い線とやわらかい影だけ。
+ * - サイトの絵の動き（WHY LEMMA）は、ゆっくり・跳ねない・長く止まる（1周16秒）。
+ *
+ * top-v48.css と CompareJaTemplate の <style> の上に重ねる上書きです。
+ * 方向が決まったら、もとのスタイルに畳み込みます。
+ */
+/* トップ：事例の帯は黄緑の面 */
+.top48 .cband{background:#a8e010 !important;color:#12140e !important}
+.top48 .cband b{background:#12140e !important;color:#a8e010 !important}
+.top48 .cband small{color:rgba(18,20,14,.65) !important}
+.top48 .cband a{color:#12140e !important;border-bottom-color:rgba(18,20,14,.5) !important}
+/* ヒーロー：明るい地に墨の字。黒は右の「証明の数」だけ */
+.top48 .hero{background:#f8f8f6 !important;color:#12140e !important}
+.top48 .hero:before{background:radial-gradient(46% 80% at 82% 40%,rgba(168,224,16,.30),transparent 68%) !important}
+.top48 .hero h1{color:#12140e !important}
+.top48 .hero h1 em{color:inherit !important;box-shadow:inset 0 -.46em 0 #a8e010}
+.top48 .hero>.wrap>div>p.mono{color:#4e7a00 !important}
+.top48 .hero .sub{color:#2f332b !important}.top48 .hero .sub b{color:#12140e !important}
+.top48 .hero .keep3{border-color:#d9dcd3 !important}
+.top48 .hero .keep3 div{color:#5c6156 !important;border-color:#d9dcd3 !important}.top48 .hero .keep3 b{color:#12140e !important}
+.top48 .hero .btn.lime{background:#12140e !important;color:#fff !important}
+.top48 .hero .btn.gd{background:#fff !important;color:#12140e !important;border:1px solid #12140e !important}
+.top48 .hero .rp{background:linear-gradient(172deg,#252d26,#1a201b 60%,#161b17) !important;box-shadow:0 30px 60px -30px rgba(18,20,14,.55)}
+/* SOLUTIONS：明るい灰の地 */
+.top48 .sec.sdark{background:#f3f4f1 !important}
+.top48 .sec.sdark:before,.top48 .sec.sdark:after{display:none !important}
+.top48 .sec.sdark h2{color:#12140e !important}.top48 .sec.sdark h2 em{color:inherit !important;box-shadow:inset 0 -.42em 0 #a8e010}
+.top48 .sec.sdark .lead{color:#2f332b !important}.top48 .sec.sdark .slab{color:#5c6156 !important}
+.top48 .sec.sdark .fig{box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 50px -28px rgba(18,20,14,.35) !important}
+/* いますぐ試せます：黄緑の面に白いカード */
+.top48 .sec.pdark{background:#a8e010 !important}
+.top48 .sec.pdark:before,.top48 .sec.pdark:after{display:none !important}
+.top48 .sec.pdark h2{color:#12140e !important}.top48 .sec.pdark h2 em{color:#12140e !important;box-shadow:inset 0 -.42em 0 rgba(255,255,255,.7)}
+.top48 .sec.pdark .lead,.top48 .sec.pdark .slab{color:rgba(18,20,14,.78) !important}
+/* 締めの帯：黄緑の面に墨の字 */
+.top48 .cta,.artcta{background:#a8e010 !important;color:#12140e !important}
+.top48 .cta:before,.artcta:before{display:none !important}
+.top48 .cta h2,.artcta h2{color:#12140e !important}
+.top48 .cta h2 em,.artcta h2 em{color:#12140e !important;box-shadow:inset 0 -.42em 0 rgba(255,255,255,.75) !important}
+.top48 .cta p.d,.artcta p{color:rgba(18,20,14,.8) !important}.top48 .cta .sm2,.artcta small,.artcta .sm2{color:rgba(18,20,14,.65) !important}
+.top48 .cta.ctac .ctr .btn,.cta48{background:#12140e !important;color:#fff !important}
+.top48 .cta.ctac .ctr .btn i,.cta48 i{background:#a8e010 !important;color:#12140e !important}
+.top48 .cta .ctaline i{background:#12140e !important}
+.top48 .sec.sdark .pill,.top48 .sec.sdark .soc .pill.g{background:#fff !important;color:#2f332b !important;box-shadow:0 0 0 1px rgba(18,20,14,.1)}
+.top48 .sec.sdark .more{color:#12140e !important}
+/* 比較ページ */
+.cmppeek{background:#fff !important;color:#12140e !important;box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 50px -28px rgba(18,20,14,.35)}
+.cmppeek *{color:#12140e !important;border-color:#e1e3dd !important}
+.cmppeek .cp-lem{background:#a8e010 !important}
+.splitcol.on{background:#a8e010 !important;color:#12140e !important}
+.splitcol.on *{color:#12140e !important}
+.cmp2 thead th.lem,.cmp3 thead th.lem{background:#a8e010 !important;color:#12140e !important}
+.cmp2 td.lem,.cmp3 td.lem{background:#f1f9d4 !important;color:#12140e !important;border-color:#dfeab5 !important}
+.cmp2 td.lem *,.cmp3 td.lem *{color:#12140e !important}
+.cmp2 td.lem .o{background:#12140e !important;color:#a8e010 !important}
+.top48 .sec.sdark .soc .more{background:#12140e !important;color:#fff !important;box-shadow:none !important}
+.top48 .sec.sdark .soc .more:hover{box-shadow:0 10px 24px -12px rgba(18,20,14,.6) !important}
+.top48 .sec.sdark .soc .more i{background:#a8e010 !important;color:#12140e !important}
+.top48 .sec.sdark .sot .slab .n{color:#12140e !important;box-shadow:inset 0 -.3em 0 #a8e010}
+.top48 .sec.sdark .mix small{color:#5c6156 !important}.top48 .sec.sdark .mix i{color:#8f9a86 !important}
+.top48 .sec.sdark .mix b{color:#12140e !important;background:#fff !important;border-color:#12140e !important}
+/* ソリューション：白いカードで浮かせ、絵の面は薄い黄緑、見出しにマーカー */
+.top48 .sec.sdark{background:radial-gradient(50% 60% at 50% 0%,rgba(168,224,16,.16),transparent 70%),#f3f4f1 !important}
+.top48 .sec.sdark .soc{background:#fff !important;border:0 !important;box-shadow:0 0 0 1px rgba(18,20,14,.08),0 30px 60px -34px rgba(18,20,14,.4) !important;transition:transform .2s,box-shadow .2s}
+.top48 .sec.sdark .soc:hover{background:#fff !important;transform:translateY(-3px);box-shadow:0 0 0 1.5px #12140e,0 36px 70px -34px rgba(18,20,14,.5) !important}
+.top48 .sec.sdark .soc:before{height:6px !important;background:#a8e010 !important}
+.top48 .sec.sdark .soc .fig{background-color:#f1f9d4 !important;box-shadow:none !important;border-bottom:1px solid #e1e3dd !important}
+.top48 .sec.sdark .soc .sot{border-top:0}
+.top48 .sec.sdark .soc .sot .slab{color:#2f332b !important}
+.top48 .sec.sdark .soc .sot .slab b.n{font-size:44px !important;box-shadow:inset 0 -.28em 0 #a8e010 !important}
+.top48 .sec.sdark .soc .sot h2 em{box-shadow:inset 0 -.42em 0 #a8e010 !important;color:#12140e !important}
+.top48 .sec.sdark .soc .sot .lead{color:#2f332b !important}
+.top48 .sec.sdark .soc .mix{padding-top:16px;margin-top:18px !important;border-top:1px dashed #d9dcd3}
+.top48 .sec.pdark .pd .pg u.pri{background:#12140e !important;color:#fff !important}
+.top48 .sec.pdark .pd .pg u.pri s{background:#a8e010 !important;color:#12140e !important}
+/* 動き：見出しのマーカーを左から引く／押せるものの返事 */
+.top48 h2 em,.top48 .hero h1 em,.artcta h2 em,.top48 .sec.sdark .soc .sot h2 em,.top48 .cta h2 em,.top48 .sec.pdark h2 em{box-shadow:none !important;background:linear-gradient(#a8e010,#a8e010) no-repeat 0 100%/100% .42em;transition:background-size 420ms cubic-bezier(.2,.8,.2,1) 200ms}
+.top48 .cta h2 em,.artcta h2 em,.top48 .sec.pdark h2 em{background-image:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.75))}
+.mk-js h1:not(.mk-in) em,.mk-js h2:not(.mk-in) em{background-size:0% .42em !important}
+.top48 .more i,.top48 .cta .btn i,.cta48 i,.top48 .pd .pg u.pri s{transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+.top48 .more:hover i,.top48 .cta .btn:hover i,.cta48:hover i,.top48 .pd a:hover .pg u.pri s{transform:translateX(3px)}
+.top48 .more:active,.top48 .btn:active,.cta48:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.top48 em,.artcta em{transition:none !important;background-size:100% .42em !important}}
+/* ===== 通しの見直し（12/4） ===== */
+/* 黄緑の濃い面は、事例の帯と締めの帯だけ。「いますぐ試せます」は薄い黄緑に */
+.top48 .sec.pdark{background:#f1f9d4 !important}
+.top48 .sec.pdark h2 em{background-image:linear-gradient(#a8e010,#a8e010) !important}
+.top48 .sec.pdark .lead{color:#2f332b !important}.top48 .sec.pdark .slab{color:#5c6156 !important}
+.top48 .sec.pdark .pd>a,.top48 .sec.pdark .pd>div{box-shadow:0 0 0 1px rgba(18,20,14,.08),0 24px 44px -30px rgba(18,20,14,.4) !important;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.top48 .sec.pdark .pd>a:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px #12140e,0 30px 50px -30px rgba(18,20,14,.5) !important}
+/* API の節：黒は コード だけ。見出しの帯は黄緑の面に */
+.top48 .give3{background:#a8e010 !important}
+.top48 .give3 small{color:rgba(18,20,14,.7) !important}.top48 .give3 b{color:#12140e !important}.top48 .give3 span{color:rgba(18,20,14,.8) !important}
+.top48 .use2 a{background:#12140e !important;color:#fff !important}
+/* 明るい地の上で、黄緑の字を使わない */
+.top48 .hero>.wrap>div>p.mono{color:#4e7a00 !important}
+
+/* ===== 12/4 夕：くっきり（立体なし）。上の指定に重ねる ===== */
+/* くっきり（立体なし）：ぼかした光をやめ、平らな面で塗り分ける。浮かせるのは細い線とやわらかい影だけ */
+.top48{--hair:rgba(18,20,14,.14);--lift:0 1px 2px rgba(18,20,14,.05),0 22px 44px -28px rgba(18,20,14,.38);--lift2:0 1px 2px rgba(18,20,14,.06),0 34px 60px -30px rgba(18,20,14,.5);--slow:cubic-bezier(.16,1,.3,1)}
+.top48 .hero:before,.top48 .sec.sdark:before,.top48 .sec.sdark:after,.top48 .sec.pdark:before,.top48 .cta:before{display:none !important}
+.top48 .hero{background:#f8f8f6 !important;border-bottom:1px solid var(--hair)}
+.top48 .hero .rp{background:#12140e !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 4px rgba(18,20,14,.2),0 50px 90px -44px rgba(18,20,14,.7) !important}
+.top48 .sec.sdark{background:#f3f4f1 !important;border-top:0 !important;border-bottom:1px solid var(--hair)}
+.top48 .sec.sdark .soc{box-shadow:0 0 0 1px var(--hair),var(--lift) !important;transition:transform .5s var(--slow),box-shadow .5s var(--slow) !important}
+.top48 .sec.sdark .soc:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(18,20,14,.3),var(--lift2) !important}
+.top48 .sec.sdark .soc .fig{background-color:#e4f5a8 !important;border-bottom:1px solid var(--hair) !important}
+.top48 .sec.sdark .pill,.top48 .sec.sdark .soc .pill.g{background:#f3f4f1 !important;color:#12140e !important;box-shadow:0 0 0 1px var(--hair) !important;font-weight:500}
+/* ソリューション：絵は薄い黄緑のまま。名前（なりすまし対策／持たないデータ基盤）を、カードの上の墨の帯に */
+.top48 .sec.sdark .soc:before{display:none !important}
+.top48 .sec.sdark .soc{position:relative !important}
+.top48 .sec.sdark .soc .fig{margin-top:60px !important}
+.top48 .sec.sdark .soc .sot .slab{position:absolute !important;left:0;right:0;top:0;height:60px;margin:0 !important;padding:0 28px !important;background:#12140e !important;color:#fff !important;display:flex !important;align-items:center !important;gap:14px !important;font-size:17px !important;font-weight:700 !important;letter-spacing:.02em !important}
+.top48 .sec.sdark .soc .sot .slab b.n{font-size:26px !important;color:#a8e010 !important;box-shadow:none !important;line-height:1 !important}
+.top48 .sec.sdark .soc .sot h2{margin-top:0 !important}
+/* いますぐ試せます：黄緑の濃い面 */
+.top48 .sec.pdark{background:#a8e010 !important}
+.top48 .sec.pdark h2 em{background-image:linear-gradient(#fff,#fff) !important}
+.top48 .sec.pdark .lead{color:#12140e !important}.top48 .sec.pdark .slab{color:rgba(18,20,14,.75) !important}
+.top48 .sec.pdark .pd>a,.top48 .sec.pdark .pd>div{box-shadow:0 1px 2px rgba(18,20,14,.1),0 24px 40px -28px rgba(18,20,14,.55) !important;transition:transform .5s var(--slow),box-shadow .5s var(--slow) !important}
+.top48 .sec.pdark .pd>a:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(18,20,14,.1),0 36px 54px -28px rgba(18,20,14,.65) !important}
+.top48 .cta h2 em{background-image:linear-gradient(#fff,#fff) !important}
+/* 見出しのマーカー：ゆっくり引く */
+.top48 h2 em,.top48 .hero h1 em{transition:background-size 1100ms var(--slow) 250ms !important}
+/* WHY LEMMA：1周 16秒。跳ねず、ゆっくり現れて、長く止まる */
+.top48 .vf3>div{box-shadow:0 0 0 1px var(--hair),var(--lift) !important}
+.top48 .vf3 .bd{animation:lkBadge 16s var(--slow) infinite !important;transform-origin:46px 44px}
+.top48 .vf3 .ck{animation:lkDraw 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(1) em{animation:lkE1 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(2) em{animation:lkE2 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(3) em{animation:lkE3 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(2) .tk b{animation:lkF2 16s var(--slow) infinite !important}
+.top48 .chk3>div:nth-child(3) .tk b{animation:lkF3 16s var(--slow) infinite !important}
+.top48 .vf3 .verf .chip{animation:lkChip 16s var(--slow) infinite !important}
+.top48 .vf3 .ver.cur{animation:lkGlow 8s ease-in-out infinite !important}
+@keyframes lkBadge{0%,3%{opacity:0;transform:scale(.9)}14%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkDraw{0%,12%{stroke-dashoffset:1}24%,94%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes lkE1{0%,26%{opacity:0;transform:scale(.9)}34%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkF2{0%,32%{width:0;opacity:1}50%,94%{width:var(--w);opacity:1}100%{width:var(--w);opacity:0}}
+@keyframes lkE2{0%,48%{opacity:0;transform:scale(.9)}56%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkF3{0%,50%{width:0;opacity:1}68%,94%{width:var(--w);opacity:1}100%{width:var(--w);opacity:0}}
+@keyframes lkE3{0%,66%{opacity:0;transform:scale(.9)}74%,94%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes lkChip{0%,74%{opacity:0;transform:translateY(4px)}84%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes lkGlow{0%,100%{box-shadow:0 0 0 3px rgba(168,224,16,.28),0 8px 18px rgba(24,36,26,.08)}50%{box-shadow:0 0 0 8px rgba(168,224,16,.12),0 14px 26px rgba(24,36,26,.12)}}
+@media (prefers-reduced-motion:reduce){.top48 .vf3 *,.top48 .chk3 *{animation:none !important}}
+
+/* ===== いますぐ試せます：開発者は Seal のログインから・作らない方は CLUBS ===== */
+.top48 .try2{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-top:28px}
+.top48 .try2 .lane{background:#fff;border-radius:12px;text-decoration:none;color:#12140e;box-shadow:0 1px 2px rgba(18,20,14,.1),0 24px 40px -28px rgba(18,20,14,.55);transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s cubic-bezier(.16,1,.3,1);display:block}
+.top48 .try2 .lane:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(18,20,14,.1),0 36px 54px -28px rgba(18,20,14,.65)}
+.top48 .try2 .dev{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding:30px 30px 30px 34px;align-items:center}
+.top48 .try2 small{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#5c6156}
+.top48 .try2 .lane>b,.top48 .try2 .lt>b{display:block;font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.4;margin:6px 0 10px}
+.top48 .try2 p{font-size:14.5px;line-height:1.9;color:#2f332b;margin:0 0 20px}
+.top48 .try2 .go2{display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 8px 0 24px;border-radius:6px;background:#12140e;color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.top48 .try2 .go2 s{text-decoration:none;width:38px;height:38px;border-radius:50%;background:#a8e010;color:#12140e;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.top48 .try2 .dev:hover .go2 s{transform:translateX(3px)}
+.top48 .try2 em{display:block;font-style:normal;font-size:12px;color:#5c6156;margin-top:12px}
+.top48 .try2 .seal2{background:#12140e;color:#f4f7ef;border-radius:10px;padding:16px 18px;box-shadow:0 30px 50px -30px rgba(18,20,14,.7)}
+.top48 .seal2 .s2h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.top48 .seal2 code{font-family:var(--mono);font-size:10.5px;color:#a8e010;font-weight:400}
+.top48 .seal2 ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:2px}
+.top48 .seal2 li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:8px 0;font-size:13px}
+.top48 .seal2 li i{font-style:normal;font-family:var(--mono);font-size:11px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.3)}
+.top48 .seal2 li.d i{background:#a8e010;color:#12140e;border-color:#a8e010}.top48 .seal2 li.n b{color:#a8e010}
+.top48 .seal2 li b{font-weight:700}.top48 .seal2 li span{font-size:11.5px;color:rgba(255,255,255,.55)}
+.top48 .seal2 .s2f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.top48 .seal2 .s2f small{display:block;color:rgba(255,255,255,.5);font-size:10px}.top48 .seal2 .s2f b{font-size:13px}.top48 .seal2 .s2f b span{color:rgba(255,255,255,.35);letter-spacing:.1em;font-weight:400}
+.top48 .try2 .cl{padding:30px 28px;display:flex;flex-direction:column}
+.top48 .try2 .cl>b{font-size:21px}.top48 .try2 .cl p{font-size:13.5px}
+.top48 .try2 .lk2{margin-top:auto;font-weight:700;text-decoration:none;border-bottom:2px solid #a8e010;align-self:flex-start;padding-bottom:3px;font-size:14px}
+.top48 .try2m{margin:18px 0 0;font-size:13px;color:rgba(18,20,14,.75)}.top48 .try2m a{color:#12140e;font-weight:700;margin-left:10px}
+@media (max-width:860px){.top48 .try2,.top48 .try2 .dev{grid-template-columns:1fr}.top48 .try2 .dev{padding:24px 20px}}
+
+.top48 .try2{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);align-items:stretch}
+.top48 .try2 .lane{margin:0 !important;align-self:stretch}
+.top48 .try2 .dev{grid-template-columns:minmax(0,1fr) 320px;gap:32px}
+.top48 .try2 .lt>b{font-size:25px;white-space:nowrap}
+.top48 .try2 .go2{white-space:nowrap}
+.top48 .try2 em{white-space:normal}
+@media (max-width:860px){.top48 .try2 .lt>b,.top48 .try2 em{white-space:normal}}
+
+/* ===== 子ページ（.uc48）：トップと同じ決まり ===== */
+.uc48{--hair:rgba(18,20,14,.14);--slow:cubic-bezier(.16,1,.3,1)}
+/* ヒーロー：明るい平らな地に墨の字。ぼかした光は使わない */
+.uc48 .uh{background:#f8f8f6 !important;color:#12140e !important;border-bottom:1px solid var(--hair)}
+.uc48 .uh:before{display:none !important}
+.uc48 .uh h1{color:#12140e !important}
+.uc48 .uh h1 em{color:inherit !important;font-style:normal;background:linear-gradient(#a8e010,#a8e010) no-repeat 0 100%/100% .42em;transition:background-size 1100ms var(--slow) 250ms}
+.mk-js .uc48 h1:not(.mk-in) em{background-size:0% .42em !important}
+.uc48 .uh .ucn{color:#12140e !important;font-weight:700}.uc48 .uh .ucn a{color:#5c6156 !important;font-weight:400}
+.uc48 .uh .ld{color:#2f332b !important}
+.uc48 .uh .mix small{color:#5c6156 !important}.uc48 .uh .mix i{color:#8f9a86 !important}
+.uc48 .uh .mix b{background:#fff !important;border-color:#12140e !important;color:#12140e !important}
+.uc48 .uh .row .gh{color:#12140e !important;border-bottom-color:#a8e010 !important}
+.uc48 .uh .fig{background-color:#e4f5a8 !important;box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(18,20,14,.05),0 34px 60px -30px rgba(18,20,14,.5) !important}
+/* 押すところは墨 */
+.uc48 .btn.lime,.uc48 .use2 a,.uc48 .pd .pg u.pri,.uc48 .ask .btn{background:#12140e !important;color:#fff !important}
+.uc48 .btn.lime{transition:transform .12s var(--slow)}.uc48 .btn.lime:active{transform:scale(.97)}
+/* 相談の帯：黄緑の面に墨の字 */
+.uc48 .askb{background:#a8e010 !important;color:#12140e !important}
+.uc48 .askb b{color:#12140e !important}.uc48 .askb span{color:rgba(18,20,14,.8) !important}
+/* カード：細い線とやわらかい影 */
+.uc48 .p3>div{box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(18,20,14,.05),0 22px 44px -28px rgba(18,20,14,.38)}
+
+/* ===== 子ページ：ヒーローは墨・下の節も強める（12/4 夕。上の子ページの指定に重ねる） ===== */
+/* 子ページのヒーロー：墨の平らな面に白い字。製品のページは印象を強く */
+.uc48 .uh{background:#12140e !important;color:#fff !important;border-bottom:0 !important}
+.uc48 .uh h1{color:#fff !important;font-size:clamp(32px,3.6vw,46px) !important;line-height:1.3 !important}
+.uc48 .uh h1 em{color:#fff !important;background-image:linear-gradient(#a8e010,#a8e010) !important;background-size:100% .2em;background-position:0 96%}
+.mk-js .uc48 h1:not(.mk-in) em{background-size:0% .2em !important}.uc48 .uh h1.mk-in em,.uc48 .uh h1 em{background-size:100% .2em}
+.uc48 .uh .ucn{color:#a8e010 !important;font-weight:700}.uc48 .uh .ucn a{color:rgba(255,255,255,.6) !important}
+.uc48 .uh .ld{color:rgba(255,255,255,.82) !important;font-size:16px !important}
+.uc48 .uh .mix small{color:rgba(255,255,255,.6) !important}.uc48 .uh .mix i{color:rgba(255,255,255,.4) !important}
+.uc48 .uh .mix b{background:transparent !important;border-color:rgba(255,255,255,.55) !important;color:#fff !important}
+.uc48 .uh .btn.lime{background:#a8e010 !important;color:#12140e !important}
+.uc48 .uh .row .gh{color:#fff !important;border-bottom-color:#a8e010 !important}
+.uc48 .uh .fig{background-color:#e4f5a8 !important;box-shadow:0 40px 80px -30px rgba(0,0,0,.8) !important}
+/* 絵に光を当てる：後ろに黄緑の光、箱に細い縁、下の帯は地と色を分ける */
+.uc48 .uh:before{display:block !important;background:radial-gradient(38% 72% at 76% 50%,rgba(168,224,16,.22),transparent 70%) !important}
+.uc48 .uh .fig{background-color:#eaf8b4 !important;border-radius:10px !important;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 110px -6px rgba(168,224,16,.5),0 40px 80px -30px rgba(0,0,0,.85) !important}
+.uc48 .uh .fig .apil{background:#262d27 !important;border-top:1px solid rgba(255,255,255,.14) !important;color:#e8ece5 !important}
+.uc48 .uh .fig .pc.bk{box-shadow:0 18px 36px -18px rgba(18,20,14,.55) !important}
+.uc48 .uh .fig .pc.fr,.uc48 .uh .fig .pc.nt{box-shadow:0 0 0 1px rgba(18,20,14,.08),0 22px 40px -18px rgba(18,20,14,.45) !important}
+/* ヒーローの下も印象を続ける */
+.uc48 .sec h2{font-size:clamp(28px,3vw,40px) !important;line-height:1.4 !important}
+/* 証明で示せること：薄い黄緑の面に白いカード。絵は墨の面に白い線と黄緑の印 */
+.uc48 .sec.p3s{background:#f1f9d4 !important;border-top:0 !important;padding:72px 0 76px !important}
+.uc48 .p3{gap:18px !important;margin-top:34px !important}
+.uc48 .p3>div{padding:0 0 26px !important;border:0 !important;border-radius:12px !important;overflow:hidden;gap:20px !important;box-shadow:0 1px 2px rgba(18,20,14,.06),0 26px 48px -28px rgba(18,20,14,.45) !important;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s cubic-bezier(.16,1,.3,1)}
+.uc48 .p3>div:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(18,20,14,.06),0 38px 60px -28px rgba(18,20,14,.55) !important}
+.uc48 .p3 i{height:132px !important;border-radius:0 !important;background-color:#12140e !important;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) !important;display:flex;align-items:center;justify-content:center}
+.uc48 .p3 i svg{width:68px !important;height:68px !important;filter:drop-shadow(0 0 14px rgba(168,224,16,.45))}
+.uc48 .p3 i svg>*[fill="none"]{stroke:#fff}
+.uc48 .p3 i svg>*[fill="#a8e010"]{stroke:#12140e}
+.uc48 .p3 i svg>*[fill="#a8e010"]~*{stroke:#12140e}
+.uc48 .p3 span{padding:0 24px}
+.uc48 .p3 small{font-family:var(--serif) !important;font-size:30px !important;line-height:1 !important;color:#12140e !important;align-self:flex-start;box-shadow:inset 0 -.3em 0 #a8e010;margin-bottom:10px}
+.uc48 .p3 b{font-size:19px !important}
+.uc48 .p3 em{color:#2f332b !important;font-size:14px !important}
+/* API の構成：コードと Lemma の箱に、光を1つ */
+.uc48 .sec.apis{padding:84px 0 88px !important}
+.uc48 .apis .flowx div{box-shadow:0 1px 2px rgba(18,20,14,.05),0 16px 30px -22px rgba(18,20,14,.35)}
+.uc48 .apis .flowx div.lm{box-shadow:0 0 0 1px #a8e010,0 0 40px -8px rgba(168,224,16,.7) !important}
+.uc48 .apis .term{box-shadow:0 0 0 1px rgba(18,20,14,.9),0 40px 70px -34px rgba(18,20,14,.7) !important;border-radius:12px !important}
+.uc48 .apis .spc{border-top:3px solid #12140e !important}
+.uc48 .apis .spc small{color:#12140e !important;font-weight:700}
+
+/* ===== トップ：売り物と協業につながる3か所を強める（12/4 夕） ===== */
+/* 1 導入事例：墨の面に白い字。絵の後ろに黄緑の光 */
+.top48 .sec.cs2{background:#12140e !important;padding:96px 0 !important;position:relative;border-top:0 !important}
+.top48 .sec.cs2:before{content:"";position:absolute;inset:0;background:radial-gradient(36% 70% at 76% 50%,rgba(168,224,16,.22),transparent 70%);pointer-events:none}
+.top48 .sec.cs2 .wrap{position:relative}
+.top48 .cs2g{background:transparent !important;border:0 !important;padding:0 !important;max-width:none !important;grid-template-columns:minmax(0,1fr) minmax(0,440px) !important;gap:64px !important}
+.top48 .sec.cs2 .cfig{min-width:0;max-width:100%}.top48 .sec.cs2 .cs2g>div{min-width:0}
+.top48 .cs2g:before{display:none !important}
+.top48 .cs2k b{background:#a8e010 !important;color:#12140e !important;font-size:13px !important}
+.top48 .cs2k small{color:#fff !important;font-size:17px !important}
+.top48 .sec.cs2 h3{color:#fff !important;font-size:clamp(28px,3.1vw,42px) !important;line-height:1.4 !important}
+.top48 .cs2p{color:rgba(255,255,255,.8) !important;font-size:16px !important}
+.top48 .cs2c li{color:#fff !important;font-size:15.5px !important}
+.top48 .cs2f{border-top-color:rgba(255,255,255,.2) !important;margin-top:28px !important}
+.top48 .cs2f div{color:rgba(255,255,255,.6) !important;border-right-color:rgba(255,255,255,.2) !important;font-size:12.5px !important}
+.top48 .cs2f b{color:#fff !important;font-size:20px !important;font-family:var(--serif);margin-top:4px}
+.top48 .cs2l a{background:#a8e010 !important;color:#12140e !important}
+.top48 .sec.cs2 .cfig{background-color:#eaf8b4 !important;border-radius:10px !important;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 110px -6px rgba(168,224,16,.5),0 40px 80px -30px rgba(0,0,0,.85) !important}
+.top48 .sec.cs2 .cfig .apil{background:#262d27 !important;border-top:1px solid rgba(255,255,255,.14) !important}
+@media (max-width:860px){.top48 .cs2g{grid-template-columns:1fr !important;gap:32px !important}.top48 .sec.cs2{padding:56px 0 !important}}
+/* 2 ソリューション：節の地を薄い黄緑に */
+.top48 .sec.sdark{background:#f1f9d4 !important;border-bottom:0 !important}
+.top48 .sec.sdark .soc{box-shadow:0 1px 2px rgba(18,20,14,.06),0 30px 54px -30px rgba(18,20,14,.5) !important}
+.top48 .sec.sdark>.wrap>h2{font-size:clamp(30px,3.4vw,46px) !important}
+/* 3 はじめ方：1枚目（パッケージで導入）を主役に */
+.top48 .hs{grid-template-columns:1.5fr 1fr 1fr !important}
+.top48 .hs a:first-child{background:#12140e !important;color:#fff !important;border-color:#12140e !important;padding:34px 32px 30px !important;box-shadow:0 34px 60px -34px rgba(18,20,14,.7)}
+.top48 .hs a:first-child:before{width:100% !important;height:5px !important}
+.top48 .hs a:first-child small{color:#a8e010 !important}
+.top48 .hs a:first-child b{font-size:24px !important;line-height:1.45 !important;color:#fff}
+.top48 .hs a:first-child span{color:rgba(255,255,255,.8) !important;font-size:14.5px !important}
+.top48 .hs a:first-child i{background:#a8e010;color:#12140e;border:0 !important;border-radius:6px;padding:13px 20px !important;margin-top:14px !important}
+@media (max-width:860px){.top48 .hs{grid-template-columns:1fr !important}}
+
+/* ヒーローの「ゼロ知識証明」は、ドキュメントの説明へのリンク */
+.top48 .hero .sub a.zk{color:#12140e !important;text-decoration:none;border-bottom:2px solid #a8e010;padding-bottom:1px}
+.top48 .hero .sub a.zk:hover{background:#f1f9d4}
