@@ -307,3 +307,9 @@
 .top48 .vc .wrap{grid-template-columns:minmax(0,1fr) auto auto !important}
 .top48 .vc .rec span{white-space:nowrap}
 @media(max-width:900px){.top48 .vc .wrap{grid-template-columns:minmax(0,1fr) !important}}
+/* 帯の記録は、墨の1枚にまとめる（名前・指紋・印を分けて見せない） */
+.top48 .vc .rec{grid-template-columns:auto minmax(0,1fr) auto !important;gap:12px !important;padding:0 8px 0 16px !important;background:#12140e !important;box-shadow:0 14px 26px -18px rgba(18,20,14,.55) !important}
+.top48 .vc .rec i.lb{padding:0 !important;color:rgba(255,255,255,.7) !important;font-weight:500 !important}
+.top48 .vc .rec span{padding:0 !important;background:none !important;color:#fff !important;font-size:12.5px !important}
+@media(max-width:900px){.top48 .vc .rec i.lb{display:block !important}}
+@media(max-width:900px){.top48 .vc .rec #t48-vn{display:none}}
