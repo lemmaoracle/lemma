@@ -2,8 +2,9 @@
  * Prover input + real-proof tests for the script path
  * (`scripts/prove-account-change.ts`).
  *
- * The pure cases pin the gate/bundle cross-checks and the 18-signal
- * layout; the proving case runs only when the circuit is built (same
+ * The pure cases pin the gate/bundle cross-checks and the 16-signal
+ * v1.1 layout (4 outputs + 12 public inputs; account fingerprints are no
+ * longer public — issue #1244); the proving case runs only when the circuit is built (same
  * skip guard as the circuit suite) and checks that a proof made from
  * the committed demo bundle verifies against the built vkey.
  */
@@ -12,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { groth16 } from "snarkjs";
 import { poseidon1 } from "poseidon-lite";
+import { oldAccountAtRestOf } from "../src/derivations.js";
 import {
   SIGNAL,
   SIGNALS_LENGTH,
@@ -35,6 +37,7 @@ const bundle = JSON.parse(
   fs.readFileSync(path.join(PKG_ROOT, "demo-vendor.example.json"), "utf8"),
 ) as DemoVendorBundle;
 
+const NONCE = 4676n;
 const RECEIVED_AT = 1795000000;
 const ISSUED_AT = 1795000100;
 const EXPIRES_AT = 1795100000;
@@ -59,7 +62,17 @@ const gate = (over: Partial<GateCardView> = {}): GateCardView => ({
   challengeExpiresAt: EXPIRES_AT,
   isFirst: 0,
   oldAccountHash: bundle.oldAccountHash,
+  /* v1.1: the gate's per-request nonce and the gate-fixed old-account binding
+     (Poseidon3(1104, oldAccountHash, r)). */
+  bindingSalt: String(NONCE),
   ...over,
+  /* v1.1: first registration fixes 0; an account change binds the registered
+     old account with the nonce. Computed after `...over` so an isFirst
+     override stays consistent. */
+  oldAccountAtRest:
+    (over.isFirst ?? 0) === 1
+      ? "0"
+      : oldAccountAtRestOf(BigInt(bundle.oldAccountHash), NONCE).toString(),
 });
 
 const account = {
@@ -96,6 +109,8 @@ describe("gateViewOf", () => {
           challengeIssuedAt: ISSUED_AT,
           challengeExpiresAt: EXPIRES_AT,
           isFirst: 0,
+          bindingSalt: "42",
+          oldAccountAtRest: "7",
         },
       },
     });
@@ -129,24 +144,33 @@ describe("displayedRefOf（提出ページの照合番号と同じ）", () => {
 });
 
 describe("buildProverInput", () => {
-  it("18本の信号を契約の並びで作り、bundle の導出と一致する", () => {
+  it("16本の信号を契約の並びで作り、bundle の導出と一致する", () => {
     const out = build();
     expect(out.expectedPublicSignals).toHaveLength(SIGNALS_LENGTH);
+    expect(SIGNALS_LENGTH).toBe(16);
     expect(out.expectedPublicSignals[SIGNAL.registryRoot]).toBe(bundle.registryRoot);
     expect(out.expectedPublicSignals[SIGNAL.vendorId]).toBe(bundle.vendorId);
     expect(out.expectedPublicSignals[SIGNAL.requiredRoleHash]).toBe(bundle.requiredRoleHash);
-    expect(out.expectedPublicSignals[SIGNAL.oldAccountHash]).toBe(bundle.oldAccountHash);
     expect(out.expectedPublicSignals[SIGNAL.isFirst]).toBe("0");
-    expect(BigInt(out.expectedPublicSignals[SIGNAL.newAccountHash]!)).not.toBe(0n);
+    expect(BigInt(out.expectedPublicSignals[SIGNAL.auditRef]!)).not.toBe(0n);
     expect(BigInt(out.expectedPublicSignals[SIGNAL.nullifier]!)).not.toBe(0n);
-    expect(out.expectedPublicSignals[SIGNAL.bankEvidenceHash]).toBe(
-      out.derivation.bankEvidenceHash,
+    /* v1.1: the old-account binding is public, the raw fingerprint is not. */
+    expect(out.expectedPublicSignals[SIGNAL.oldAccountAtRest]).toBe(
+      oldAccountAtRestOf(BigInt(bundle.oldAccountHash), NONCE).toString(),
     );
-    /* witness の口座は新しい口座そのもの（gate の newAccountHash に入る）。 */
+    expect(out.expectedPublicSignals).not.toContain(bundle.oldAccountHash);
+    /* auditRef recomputes from plaintext + nonce. */
+    expect(out.derivation.auditRef).toBe(out.expectedPublicSignals[SIGNAL.auditRef]);
+    /* The witness still carries the private account fields and the nonce. */
     expect(out.input.accountNumber).toBe("7654321");
-    expect(out.input.newAccountHash).toBe(out.expectedPublicSignals[SIGNAL.newAccountHash]);
-    /* holder の束ね（新しい口座も登録された法定名） */
+    expect(out.input.bindingSalt).toBe(String(NONCE));
     expect(out.input.holderNameHash).toBe(out.derivation.legalNameHash);
+  });
+
+  it("first registration binds nothing (oldAccountAtRest = 0)", () => {
+    const out = build({ isFirst: 1 });
+    expect(out.expectedPublicSignals[SIGNAL.isFirst]).toBe("1");
+    expect(out.expectedPublicSignals[SIGNAL.oldAccountAtRest]).toBe("0");
   });
 
   it("照合番号を既定の証跡にする（ページと同じ対応）", () => {
@@ -195,8 +219,12 @@ describe("buildProverInput", () => {
     ).toThrow(/does not match the gate's requiredRoleHash/);
   });
 
-  it("isFirst が口座の有無と食い違えば止まる", () => {
-    expect(() => build({ isFirst: 1 })).toThrow(/isFirst/);
+  it("isFirst はゲートの宣言（v1.1: 公開の oldAccountHash を照らさない）", () => {
+    /* v1.1 では isFirst はゲートが決める（旧口座の束縛 oldAccountAtRest で縛る）。
+       ここでは依頼の isFirst がそのまま信号に載り、縛りは回路が確かめる。 */
+    const out = build({ isFirst: 1 });
+    expect(out.expectedPublicSignals[SIGNAL.isFirst]).toBe("1");
+    expect(out.expectedPublicSignals[SIGNAL.oldAccountAtRest]).toBe("0");
   });
 
   it("第三者名義の口座は作れない（holder binding）", () => {
@@ -241,7 +269,7 @@ describe.runIf(circuitBuilt)("real proof (built circuit)", () => {
     expect(await groth16.verify(vkey, publicSignals, proof)).toBe(true);
 
     /* 信号を1本崩すと通らない（照合の前提）。 */
-    for (const i of [SIGNAL.audienceHash, SIGNAL.requestDigest, SIGNAL.bankEvidenceHash]) {
+    for (const i of [SIGNAL.audienceHash, SIGNAL.oldAccountAtRest, SIGNAL.auditRef]) {
       const tampered = [...publicSignals];
       tampered[i] = (BigInt(tampered[i] as string) + 1n).toString();
       expect(await groth16.verify(vkey, tampered, proof)).toBe(false);

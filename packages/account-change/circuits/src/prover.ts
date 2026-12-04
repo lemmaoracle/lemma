@@ -9,7 +9,7 @@
  *   - the vendor's new bank account,
  *   - the bank-side evidence text,
  *
- * into the witness the circuit expects, and pins the 18 public signals
+ * into the witness the circuit expects, and pins the 16 public signals (v1.1)
  * the gate will compare. The derivations below mirror
  * `circuits/src/account-change.circom` and are the same ones
  * `circuits/test/account-change.test.ts` uses, so the script and the
@@ -21,34 +21,40 @@
  * without the circuit build.
  */
 import { createHash } from "node:crypto";
-import { poseidon1, poseidon2, poseidon4, poseidon5 } from "poseidon-lite";
-import { accountHashOf, credentialCommitmentOf, type CredentialSpec } from "./derivations.js";
+import { poseidon1, poseidon2, poseidon3, poseidon4 } from "poseidon-lite";
+import {
+  accountHashOf,
+  auditRefOf,
+  credentialCommitmentOf,
+  oldAccountAtRestOf,
+  requestBindingOf,
+  type CredentialSpec,
+} from "./derivations.js";
 
 export const CIRCUIT_ID = "account-change-v1";
 
-/** Public-signal positions (README「Public signal order (18 signals)」). */
+/** Public-signal positions (README「Public signal order (16 signals, v1.1)」). */
 export const SIGNAL = {
   contextHash: 0,
   attestationCommitment: 1,
-  nullifier: 2,
-  registryRoot: 3,
-  credentialCommitment: 4,
-  requiredRoleHash: 5,
-  vendorId: 6,
-  oldAccountHash: 7,
-  newAccountHash: 8,
+  auditRef: 2,
+  nullifier: 3,
+  registryRoot: 4,
+  credentialCommitment: 5,
+  requiredRoleHash: 6,
+  vendorId: 7,
+  oldAccountAtRest: 8,
   isFirst: 9,
   audienceHash: 10,
-  requestDigest: 11,
-  requestReceivedAt: 12,
-  challengeId: 13,
-  challengeIssuedAt: 14,
-  challengeExpiresAt: 15,
-  policyHash: 16,
-  bankEvidenceHash: 17,
+  requestReceivedAt: 11,
+  challengeId: 12,
+  challengeIssuedAt: 13,
+  challengeExpiresAt: 14,
+  policyHash: 15,
 } as const;
 
-export const SIGNALS_LENGTH = 18;
+/** v1.1 (issue #1244): 4 outputs + 12 public inputs = 16 signals (was 18 in v1). */
+export const SIGNALS_LENGTH = 16;
 
 /** Context branch tags (v1 assignments). */
 const CONTEXT_DOMAIN_A = 1102n;
@@ -103,6 +109,14 @@ export interface GateCardView {
   challengeIssuedAt: number;
   challengeExpiresAt: number;
   isFirst: 0 | 1;
+  /**
+   * v1.1 (issue #1244): the per-request nonce, issued and kept by the gate's
+   * own request record. Handed to the prover to open the account bindings but
+   * NEVER a public signal. Required.
+   */
+  bindingSalt: string;
+  /** Gate-fixed old-account binding `Poseidon3(1104, oldAccountHash, r)`. */
+  oldAccountAtRest: string;
   /** Present on the raw gate-card record (not in the public GET view). */
   oldAccountHash?: string;
   requestDigest?: string;
@@ -131,13 +145,15 @@ export interface BuildProverInputArgs {
 
 export interface ProverBuildResult {
   input: Record<string, string | string[]>;
-  /** 18 strings, in the contract order — what snarkjs must return. */
+  /** 16 strings (v1.1), in the contract order — what snarkjs must return. */
   expectedPublicSignals: string[];
   derivation: {
     credentialCommitment: string;
     newAccountHash: string;
     oldAccountHash: string;
     bankEvidenceHash: string;
+    oldAccountAtRest: string;
+    auditRef: string;
     roleHash: string;
     legalNameHash: string;
     audienceHash: string;
@@ -233,6 +249,8 @@ export const gateViewOf = (raw: unknown): GateCardView => {
     challengeIssuedAt: intOf(picked("challengeIssuedAt"), "gate.challengeIssuedAt"),
     challengeExpiresAt: intOf(picked("challengeExpiresAt"), "gate.challengeExpiresAt"),
     isFirst,
+    bindingSalt: decimalOf(picked("bindingSalt"), "gate.bindingSalt"),
+    oldAccountAtRest: decimalOf(picked("oldAccountAtRest"), "gate.oldAccountAtRest"),
     ...(oldAccountHash !== undefined
       ? { oldAccountHash: decimalOf(oldAccountHash, "gate.oldAccountHash") }
       : {}),
@@ -329,19 +347,15 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
     accountNumber: BigInt(bundle.oldAccount.accountNumber),
     holderNameHash,
   });
-  const isFirst = oldAccountHash === 0n ? 1 : 0;
-  const _accountValid =
-    check(
-      oldAccountHash === BigInt(bundle.oldAccountHash),
-      "bundle.oldAccountHash does not match the old account fields in the bundle " +
-        "(the bundle was edited by hand?)",
-    ) &&
-    check(
-      gate.isFirst === isFirst,
-      `gate.isFirst is ${String(gate.isFirst)} but the old account is ` +
-        `${oldAccountHash === 0n ? "empty (isFirst must be 1)" : "registered (isFirst must be 0)"}. ` +
-        "Update GATE_IS_FIRST on the CLUBS side (or request a first-registration bundle).",
-    );
+  /* v1.1: isFirst comes from the gate (it fixes oldAccountAtRest = 0 for a
+     first registration). The bundle's old account is still checked against its
+     hash; for an account change it is the registered account that the gate
+     binds. */
+  const _accountValid = check(
+    oldAccountHash === BigInt(bundle.oldAccountHash),
+    "bundle.oldAccountHash does not match the old account fields in the bundle " +
+      "(the bundle was edited by hand?)",
+  );
 
   /* Time window (the circuit rejects these; fail early with the reason). */
   const _windowValid =
@@ -402,7 +416,30 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
       "digest from requestCanonical",
   );
 
-  const ctxA = poseidon4([CONTEXT_DOMAIN_A, audienceHash, BigInt(gate.vendorId), requestDigest]);
+  /* v1.1 (issue #1244): the gate issues a per-request nonce and keeps it in its own
+     request record; it is handed to the prover here but NEVER becomes a public signal,
+     never enters D1, and is never stored verifier-side. */
+  const bindingSalt = BigInt(gate.bindingSalt);
+
+  /* The old-account binding (gate-fixed public input): Poseidon3(1104, hash, r).
+     First registration (isFirst = 1) binds nothing — the gate fixes 0 and the
+     circuit ignores the old fields. */
+  const oldAccountAtRest =
+    gate.isFirst === 1 ? 0n : oldAccountAtRestOf(oldAccountHash, bindingSalt);
+  const _oldAtRestValid = check(
+    BigInt(gate.oldAccountAtRest) === oldAccountAtRest,
+    "oldAccountAtRest mismatch: the gate fixed a different old-account binding " +
+      "for this request (re-request the card, or check the registered account)",
+  );
+
+  const auditRef = auditRefOf(bindingSalt, newAccountHash, oldAccountHash, bankEvidenceHash);
+
+  const ctxA = poseidon4([
+    CONTEXT_DOMAIN_A,
+    audienceHash,
+    BigInt(gate.vendorId),
+    requestBindingOf(requestDigest, bindingSalt),
+  ]);
   const ctxB = poseidon4([
     CONTEXT_DOMAIN_B,
     BigInt(gate.challengeId),
@@ -410,13 +447,7 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
     BigInt(gate.challengeExpiresAt),
   ]);
   const contextHash = poseidon4([ctxA, ctxB, BigInt(gate.registryRoot), policyHash]);
-  const attestationCommitment = poseidon5([
-    credentialCommitment,
-    oldAccountHash,
-    newAccountHash,
-    bankEvidenceHash,
-    contextHash,
-  ]);
+  const attestationCommitment = poseidon3([contextHash, credentialCommitment, auditRef]);
   const nullifier = poseidon2([credentialCommitment, BigInt(gate.challengeId)]);
 
   const input: Record<string, string | string[]> = {
@@ -430,26 +461,31 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
     credentialSalt: cred.credentialSalt,
     merklePath: [...cred.merklePath],
     merkleIndices: [...cred.merkleIndices],
+    bindingSalt: bindingSalt.toString(),
+    oldBankCode: BigInt(bundle.oldAccount.bankCode).toString(),
+    oldBranchCode: BigInt(bundle.oldAccount.branchCode).toString(),
+    oldAccountType: BigInt(bundle.oldAccount.accountType).toString(),
+    oldAccountNumber: BigInt(bundle.oldAccount.accountNumber).toString(),
+    oldHolderNameHash: holderNameHash.toString(),
     bankCode: BigInt(args.account.bankCode).toString(),
     branchCode: BigInt(args.account.branchCode).toString(),
     accountType: BigInt(args.account.accountType).toString(),
     accountNumber: BigInt(args.account.accountNumber).toString(),
     holderNameHash: newHolderHash.toString(),
+    requestDigest: requestDigest.toString(),
+    bankEvidenceHash: bankEvidenceHash.toString(),
     registryRoot: gate.registryRoot,
     credentialCommitment: credentialCommitment.toString(),
     requiredRoleHash: gate.requiredRoleHash,
     vendorId: gate.vendorId,
-    oldAccountHash: oldAccountHash.toString(),
-    newAccountHash: newAccountHash.toString(),
+    oldAccountAtRest: oldAccountAtRest.toString(),
     isFirst: String(gate.isFirst),
     audienceHash: audienceHash.toString(),
-    requestDigest: requestDigest.toString(),
     requestReceivedAt: String(gate.requestReceivedAt),
     challengeId: gate.challengeId,
     challengeIssuedAt: String(gate.challengeIssuedAt),
     challengeExpiresAt: String(gate.challengeExpiresAt),
     policyHash: policyHash.toString(),
-    bankEvidenceHash: bankEvidenceHash.toString(),
   };
 
   /*
@@ -461,22 +497,20 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
   const signalValues: Readonly<Record<number, string>> = {
     [SIGNAL.contextHash]: contextHash.toString(),
     [SIGNAL.attestationCommitment]: attestationCommitment.toString(),
+    [SIGNAL.auditRef]: auditRef.toString(),
     [SIGNAL.nullifier]: nullifier.toString(),
     [SIGNAL.registryRoot]: gate.registryRoot,
     [SIGNAL.credentialCommitment]: credentialCommitment.toString(),
     [SIGNAL.requiredRoleHash]: gate.requiredRoleHash,
     [SIGNAL.vendorId]: gate.vendorId,
-    [SIGNAL.oldAccountHash]: oldAccountHash.toString(),
-    [SIGNAL.newAccountHash]: newAccountHash.toString(),
+    [SIGNAL.oldAccountAtRest]: oldAccountAtRest.toString(),
     [SIGNAL.isFirst]: String(gate.isFirst),
     [SIGNAL.audienceHash]: audienceHash.toString(),
-    [SIGNAL.requestDigest]: requestDigest.toString(),
     [SIGNAL.requestReceivedAt]: String(gate.requestReceivedAt),
     [SIGNAL.challengeId]: gate.challengeId,
     [SIGNAL.challengeIssuedAt]: String(gate.challengeIssuedAt),
     [SIGNAL.challengeExpiresAt]: String(gate.challengeExpiresAt),
     [SIGNAL.policyHash]: policyHash.toString(),
-    [SIGNAL.bankEvidenceHash]: bankEvidenceHash.toString(),
   };
   const expectedPublicSignals: string[] = Array.from(
     { length: SIGNALS_LENGTH },
@@ -492,6 +526,8 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
       newAccountHash: newAccountHash.toString(),
       oldAccountHash: oldAccountHash.toString(),
       bankEvidenceHash: bankEvidenceHash.toString(),
+      oldAccountAtRest: oldAccountAtRest.toString(),
+      auditRef: auditRef.toString(),
       roleHash: roleHash.toString(),
       legalNameHash: legalNameHash.toString(),
       audienceHash: audienceHash.toString(),

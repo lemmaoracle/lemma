@@ -4,7 +4,7 @@
  * that supplies a title, top-right label, bottom tagline, and
  * background to `buildOgArtboard`.
  *
- * Copy is locale-aware. The `信頼インフラ` anchor on Industries /
+ * Copy is locale-aware. The `信頼基盤` anchor on Industries /
  * Pricing / Pillars is intentional per the v2 dev spec — these
  * surfaces land on social cards as standalone Lemma identity.
  *
@@ -163,8 +163,8 @@ export async function renderTrust402SellOg(locale: Locale): Promise<Buffer> {
 /* ───────────────────────── Product: Industries ───────────────────────── */
 
 const INDUSTRIES_TITLE: Copy = {
-  ja: "信頼インフラを、\n業界の現場へ。",
-  en: "The Trust Infrastructure,\nfor the industries.",
+  ja: "信頼基盤を、\n業界の現場へ。",
+  en: "The Proof Infrastructure,\nfor the industries.",
 };
 
 const INDUSTRIES_LABEL: Copy = {
@@ -189,7 +189,7 @@ export async function renderIndustriesOg(locale: Locale): Promise<Buffer> {
 /* ───────────────────────── Pricing ───────────────────────── */
 
 const PRICING_TITLE: Copy = {
-  ja: "信頼インフラの、\n導入相談から。",
+  ja: "信頼基盤の、\n導入相談から。",
   en: "Start from a Discovery\nCall, not a price tag.",
 };
 

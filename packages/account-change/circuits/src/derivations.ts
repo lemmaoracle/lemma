@@ -13,13 +13,29 @@
  * publishes; the circuit constrains inclusion with the boolean-constrained
  * quadratic-mux checker.
  */
-import { poseidon1, poseidon2, poseidon4, poseidon6 } from "poseidon-lite";
+import { poseidon1, poseidon2, poseidon3, poseidon4, poseidon5, poseidon6 } from "poseidon-lite";
 
 /** Merkle depth — must match `= AccountChangeV1(20)` in the circom. */
 export const TREE_LEVELS = 20;
 
 /** Domain tag for the bank-account tuple (`Poseidon6` pre-image head). */
 export const ACCOUNT_DOMAIN = 1101n;
+
+/**
+ * Domain tag for the old-account-at-rest binding (v1.1, issue #1244):
+ * `oldAccountAtRest = Poseidon3(1104, oldAccountHash, bindingSalt)`.
+ * The gate fixes this as a public input and the registry leaf carries it.
+ */
+export const OLD_AT_REST_DOMAIN = 1104n;
+
+/**
+ * Domain tag for the challenge-bound audit reference (v1.1, issue #1244):
+ * `auditRef = Poseidon5(1105, bindingSalt, newAccountHash, oldAccountHash,
+ * bankEvidenceHash)`. It is the one public output that replaces the
+ * previously-public account hashes; only the gate (holding plaintext + the
+ * per-request nonce) can recompute it.
+ */
+export const AUDIT_DOMAIN = 1105n;
 
 // Zero-subtree hashes for a Poseidon2 Merkle tree whose empty leaf is 0.
 // Built by folding the empty leaf upward: level 0 is 0n, each next level is
@@ -120,4 +136,37 @@ export function accountHashOf(a: AccountTuple): bigint {
     a.accountNumber,
     a.holderNameHash,
   ]);
+}
+
+/**
+ * `oldAccountAtRest` — the gate-fixed binding of the old account (v1.1).
+ * Hash of the old account tuple, salted with the per-request nonce so the
+ * raw fingerprint never appears as a public input. `oldAccountHash === 0n`
+ * (first registration) is carried through unchanged (Poseidon3(1104, 0, r))
+ * so the gate can still fix a stable value; the circuit ties isFirst to it.
+ */
+export function oldAccountAtRestOf(oldAccountHash: bigint, bindingSalt: bigint): bigint {
+  return poseidon3([OLD_AT_REST_DOMAIN, oldAccountHash, bindingSalt]);
+}
+
+/**
+ * `auditRef` — the challenge-bound audit value (v1.1). Published as an
+ * output; recomputable only from plaintext + the nonce.
+ */
+export function auditRefOf(
+  bindingSalt: bigint,
+  newAccountHash: bigint,
+  oldAccountHash: bigint,
+  bankEvidenceHash: bigint,
+): bigint {
+  return poseidon5([AUDIT_DOMAIN, bindingSalt, newAccountHash, oldAccountHash, bankEvidenceHash]);
+}
+
+/**
+ * The private request binding folded into the context (v1.1):
+ * `requestBinding = Poseidon2(requestDigest, bindingSalt)`. Replaces the
+ * previously-public `requestDigest` input.
+ */
+export function requestBindingOf(requestDigest: bigint, bindingSalt: bigint): bigint {
+  return poseidon2([requestDigest, bindingSalt]);
 }

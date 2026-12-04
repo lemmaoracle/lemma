@@ -36,7 +36,7 @@
  *   --no-verify               skip the local vkey check (not recommended)
  *   --verbose                 print the full proof JSON (it contains the proof)
  *
- * Public signal order is the 18-signal contract pinned in the package
+ * Public signal order is the 16-signal (v1.1) contract pinned in the package
  * README; `circuits/src/prover.ts` builds the witness and the expected
  * signals, and the script refuses to write a proof whose signals differ.
  */
