@@ -138,3 +138,7 @@
 .docs49 .dpn b{display:block;font-size:15px;margin-top:4px}
 @media (max-width:820px){.docs49 .dpn{grid-template-columns:1fr}.docs49 .dprose pre{font-size:12px}}
 .docs49 .dprose ul{list-style:disc}.docs49 .dprose ol{list-style:decimal}.docs49 .dprose li::marker{color:var(--deep)}
+
+.docs49 .dpar td small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.docs49 .dmain p code{font-family:var(--mono);font-size:.86em;background:#fff;border-radius:5px;padding:2px 6px;box-shadow:0 0 0 1px var(--hair)}
+.docs49 .dpar td.mu{color:#9aa093}
