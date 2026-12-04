@@ -342,3 +342,18 @@
   .top48.en .hero .sub{order:4;margin:28px 0 0 !important}
   .top48.en .hero .hin>div:first-child>.keep3{order:5;margin-top:22px !important}
 }
+
+/* Proof Gate の名前：見本の通知の頭に小さく CLUBS、案内のカードは「CLUBS のオプション Proof Gate」 */
+.top48 .pc small u.pcb,.uc48 .pc small u.pcb{float:right;text-decoration:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#7d8377}
+.uc48 .pgxb .pgxt b i.pgo{font-style:normal;font-size:12.5px;font-weight:500;color:#d9d3ff;margin-right:8px}
+/* なりすまし対策ページの短い FAQ（3つ） */
+.uc48 .fq3{background:#fff}
+.uc48 .fq3 .fqg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.uc48 .fq3 .fqg>div{background:#f8f8f6;border-radius:12px;padding:24px 24px 22px;box-shadow:0 0 0 1px rgba(18,20,14,.1)}
+.uc48 .fq3 .fqg b{display:block;font-size:16.5px;line-height:1.55;padding-left:30px;position:relative}
+.uc48 .fq3 .fqg b:before{content:"Q";position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;background:#a8e010;color:#12140e;font-family:var(--num);font-size:12px;display:flex;align-items:center;justify-content:center}
+.uc48 .fq3 .fqg p{margin:12px 0 0;font-size:14.5px;line-height:1.9;color:#2f332b}
+@media(max-width:900px){.uc48 .fq3 .fqg{grid-template-columns:1fr}}
+.top48 .pc.nt>div:has(u.pcb),.uc48 .pc.nt>div:has(u.pcb){flex:1;min-width:0}
+.top48 .pc.nt small:has(u.pcb),.uc48 .pc.nt small:has(u.pcb){display:flex !important;align-items:baseline;gap:4px}
+.top48 .pc small u.pcb,.uc48 .pc small u.pcb{float:none;margin-left:auto}
