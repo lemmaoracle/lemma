@@ -37,7 +37,7 @@ const pageUrl = `${SITE}${base}/compare/`;
 /** 問い合わせの経由面を Tally 側で拾うためのパラメータ（plan 隠しフィールド）。 */
 const discoveryUrl = `${DISCOVERY_CALL_URL[locale]}?plan=compare`;
 // 問い合わせは CLUBS のフォームへ（トップ・子ページと同じ）
-const consultUrl = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent(isJa ? "Lemma：エンタープライズ相談（他の手段との違い）" : "Lemma: Talk to sales (how Lemma differs)")}`;
+const consultUrl = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent(isJa ? "Lemma：エンタープライズ相談（他の手段との違い）" : "Lemma: Contact us (how Lemma differs)")}`;
 const L = (path: string) => localePath(base, path);
 
 const metaTitle = isJa
@@ -1335,7 +1335,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
         </div>
         <div class="artcta-b">
           <a class="cta48" href={consultUrl} target="_blank" rel="noopener"
-            ><span>Talk to sales</span><i aria-hidden="true">→</i></a
+            ><span>Contact us</span><i aria-hidden="true">→</i></a
           >
           <small>Start with a 30-minute conversation.</small>
         </div>
