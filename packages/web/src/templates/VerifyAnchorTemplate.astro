@@ -306,11 +306,9 @@ const DOC = {
     "&#125;).then(r => r.json());",
   fold1Title: "この証明の意味 / What this proves",
   provesYes: "✔ 証明が意味すること",
+  // 証明されている事実だけを書く（含まないものは書かない・本人 2026-12-05）。
   provesYesJa: "記録は、登録したときから変わっていません。",
   provesYesEn: "The record is unchanged since it was registered.",
-  // 含まないものは弱みに見せない：✗ の見出しにせず、小さな添え書き1行（本人 2026-12-05）。
-  provesNoteJa: "内容の正しさそのものは含みません。",
-  provesNoteEn: "Whether the contents are correct is not covered.",
   roleMatch: "照合＝",
   roleMatchB: "当事者",
   roleVerify: "検証＝",
@@ -590,7 +588,6 @@ const DOC = {
             <summary><span class="sm-ic">${svg(I.q)}</span>${DOC.fold1Title}<span class="caret">▶</span></summary>
             <div class="foldbody">
               <div class="mrow2"><span class="ml yes">${DOC.provesYes}</span>${DOC.provesYesJa}<span class="en">${DOC.provesYesEn}</span></div>
-              <p class="mnote">${DOC.provesNoteJa}<span class="en">${DOC.provesNoteEn}</span></p>
               <div class="roles"><span>${DOC.roleMatch}<b>${DOC.roleMatchB}</b></span><span>${DOC.roleVerify}<b>${DOC.roleVerifyB}</b></span><span>${DOC.roleProof}<b>${DOC.roleProofB}</b></span></div>
             </div></details></div>`
         : "";
@@ -1782,12 +1779,6 @@ const DOC = {
   }
   .v9 .ml.yes {
     color: var(--ok);
-  }
-  .v9 .mnote {
-    margin: 8px 0 0;
-    font-size: 11.5px;
-    line-height: 1.7;
-    color: #9ba296;
   }
   .v9 .roles {
     margin-top: 14px;
