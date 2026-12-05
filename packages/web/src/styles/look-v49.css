@@ -346,7 +346,6 @@
 /* Proof Gate の名前：見本の通知の頭に小さく CLUBS、案内のカードは「CLUBS のオプション Proof Gate」 */
 .top48 .pc small u.pcb,.uc48 .pc small u.pcb{float:right;text-decoration:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#7d8377}
 .uc48 .pgxb .pgxt b i.pgo{font-style:normal;font-size:12.5px;font-weight:500;color:#d9d3ff;margin-right:8px}
-.uc48 .pgxb+.pgxb{margin-top:10px !important}
 /* 例の行の頭の見出し（何の一覧かを言う） */
 .uc48 .stt .sttl{color:var(--tx);font-weight:600}
 .uc48 .pgxp .pgxt small{margin-bottom:6px}
@@ -374,3 +373,18 @@
 .top48 .pc.nt>div:has(u.pcb),.uc48 .pc.nt>div:has(u.pcb){flex:1;min-width:0}
 .top48 .pc.nt small:has(u.pcb),.uc48 .pc.nt small:has(u.pcb){display:flex !important;align-items:baseline;gap:4px}
 .top48 .pc small u.pcb,.uc48 .pc small u.pcb{float:none;margin-left:auto}
+
+/* 外部サイトへのバナーの決まり（DESIGN.md「外部サイトへのバナー」・本人 2026-12-05「目立ちすぎる・上に余白・少し小さく」）。
+   ユースケースのページの .pgxb すべて（Proof Gate・CLUBS・PUBLIC）に効かせる。 */
+.uc48 .pgxb{margin-top:56px !important;max-width:400px;gap:12px;padding:11px 16px 11px 14px;border-radius:12px}
+.uc48 .pgxb+.pgxb{margin-top:8px !important}
+.uc48 .pgxb .pgxi svg{width:30px;height:30px}
+.uc48 .pgxb .pgxt small{font-size:10.5px}
+.uc48 .pgxb .pgxt b{font-size:17px}
+.uc48 .pgxp .pgxt small{margin-bottom:4px}
+.uc48 .pgxp .pgxlogo{height:18px}
+.uc48 .pgxg .pgxpl{font-size:18px !important}
+.uc48 .pgxp .pgxy{width:100px;font-size:10.5px;padding-left:12px}
+.uc48 .pgxb>i{font-size:14px}
+.uc48 .pgn{font-size:11px}
+@media (max-width:640px){.uc48 .pgxg .pgxpl{font-size:16px !important}.uc48 .pgxp .pgxlogo{height:16px}.uc48 .pgxp .pgxy{display:none}.uc48 .pgxb{margin-top:44px !important}.uc48 .pgxb+.pgxb{margin-top:8px !important}}
