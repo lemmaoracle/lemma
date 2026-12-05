@@ -271,15 +271,15 @@ const DOC = {
   noProofEn: "No proof has been registered for this document yet.",
   // proof の無い登録（ドキュメントの指紋だけ・例：CLUBS の日報・作業報告書）は失敗ではない。
   // 上の「改ざんされていません」が確かめた結果なので、赤くせず種類だけを伝える。
-  docOnly: "ⓘ 記録の登録（ゼロ知識証明なし）",
-  docOnlyEn: "Record registration (no zero-knowledge proof)",
+  docOnly: "ⓘ 記録の登録",
+  docOnlyEn: "Record registration",
   // 種類が分かるとき（kindBySchema）は「ⓘ 日報の記録」のように種類を出す。
   docOnlyKind: "の記録",
   docOnlyKindEn: " record",
   docOnlyBody:
-    "この記録は、中身の指紋（DOC HASH）と登録日時を Lemma に残す形です。上の「改ざんされていません」が、確かめた結果です。",
+    "中身の指紋と登録日時を、Lemma に残しています。",
   docOnlyBodyEn:
-    "This record keeps its fingerprint and time on Lemma. The result above is the check.",
+    "Its fingerprint and time are kept on Lemma.",
   recordedOk: "✔ 検証済み（Lemma の記録）",
   recordedOkEn: "Verified (as recorded by Lemma)",
   recordedOther: "ⓘ 証明は登録されています",
@@ -309,12 +309,6 @@ const DOC = {
   // 証明されている事実だけを書く（含まないものは書かない・本人 2026-12-05）。
   provesYesJa: "記録は、登録したときから変わっていません。",
   provesYesEn: "The record is unchanged since it was registered.",
-  roleMatch: "照合＝",
-  roleMatchB: "当事者",
-  roleVerify: "検証＝",
-  roleVerifyB: "第三者",
-  roleProof: "証明＝",
-  roleProofB: "Lemma",
   fold2Title: "検証した対象 / What was verified",
   classVal: "来歴 · Verifiable Origin",
   recordType: "日次記録",
@@ -325,7 +319,7 @@ const DOC = {
   fold3Title: "DOC HASH とは / About the hash",
   aboutJa: "記録ごとに固有のコードです。発行したときの記録と、いま照会している記録が一致していることを示します。あとから書き換えるとこのコードが変わり、一致しなくなります。",
   aboutEn: "A code unique to each record. Editing the record afterwards would change it.",
-  raw: "生の照合レスポンスを見る / Raw response",
+  raw: "Lemma の生の応答を見る / Raw response",
   hashLabel: "DOC HASH",
   copy: "コピー",
   copied: "コピーしました",
@@ -588,7 +582,6 @@ const DOC = {
             <summary><span class="sm-ic">${svg(I.q)}</span>${DOC.fold1Title}<span class="caret">▶</span></summary>
             <div class="foldbody">
               <div class="mrow2"><span class="ml yes">${DOC.provesYes}</span>${DOC.provesYesJa}<span class="en">${DOC.provesYesEn}</span></div>
-              <div class="roles"><span>${DOC.roleMatch}<b>${DOC.roleMatchB}</b></span><span>${DOC.roleVerify}<b>${DOC.roleVerifyB}</b></span><span>${DOC.roleProof}<b>${DOC.roleProofB}</b></span></div>
             </div></details></div>`
         : "";
 
@@ -1779,20 +1772,6 @@ const DOC = {
   }
   .v9 .ml.yes {
     color: var(--ok);
-  }
-  .v9 .roles {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(74, 84, 75, 0.5);
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-    font-size: 11.5px;
-    color: #9ba296;
-  }
-  .v9 .roles b {
-    color: #d8ddd1;
-    font-weight: 400;
   }
   .v9 .trow {
     display: grid;
