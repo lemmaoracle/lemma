@@ -350,10 +350,17 @@
 .uc48 .pgxp .pgxt small{margin-bottom:6px}
 .uc48 .pgxp .pgxt b{display:flex;align-items:center;gap:7px;line-height:1}
 .uc48 .pgxp .pgxlogo{height:22px;width:auto;display:block}
-.uc48 .pgxp .pgxfor{font-size:14px;font-weight:500;color:#d9d3ff;font-style:italic}
-.uc48 .pgxp .pgxpub{font-family:var(--sans);font-size:19px;font-weight:800;letter-spacing:.07em}
 .uc48 .pgxp .pgxy{display:block;width:92px;flex:none;font-family:var(--sans);font-size:11px;line-height:1.6;color:rgba(255,255,255,.62);white-space:nowrap}
-@media (max-width:640px){.uc48 .pgxp .pgxlogo{height:18px}.uc48 .pgxp .pgxpub{font-size:16px}.uc48 .pgxp .pgxy{display:none}}
+/* PUBLIC は PUBLIC のサイトの色（緑 #22695c・淡い緑 #c3ded4）と、文字の名乗り（CLUBS for PUBLIC）に合わせる */
+.uc48 .pgxg{background:#1d5a4f !important;box-shadow:inset 0 0 0 1px rgba(195,222,212,.35) !important}
+.uc48 .pgxg .pgxi path:first-child{fill:#c3ded4}
+.uc48 .pgxg .pgxi path:last-child{stroke:#1d5a4f}
+.uc48 .pgxg .pgxt small{color:#c3ded4}
+.uc48 .pgxg .pgxpl{font-family:Inter,var(--sans);font-size:22px !important;font-weight:800;letter-spacing:-.03em !important;gap:0;display:block}
+.uc48 .pgxg .pgxpl small{font-size:12px;font-weight:500;color:#c3ded4;letter-spacing:0;margin:0}
+.uc48 .pgxg .pgxy{border-left-color:rgba(195,222,212,.35)}
+.uc48 .pgxg>i{color:#c3ded4}
+@media (max-width:640px){.uc48 .pgxg .pgxpl{font-size:18px !important}.uc48 .pgxp .pgxlogo{height:18px}.uc48 .pgxp .pgxy{display:none}}
 /* なりすまし対策ページの短い FAQ（3つ） */
 .uc48 .fq3{background:#fff}
 .uc48 .fq3 .fqg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
