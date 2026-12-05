@@ -306,11 +306,9 @@ const DOC = {
     "&#125;).then(r => r.json());",
   fold1Title: "この証明の意味 / What this proves",
   provesYes: "✔ 証明が意味すること",
-  provesYesJa: "記録が、発行された時点から改ざんされていないこと。",
-  provesYesEn: "The record is unchanged since it was issued.",
-  provesNo: "✗ 証明が意味しないこと",
-  provesNoJa: "書かれた内容の良し悪しや、判断の正しさそのもの。",
-  provesNoEn: "Not the quality of the contents or the correctness of the judgment.",
+  // 証明されている事実だけを書く（含まないものは書かない・本人 2026-12-05）。
+  provesYesJa: "記録は、登録したときから変わっていません。",
+  provesYesEn: "The record is unchanged since it was registered.",
   roleMatch: "照合＝",
   roleMatchB: "当事者",
   roleVerify: "検証＝",
@@ -590,7 +588,6 @@ const DOC = {
             <summary><span class="sm-ic">${svg(I.q)}</span>${DOC.fold1Title}<span class="caret">▶</span></summary>
             <div class="foldbody">
               <div class="mrow2"><span class="ml yes">${DOC.provesYes}</span>${DOC.provesYesJa}<span class="en">${DOC.provesYesEn}</span></div>
-              <div class="mrow2" style="margin-top:12px"><span class="ml no">${DOC.provesNo}</span>${DOC.provesNoJa}<span class="en">${DOC.provesNoEn}</span></div>
               <div class="roles"><span>${DOC.roleMatch}<b>${DOC.roleMatchB}</b></span><span>${DOC.roleVerify}<b>${DOC.roleVerifyB}</b></span><span>${DOC.roleProof}<b>${DOC.roleProofB}</b></span></div>
             </div></details></div>`
         : "";
@@ -1782,9 +1779,6 @@ const DOC = {
   }
   .v9 .ml.yes {
     color: var(--ok);
-  }
-  .v9 .ml.no {
-    color: #b0b7aa;
   }
   .v9 .roles {
     margin-top: 14px;
