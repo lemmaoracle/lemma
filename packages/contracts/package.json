@@ -13,6 +13,7 @@
     "deploy:monadTestnet": "forge script ${SCRIPT:-script/Deploy.s.sol} --rpc-url monad_testnet --broadcast --verify",
     "deploy:base": "forge script ${SCRIPT:-script/Deploy.s.sol} --rpc-url base --broadcast --verify",
     "deploy:baseSepolia": "forge script ${SCRIPT:-script/Deploy.s.sol} --rpc-url base_sepolia --broadcast --verify",
+    "deploy:unichainSepolia": "forge script ${SCRIPT:-script/Deploy.s.sol} --rpc-url unichain_sepolia --broadcast --verify --verifier blockscout --verifier-url https://unichain-sepolia.blockscout.com/api/",
     "deploy:monadMainnet": "forge script ${SCRIPT:-script/Deploy.s.sol} --rpc-url monad_mainnet --broadcast --verify",
     "node": "anvil"
   }

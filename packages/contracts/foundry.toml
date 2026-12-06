@@ -15,6 +15,7 @@ sepolia = "${SEPOLIA_RPC_URL}"
 mainnet = "${MAINNET_RPC_URL}"
 base = "${BASE_RPC_URL}"
 base_sepolia = "${BASE_SEPOLIA_RPC_URL}"
+unichain_sepolia = "https://sepolia.unichain.org"
 monad_testnet = "${MONAD_TESTNET_RPC_URL}"
 monad_mainnet = "${MONAD_MAINNET_RPC_URL}"
 
