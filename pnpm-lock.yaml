@@ -540,7 +540,7 @@ importers:
         version: 1.29.0(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@3.25.76)
       agents:
         specifier: ^0.11.4
-        version: 0.11.9(@babel/core@7.29.17(supports-color@10.2.2))(@babel/runtime@7.29.17)(@cloudflare/workers-types@4.20260702.1)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.8.3))(ai@6.0.342(zod@3.25.76))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(zod@3.25.76)
+        version: 0.11.9(@babel/core@7.29.17(supports-color@10.2.2))(@babel/runtime@7.29.17)(@cloudflare/workers-types@4.20260702.1)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.8.3))(ai@6.0.343(zod@3.25.76))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(zod@3.25.76)
       ramda:
         specifier: ^0.30.1
         version: 0.30.1
@@ -1099,8 +1099,8 @@ packages:
   '@adraffy/ens-normalize@1.11.1':
     resolution: {integrity: sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ==}
 
-  '@ai-sdk/gateway@3.0.247':
-    resolution: {integrity: sha512-hS0DCTTvYuhvmSQeFAX5dFUnAEog6ySblJEk3LilXPih1AsUfSgAc4Jd22NBW1HssUfzchXmW7kNgj31pUjxDg==}
+  '@ai-sdk/gateway@3.0.248':
+    resolution: {integrity: sha512-a+7moqMkRb18OVL7ZlF1YdoYgkWDWUAUYSFQjEBbWvMnRBSSfT7o/NBJr1f4abqnSn0NNnnPQNyOYVkDX2ThPg==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -3807,8 +3807,8 @@ packages:
       vite:
         optional: true
 
-  ai@6.0.342:
-    resolution: {integrity: sha512-NCZqdJPbv0jC1+biTPn/p8u+F0Oso51PHueZ8Wx4ytNyQurCPu3BO7wDqGGnQYyNuPW/UCFotBCNbJVQk/+Sjw==}
+  ai@6.0.343:
+    resolution: {integrity: sha512-JRRgXD2qAkEdSNzRpbLaCdiJgTGhris+CKPq8AmAJzM9iHXyFXI2UkxrhiV7ASeBa4c3UpkcvhZHH9gAyBhvWA==}
     engines: {node: '>=18'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -4723,8 +4723,8 @@ packages:
   flatbuffers@25.9.23:
     resolution: {integrity: sha512-MI1qs7Lo4Syw0EOzUl0xjs2lsoeqFku44KpngfIduHBYvzm8h2+7K8YMQh1JtVVVrUvhLpNwqVi4DERegUJhPQ==}
 
-  flatted@3.6.0:
-    resolution: {integrity: sha512-1Szo+c/GCm/cKBovrfT0Wpqw7fiqZg/xzlZtLtvWlYyvT4zUGZTS8Qo3sXPQ0nWqMg3N4nEFL2Ukzrjnsopwbg==}
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
   flattie@1.1.1:
     resolution: {integrity: sha512-9UbaD6XdAL97+k/n+N7JwX46K/M6Zc6KcFYskrYL8wbBV/Uyk0CTAMY0VT+qiK5PM7AIc9aTWYtq65U7T+aCNQ==}
@@ -4888,14 +4888,14 @@ packages:
   hast-util-parse-selector@4.0.0:
     resolution: {integrity: sha512-wkQCkSYoOGCRKERFWcxMVMOcYE2K1AaNLU8DXS9arxnLOUEWbOXKXiJUNzEpqZ3JOKpnha3jkFrumEjVliDe7A==}
 
-  hast-util-raw@9.2.1:
-    resolution: {integrity: sha512-8P0PLAr5C7xCRb+tkhUTV4v6OSNcnccKwjBkH/r19R5CkVCgTWlv4vmTkxFH1CVCA2UJOvOPQdBBMC3c6qnuOg==}
+  hast-util-raw@9.2.2:
+    resolution: {integrity: sha512-JAT3l8Hv/HxrKo/6IyR5kz/5HYgrBHgT7NNTqFEQS+zngD8qVprN746bvWw2CdfIArPQBqJzCxMuJ5W7uCNd/g==}
 
   hast-util-to-html@9.0.7:
     resolution: {integrity: sha512-HYNDA3qdnzUPitY/LcQm1nWs8z0cWFNH1Nz09jdI/tXifAqF7h3+jrLl4S/b9Mi4VSjn0Dsn54ctuTV6zhBthA==}
 
-  hast-util-to-parse5@8.0.1:
-    resolution: {integrity: sha512-MlWT6Pjt4CG9lFCjiz4BH7l9wmrMkfkJYCxFwKQic8+RTZgWPuWxwAfjJElsXkex7DJjfSJsQIt931ilUgmwdA==}
+  hast-util-to-parse5@8.0.2:
+    resolution: {integrity: sha512-1FLe/5E9NkT4V3e3WtdHXaW4QF2M/YlOYw+3+QczSXVfozNo61JOjKW3BcbdF8eQhg+JkolcfyZU5yZ5X1kRDQ==}
 
   hast-util-to-text@4.0.5:
     resolution: {integrity: sha512-zQdBtSMatDIbQeO3FuKwl6O+FAol/HtTa8lT4HYd1+w+t+yYqcySxpj9k7+VBNnXBuHiD/ctVUJgyEgIZB2a9Q==}
@@ -5084,8 +5084,8 @@ packages:
   jose@5.10.0:
     resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
 
-  jose@6.2.19:
-    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
+  jose@6.3.0:
+    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
 
   js-base64@3.9.8:
     resolution: {integrity: sha512-7NWSBPIxE0LY7ShjVwJYA2YnuzNghaxIj6S6hUbbAOqTf89Kp5UoJCVQ+3rKy1Wa+oK76bGtg/d8kgmTlXQtlw==}
@@ -6504,8 +6504,8 @@ packages:
   tailwindcss@4.1.12:
     resolution: {integrity: sha512-DzFtxOi+7NsFf7DBtI3BJsynR+0Yp6etH+nRPTbpWnS2pZBaSksv/JGctNwSWzbFjp0vxSqknaUylseZqMDGrA==}
 
-  tapable@2.3.4:
-    resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
+  tapable@2.3.6:
+    resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
   tar@7.5.24:
@@ -7253,7 +7253,7 @@ snapshots:
 
   '@adraffy/ens-normalize@1.11.1': {}
 
-  '@ai-sdk/gateway@3.0.247(zod@3.25.76)':
+  '@ai-sdk/gateway@3.0.248(zod@3.25.76)':
     dependencies:
       '@ai-sdk/provider': 3.0.19
       '@ai-sdk/provider-utils': 4.0.69(zod@3.25.76)
@@ -8412,7 +8412,7 @@ snapshots:
       express: 5.3.0(supports-color@10.2.2)
       express-rate-limit: 8.7.5(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
       hono: 4.13.23
-      jose: 6.2.19
+      jose: 6.3.0
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
       raw-body: 3.0.2
@@ -9490,13 +9490,13 @@ snapshots:
     dependencies:
       humanize-ms: 1.2.1
 
-  agents@0.11.9(@babel/core@7.29.17(supports-color@10.2.2))(@babel/runtime@7.29.17)(@cloudflare/workers-types@4.20260702.1)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.8.3))(ai@6.0.342(zod@3.25.76))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(zod@3.25.76):
+  agents@0.11.9(@babel/core@7.29.17(supports-color@10.2.2))(@babel/runtime@7.29.17)(@cloudflare/workers-types@4.20260702.1)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.8.3))(ai@6.0.343(zod@3.25.76))(react@19.3.1)(rolldown@1.4.0)(supports-color@10.2.2)(zod@3.25.76):
     dependencies:
       '@babel/plugin-proposal-decorators': 7.29.17(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2)
       '@cfworker/json-schema': 4.1.8
       '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@3.25.76)
       '@rolldown/plugin-babel': 0.2.4(@babel/core@7.29.17(supports-color@10.2.2))(@babel/runtime@7.29.17)(rolldown@1.4.0)
-      ai: 6.0.342(zod@3.25.76)
+      ai: 6.0.343(zod@3.25.76)
       cron-schedule: 6.0.0
       mimetext: 3.0.28
       nanoid: 5.1.16
@@ -9516,9 +9516,9 @@ snapshots:
       - rolldown
       - supports-color
 
-  ai@6.0.342(zod@3.25.76):
+  ai@6.0.343(zod@3.25.76):
     dependencies:
-      '@ai-sdk/gateway': 3.0.247(zod@3.25.76)
+      '@ai-sdk/gateway': 3.0.248(zod@3.25.76)
       '@ai-sdk/provider': 3.0.19
       '@ai-sdk/provider-utils': 4.0.69(zod@3.25.76)
       '@opentelemetry/api': 1.10.0
@@ -10243,7 +10243,7 @@ snapshots:
   enhanced-resolve@5.27.2:
     dependencies:
       graceful-fs: 4.2.12
-      tapable: 2.3.4
+      tapable: 2.3.6
 
   entities@7.0.1: {}
 
@@ -10726,12 +10726,12 @@ snapshots:
 
   flat-cache@4.0.1:
     dependencies:
-      flatted: 3.6.0
+      flatted: 3.6.1
       keyv: 4.5.4
 
   flatbuffers@25.9.23: {}
 
-  flatted@3.6.0: {}
+  flatted@3.6.1: {}
 
   flattie@1.1.1: {}
 
@@ -10929,13 +10929,13 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  hast-util-raw@9.2.1:
+  hast-util-raw@9.2.2:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       '@ungap/structured-clone': 1.4.0
       hast-util-from-parse5: 8.0.4
-      hast-util-to-parse5: 8.0.1
+      hast-util-to-parse5: 8.0.2
       html-void-elements: 3.0.0
       mdast-util-to-hast: 13.2.2
       parse5: 8.1.1
@@ -10959,7 +10959,7 @@ snapshots:
       stringify-entities: 4.0.5
       zwitch: 2.0.4
 
-  hast-util-to-parse5@8.0.1:
+  hast-util-to-parse5@8.0.2:
     dependencies:
       '@types/hast': 3.0.5
       comma-separated-tokens: 2.0.3
@@ -11140,7 +11140,7 @@ snapshots:
 
   jose@5.10.0: {}
 
-  jose@6.2.19: {}
+  jose@6.3.0: {}
 
   js-base64@3.9.8: {}
 
@@ -12290,7 +12290,7 @@ snapshots:
   rehype-raw@7.0.0:
     dependencies:
       '@types/hast': 3.0.5
-      hast-util-raw: 9.2.1
+      hast-util-raw: 9.2.2
       vfile: 6.0.3
 
   rehype-stringify@10.0.1:
@@ -12905,7 +12905,7 @@ snapshots:
 
   tailwindcss@4.1.12: {}
 
-  tapable@2.3.4: {}
+  tapable@2.3.6: {}
 
   tar@7.5.24:
     dependencies:
