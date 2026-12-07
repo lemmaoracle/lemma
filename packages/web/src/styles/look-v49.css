@@ -388,3 +388,9 @@
 .uc48 .pgxb>i{font-size:14px}
 .uc48 .pgn{font-size:11px}
 @media (max-width:640px){.uc48 .pgxg .pgxpl{font-size:16px !important}.uc48 .pgxp .pgxlogo{height:16px}.uc48 .pgxp .pgxy{display:none}.uc48 .pgxb{margin-top:44px !important}.uc48 .pgxb+.pgxb{margin-top:8px !important}}
+
+/* ソリューションのカード：ボタン以外（図・見出し・文）を押しても移る。
+   カード全体を覆うのはボタンの :after。上に重なる図より前に出し、
+   ボタンの hover/active の transform で覆う範囲がボタンに縮まないよう止める（12/7） */
+.top48 .sec.sdark .soc .more:after{z-index:3}
+.top48 .sec.sdark .soc .more,.top48 .sec.sdark .soc .more:hover,.top48 .sec.sdark .soc .more:active{transform:none !important}
