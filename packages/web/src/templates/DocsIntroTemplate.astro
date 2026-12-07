@@ -170,9 +170,9 @@ const jsonLd = {
           <tr><th>証明</th><th>示せること</th><th>回路の ID（例）</th></tr>
           <tr><td><b>来歴</b></td><td>登録したときから変わっていない<small>記録・書類、公式の発信</small></td><td class="mono">data-commitment-v1.1<br />content-commitment-v1.2</td></tr>
           <tr><td><b>認証</b></td><td>登録した鍵を持っている<small>なりすまし対策、ログイン（Seal）</small></td><td class="mono">seal-identity-v2.2</td></tr>
-          <tr><td><b>権限</b></td><td>任された範囲と上限の内にある<small>AI エージェント、送金の指示</small></td><td class="mono">role-spend-limit-v1<br />account-change-v1</td></tr>
-          <tr><td><b>推論</b></td><td>モデル・入力・出力の組が結び付いている<small>AI の出力の記録</small></td><td class="mono mu">―</td></tr>
-          <tr><td><b>属性</b></td><td>値を見せずに、条件を満たす<small>年齢・資格の確認</small></td><td class="mono mu">―</td></tr>
+          <tr><td><b>権限</b></td><td>任された範囲と上限に一致する<small>AI エージェント、送金の指示</small></td><td class="mono">role-spend-limit-v1<br />account-change-v1</td></tr>
+          <tr><td><b>推論</b></td><td>出力と、それを作ったモデルが結び付いている<small>AI の出力の記録</small></td><td class="mono">claim-check-commitment-v1</td></tr>
+          <tr><td><b>属性</b></td><td>値を見せずに、条件を満たす<small>年齢・資格の確認</small></td><td class="mono">data-commitment-v1.1</td></tr>
         </table>
 
         <h2 id="guides">考え方を、6つの段で読む</h2>
