@@ -1,0 +1,31 @@
+---
+/** ドキュメントの左の目次。current に、いま開いているページの key を渡す（config/docs-nav.ts）。 */
+import { docsNav } from "../config/docs-nav";
+
+interface Props {
+  base: string;
+  current: string;
+}
+const { base, current } = Astro.props as Props;
+const groups = docsNav(base);
+---
+
+<nav class="dnav" aria-label="ドキュメントの目次">
+  {groups.map((g) => (
+    <Fragment>
+      <div class="lab">{g.label}</div>
+      {g.items.map((it, n) => (
+        <a
+          href={it.href}
+          class={it.key === current ? "on" : undefined}
+          aria-current={it.key === current ? "page" : undefined}
+          target={it.ext ? "_blank" : undefined}
+          rel={it.ext ? "noopener" : undefined}
+        >
+          <span class="tx">{g.ordered && <em>{n + 1}</em>}{it.label}</span>
+          {it.ext && <span class="ext">↗</span>}
+        </a>
+      ))}
+    </Fragment>
+  ))}
+</nav>

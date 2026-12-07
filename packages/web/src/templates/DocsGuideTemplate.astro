@@ -1,0 +1,109 @@
+---
+/**
+ * 「考え方」の1ページ — `/ja/docs/guides/<slug>/`（2026-12-04）
+ *
+ * 記事（posts リポジトリ）の本文を、ドキュメントの形（目次｜本文｜このページ）で出す。
+ * 本文の HTML（post.body）は触らない。右の「このページ」は、本文の h2 から作る。
+ * 同じ記事は /ja/blog/<slug>/ にも出ているので、そちらの正規 URL をこのページに向ける
+ * （pages/ja/blog/[...slug].astro）。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import type { BlogPost } from "../data/blog";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import DocsNav from "../components/DocsNav.astro";
+import { DOCS_GUIDES, docsGuidePath } from "../config/docs-nav";
+import { DASHBOARD_URL } from "../config/cta";
+import "../styles/docs-v49.css";
+
+export interface DocsGuideTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+  post: BlogPost;
+}
+const { locale, t, base, post } = Astro.props as DocsGuideTemplateProps;
+
+const idx = DOCS_GUIDES.findIndex((g) => g.slug === post.slug);
+const guide = DOCS_GUIDES[idx];
+const prev = idx > 0 ? DOCS_GUIDES[idx - 1] : undefined;
+const next = idx < DOCS_GUIDES.length - 1 ? DOCS_GUIDES[idx + 1] : undefined;
+
+/* 本文の h2 に id を付け、右の「このページ」を作る（本文の字は変えない）。 */
+const strip = (h: string): string => h.replace(/<[^>]+>/g, "").trim();
+const toc: { id: string; text: string }[] = [];
+const body = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: string, inner: string) => {
+  const has = /\sid="([^"]+)"/.exec(attrs);
+  const id = has ? has[1] : `s${toc.length + 1}`;
+  toc.push({ id, text: strip(inner) });
+  return has ? `<h2${attrs}>${inner}</h2>` : `<h2${attrs} id="${id}">${inner}</h2>`;
+});
+
+const title = `${post.title}｜Lemma ドキュメント`;
+const SITE = "https://lemma.frame00.com";
+const path = docsGuidePath(base, post.slug);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: post.title,
+  description: post.abstract,
+  inLanguage: "ja",
+  url: `${SITE}${path}`,
+  datePublished: post.date,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+---
+
+<Layout
+  locale={locale}
+  title={title}
+  description={post.abstract}
+  metaType="page"
+  pagePath={`/docs/guides/${post.slug}/`}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current={post.slug} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>ドキュメント</a>　/　考え方　/　<b>{guide.nav}</b>
+        </div>
+        <div class="dstep"><em>{idx + 1}</em><span>考え方 {idx + 1} / {DOCS_GUIDES.length}</span></div>
+        <h1>{post.title}</h1>
+        {post.abstract && <p class="dlead">{post.abstract}</p>}
+
+        <div class="dprose" set:html={body} />
+
+        <nav class="dpn" aria-label="前後の段">
+          {prev ? (
+            <a class="p" href={docsGuidePath(base, prev.slug)}><small>← 前の段 {idx}</small><b>{prev.nav}</b></a>
+          ) : (
+            <a class="p" href={`${base}/docs/`}><small>← 戻る</small><b>Lemma とは</b></a>
+          )}
+          {next ? (
+            <a class="n" href={docsGuidePath(base, next.slug)}><small>次の段 {idx + 2} →</small><b>{next.nav}</b></a>
+          ) : (
+            <a class="n" href={`${base}/verify/`}><small>ここまでで1周 →</small><b>検証センターで確かめる</b></a>
+          )}
+        </nav>
+      </article>
+
+      <aside class="dtoc" aria-label="このページの見出し">
+        <small>このページ</small>
+        {toc.map((h, n) => (
+          <a href={`#${h.id}`}><em>{n + 1}</em>{h.text}</a>
+        ))}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>Seal でログインして試す</b><span>ブラウザの中で動かせます</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
