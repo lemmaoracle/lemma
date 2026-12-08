@@ -100,6 +100,7 @@ const EPS: ReadonlyArray<Endpoint> = [
       ["revocation", "object", true, T("失効の情報（root と scheme）。", "Revocation info (root and scheme).")],
       ["schema", "string", false, T("スキーマの ID。省くと passthrough-v1。登録されていない ID は 400。", "Schema ID. Defaults to passthrough-v1 when omitted. An unregistered ID returns 400.")],
       ["chainId", "number", false, T("ブロックチェーンにも記録するときの、チェーンの ID。", "Chain ID, when the record should also be written on-chain.")],
+      ["attributes", "object", false, T("あとから属性で照会したい項目の、名前と値。渡した値はそのまま Lemma に保存されます（渡さなければ、値は届きません）。キーの順は commitments.leaves と同じにする。", "Names and values of the fields you want to query by attribute later. Values passed here are stored by Lemma as is (if you omit it, no values are sent). Keep the keys in the same order as commitments.leaves.")],
     ],
     res: [
       ["status", '"registered"', true, T("登録できたとき。", "When registration succeeded.")],
