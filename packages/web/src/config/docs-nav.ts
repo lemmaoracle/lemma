@@ -71,6 +71,9 @@ export const DOCS_GUIDES: ReadonlyArray<DocsGuide> = [
 /** その言語で出す、考え方の1本の呼び名（ja は元の欄、en は en の欄）。 */
 export const docsGuideText = (g: DocsGuide, locale: Locale): DocsGuideText => (locale === "ja" ? g : g.en);
 
+/** 「5分で試す」の記事（ドキュメントの /docs/quickstart/ に出す）。 */
+export const DOCS_QUICKSTART_SLUG = "dashboard-quickstart";
+
 export const docsGuidePath = (base: string, slug: string): string => `${base}/docs/guides/${slug}/`;
 
 export interface DocsNavItem {
@@ -146,7 +149,7 @@ export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<Docs
       ordered: true,
       items: [
         { key: "intro", label: L.intro, href: `${base}/docs/` },
-        { key: "quickstart", label: L.quickstart, href: `${base}/blog/dashboard-quickstart/` },
+        { key: "quickstart", label: L.quickstart, href: `${base}/docs/quickstart/` },
         { key: "api", label: L.api, href: `${base}/docs/api/` },
       ],
     },

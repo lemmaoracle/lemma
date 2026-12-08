@@ -2,7 +2,7 @@
 import BlogArticleTemplate from "../../../templates/BlogArticleTemplate.astro";
 import { getAllPosts, getPostNavigation, getRelatedPosts } from "../../../data/blog";
 import { getTranslations } from "../../../i18n/translations";
-import { DOCS_GUIDES, docsGuidePath } from "../../../config/docs-nav";
+import { DOCS_GUIDES, DOCS_QUICKSTART_SLUG, docsGuidePath } from "../../../config/docs-nav";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts("ja");
@@ -33,7 +33,9 @@ const blogPath = "/ja/blog";
 /* 実装の手引きの6本は、/ja/docs/guides/<slug>/ が正（同じ本文なので、正規 URL をそちらへ向ける）。 */
 const canonicalOverride = DOCS_GUIDES.some((g) => g.slug === post.slug)
   ? `https://lemma.frame00.com${docsGuidePath(base, post.slug)}`
-  : undefined;
+  : post.slug === DOCS_QUICKSTART_SLUG
+    ? `https://lemma.frame00.com${base}/docs/quickstart/`
+    : undefined;
 ---
 
 <BlogArticleTemplate
