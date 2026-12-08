@@ -44,7 +44,7 @@
 <p class="pgn">Opens the CLUBS site (external).</p>
 </div>
 <div>
-<div class="flowx"><div><b>Issuer</b>Registers fingerprint and proof</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprint and proof only</div><span>→</span><div><b>Recipient</b>Verifies for themselves</div></div>
+<div class="flowx"><div><b>Issuer</b>Registers fingerprint and proof</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprints, commitments, proofs, identifiers. No text</div><span>→</span><div><b>Recipient</b>Verifies for themselves</div></div>
 <div class="term"><div class="th"><span>publish.ts</span><span>@lemmaoracle/sdk</span></div>
 <pre><span class="c">// On publishing: register the fingerprint of the text and a proof (the text is not sent)</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  schema, docHash, cid, issuerId, subjectId,<br>  commitments,<br><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, {<br><span class="hl">  circuitId: <span class="s">"content-commitment-v1.2"</span>,</span>  docHash, proof, inputs,<br>});<br><br><span class="c">// Recipient: verify with the text in hand</span></pre>
 <div class="out"><span>→</span><span>{ "valid": true } exactly as issued</span></div></div>

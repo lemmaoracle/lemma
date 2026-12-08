@@ -36,7 +36,7 @@
 <div>
 <div class="spc">
 <div><small>回路</small><span><code>content-commitment-v1.2</code></span></div>
-<div><small>登録するもの</small><span>文面の指紋と証明。本文は送らない</span></div>
+<div><small>登録するもの</small><span>文面の指紋・コミットメント・証明・識別子。本文は送らない</span></div>
 <div><small>呼び出し</small><span><code>POST /v1/documents</code> → <code>POST /v1/proofs</code> → <code>/verify</code></span></div>
 <div><small>検証の費用</small><span>無料。鍵もアカウントも要らない</span></div>
 </div>
@@ -46,7 +46,7 @@
 <p class="pgn">CLUBS のサイト（外部）に移動します。</p>
 </div>
 <div>
-<div class="flowx"><div><b>発行元</b>指紋と証明を登録</div><span>→</span><div class="lm"><b>Lemma</b>指紋と証明だけ</div><span>→</span><div><b>受け取った人</b>自分で検証</div></div>
+<div class="flowx"><div><b>発行元</b>指紋と証明を登録</div><span>→</span><div class="lm"><b>Lemma</b>指紋・コミットメント・証明・識別子。本文は届かない</div><span>→</span><div><b>受け取った人</b>自分で検証</div></div>
 <div class="term"><div class="th"><span>publish.ts</span><span>@lemmaoracle/sdk</span></div>
 <pre><span class="c">// 出すとき：文面の指紋と、証明を登録する（本文は送らない）</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  schema, docHash, cid, issuerId, subjectId,<br>  commitments,<br><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, {<br><span class="hl">  circuitId: <span class="s">"content-commitment-v1.2"</span>,</span>  docHash, proof, inputs,<br>});<br><br><span class="c">// 受け取った人：手元の文面で、検証する</span></pre>
 <div class="out"><span>→</span><span>{ "valid": true }　発行元が出したまま</span></div></div>

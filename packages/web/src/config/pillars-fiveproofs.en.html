@@ -85,7 +85,7 @@
             <div class="tlab">Whatever the proof, you call the same two endpoints</div>
             <a href="/docs/api/">API reference ↗</a>
           </div>
-          <p class="apilead"><b>You send only a hash. </b>The original never rides the wire, and never reaches Lemma servers.</p>
+          <p class="apilead"><b>You send fingerprints, commitments, proofs and identifiers, not the contents. </b>The original never rides the wire, and never reaches Lemma servers.</p>
 <pre class="code"><span class="c">// Issue (billed, once) — you send a hash. Never the original.</span>
 <span class="k">POST</span> /v1/documents
   <span class="c">→ req</span>  { docHash: <span class="s">"0x7a8f…"</span>, … }

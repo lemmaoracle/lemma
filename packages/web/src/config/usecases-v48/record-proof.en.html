@@ -44,7 +44,7 @@
 <p class="pgn">Opens the CLUBS site (external).</p>
 </div>
 <div>
-<div class="flowx"><div><b>Author</b>Registers the fingerprint</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprint only</div><span>→</span><div><b>Recipient</b>Checks with the file in hand</div></div>
+<div class="flowx"><div><b>Author</b>Registers the fingerprint</div><span>→</span><div class="lm"><b>Lemma</b>Fingerprint, commitments, identifiers. No contents</div><span>→</span><div><b>Recipient</b>Checks with the file in hand</div></div>
 <div class="term"><div class="th"><span>register.ts</span><span>@lemmaoracle/sdk</span></div>
 <pre><span class="c">// On creation: register the file's fingerprint (the contents are not sent)</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  docHash,<br><span class="hl">  schema, cid, issuerId, subjectId, commitments,</span><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="c">// Recipient: look it up with the fingerprint of the file in hand</span><br><span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<br>  <span class="s">`https://workers.lemma.workers.dev/v1/documents/${docHash}`</span>,<br>).<span class="f">then</span>((r) =&gt; r.<span class="f">json</span>());</pre>
 <div class="out"><span>→</span><span>{ status: "registered" } matches the registered record</span></div></div>

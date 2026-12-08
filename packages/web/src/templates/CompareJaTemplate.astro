@@ -80,7 +80,7 @@ const faqJa = [
   },
   {
     q: "データを預ける必要はありますか？",
-    a: "ありません。Lemma が受け取るのはハッシュだけで、記録の本文は保持しません。データは御社の手元に残ります。",
+    a: "ありません。Lemma が受け取るのは指紋・コミットメント・証明・識別子で、記録の本文は受け取りません。データは御社の手元に残ります。",
   },
   {
     q: "スクリーンショットや、改変された画像にも効きますか？",
@@ -161,7 +161,7 @@ const cmpRowsJa = [
     label: "原本を預けずに済む",
     esig: "t",
     ts: "o",
-    lemma: "ハッシュのみ",
+    lemma: "中身は送らない",
   },
   {
     label: "受け取った側だけで検証",
@@ -190,7 +190,7 @@ const cmpRowsJa = [
 ] as const;
 
 const cmpRowsEn = [
-  { label: "No need to hand over the original", esig: "t", ts: "o", lemma: "Hash only" },
+  { label: "No need to hand over the original", esig: "t", ts: "o", lemma: "Contents never sent" },
   { label: "Verified without an account or special software", esig: "t", ts: "t", lemma: "Just open a URL" },
   { label: "Unlimited free verification", esig: "t", ts: "t", lemma: "No limit" },
   { label: "Works beyond documents", esig: "x", ts: "t", lemma: "Executions, authority, attributes" },

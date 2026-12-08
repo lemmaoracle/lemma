@@ -31,7 +31,7 @@
 <section class="sec apis" id="api"><div class="wrap">
 <span class="slab">API の構成</span>
 <h2>多く確かめ、少なく明かす。</h2>
-<p class="lead">原本は、持ち主の手元か、御社のデータベースに置いたまま。Lemma に届くのは、指紋と証明だけです。相手は「条件を満たすか」だけを検証でき、値そのものは見えません。</p>
+<p class="lead">原本は、持ち主の手元か、御社のデータベースに置いたまま。Lemma に届くのは、指紋・コミットメント・証明・識別子で、中身は届きません。相手は「条件を満たすか」だけを検証でき、値そのものは見えません。</p>
 <div class="ag">
 <div>
 <div class="spc">
@@ -45,7 +45,7 @@
 <p class="stt"><span class="sttl">使える場面：</span>年齢・資格の確認 ・ 取引先への実績の提示 ・ 住民や会員の活動記録 など　｜　<b>公共インフラの現場に導入</b></p>
 </div>
 <div>
-<div class="flowx"><div><b>持ち主・御社</b>原本は置いたまま</div><span>→</span><div class="lm"><b>Lemma</b>指紋と証明だけ</div><span>→</span><div><b>確かめる相手</b>条件だけを検証</div></div>
+<div class="flowx"><div><b>持ち主・御社</b>原本は置いたまま</div><span>→</span><div class="lm"><b>Lemma</b>指紋・コミットメント・証明・識別子。中身は届かない</div><span>→</span><div><b>確かめる相手</b>条件だけを検証</div></div>
 <div class="term"><div class="th"><span>register.ts</span><span>@lemmaoracle/sdk</span></div>
 <pre><span class="c">// 手元で正規化して、欄ごとのコミットを作る（原本は送らない）</span><br><span class="k">const</span> prep = <span class="k">await</span> <span class="f">prepare</span>(client, { schema, payload });<br><br><span class="k">await</span> documents.<span class="f">register</span>(client, {<br>  schema,<br><span class="hl">  docHash,                         <span class="c">// 指紋</span></span><span class="hl">  cid, issuerId, subjectId,        <span class="c">// 置き場所と発行元・持ち主</span></span><span class="hl">  commitments: prep.commitments,   <span class="c">// 欄ごとのコミット</span></span><span class="hl">  revocation: { scheme: <span class="s">"none"</span>, root: <span class="s">"0x"</span> + <span class="s">"0"</span>.repeat(64) },</span>});<br><br><span class="c">// 相手が検証して分かるのは、これだけ</span></pre>
 <div class="out"><span>→</span><span>{ "valid": true }　「20歳以上である」</span></div></div>

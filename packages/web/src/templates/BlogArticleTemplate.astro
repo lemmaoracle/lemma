@@ -108,7 +108,7 @@ const evidence = isJa
       facts: [
         { v: "¥0", em: false, d: "検証は無料。API キーも要りません。何度でも実行できます。" },
         { v: "$0.005", em: false, d: "発行は一度だけ、約0.8円。以降の検証に課金はありません。" },
-        { v: "ハッシュだけ", em: true, d: "Lemma が受け取るのはハッシュです。原本は手元から出ません。" },
+        { v: "中身は届かない", em: true, d: "Lemma が受け取るのは指紋・コミットメント・証明・識別子です。原本は手元から出ません。" },
       ],
       go: "発行と検証の実数を、検証センターで見る →",
     }
@@ -117,7 +117,7 @@ const evidence = isJa
       facts: [
         { v: "Free", em: false, d: "Verification is free. No API key required. Run it as many times as you like." },
         { v: "$0.005", em: false, d: "Issuing costs $0.005, once. Verifying afterwards is never charged." },
-        { v: "Hash only", em: true, d: "Lemma receives only a hash. The original never leaves your side." },
+        { v: "No contents", em: true, d: "Lemma receives fingerprints, commitments, proofs and identifiers, not the contents. The original never leaves your side." },
       ],
       go: "See real issuance and verification numbers in the Verify Center →",
     };
