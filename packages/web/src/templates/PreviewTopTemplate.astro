@@ -150,7 +150,7 @@ const MEGA: ReadonlyArray<{
     items: [
       { label: "Critical Brief", sub: "AI×信頼の最前線", href: L("/critical/briefs") },
       { label: "ブログ", href: L("/blog") },
-      { label: "ドキュメント", href: L("/guides") },
+      { label: "ドキュメント", href: L("/docs/") },
       { label: "検証センター", sub: "検証・発行の実数", href: VERIFY_PATH },
     ],
     foot: { label: "▸ 用語集・FAQ", href: L("/glossary") },
@@ -404,7 +404,7 @@ const MEGA: ReadonlyArray<{
             </div>
             {/* /feeds/ ハブは未作成のため、当面ドキュメントとダッシュボードへ（指示 §8.1） */}
             <div class="sc-links">
-              <a href={L("/guides")}>ドキュメント →</a>
+              <a href={L("/docs/")}>ドキュメント →</a>
               <a href={DASHBOARD_URL} target="_blank" rel="noopener">ダッシュボード →</a>
             </div>
           </div>
@@ -444,7 +444,7 @@ const MEGA: ReadonlyArray<{
         <div class="advhead">
           <h2>開発者向けドキュメント</h2>
           <span class="advlinks">
-            <a href={L("/guides")}>ドキュメント一覧 →</a>
+            <a href={L("/docs/")}>ドキュメント一覧 →</a>
             <a href={L("/pillars/")}>5つの証明と、その仕組み →</a>
           </span>
         </div>

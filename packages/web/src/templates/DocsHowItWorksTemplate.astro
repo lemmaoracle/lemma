@@ -1,0 +1,155 @@
+---
+/**
+ * しくみを深く — `/ja/docs/how-it-works/`・英語は `/docs/how-it-works/`（2026-12-08）
+ *
+ * もとは /ja/guides/ にあった2つの節を、ドキュメントの中へ移したもの。
+ * - 「データは渡さない。証明だけが流通する。」（発行・開示・検証の流れ）… #flow
+ * - 「独自の暗号技術、3つの中核。」… #core-crypto
+ * 文言と図は CoreCryptoSections（variant="docs"）のまま。書き直さない。
+ * /ja/guides/ と /guides/ は public/_redirects でこのページへ 301（#flow・#core-crypto の深いリンクもここに着く）。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import CoreCryptoSections from "../components/CoreCryptoSections.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import DocsNav from "../components/DocsNav.astro";
+import { blogArticlePath } from "../lib/urls";
+import "../styles/docs-v49.css";
+
+export interface DocsHowItWorksTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as DocsHowItWorksTemplateProps;
+const isJa = locale === "ja";
+
+const C = isJa
+  ? {
+      title: "しくみを深く｜Lemma ドキュメント",
+      description:
+        "Lemma の発行・開示・検証の流れと、それを支える3つの中核の技術（ゼロ知識証明・選択的開示・オンチェーン来歴）を、図で読むページ。",
+      crumbGroup: "しくみを深く",
+      crumbCur: "発行・開示・検証と、3つの中核",
+      h1: "しくみを深く",
+      lead: "証明がどう作られ、どう渡り、どう確かめられるか。その流れと、それを支える3つの中核の技術を、図で読みます。",
+      nextH: "次に読む",
+      next: [
+        { href: "/docs/#how", b: "しくみ：登録・証明・検証", s: "API の1周を、コードで読む" },
+        { href: "/docs/api/", b: "API リファレンス", s: "登録・証明・検証の呼び出し" },
+        { href: "/docs/combine/", b: "組み合わせて作る", s: "5つの証明を重ねて使う" },
+      ],
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+      toc: ["発行・開示・検証の流れ", "3つの中核の技術", "次に読む"],
+      tryB: "Seal でログインして試す",
+      tryS: "ブラウザの中で動かせます",
+    }
+  : {
+      title: "How it works, in depth | Lemma Docs",
+      description:
+        "Lemma's issue, disclose and verify flow, and the three core technologies behind it (zero-knowledge proof, selective disclosure, on-chain provenance), explained with diagrams.",
+      crumbGroup: "How it works, in depth",
+      crumbCur: "Issue, disclose, verify, and the three cores",
+      h1: "How it works, in depth",
+      lead: "How a proof is made, how it travels, and how it is checked. The flow, and the three core technologies behind it, explained with diagrams.",
+      nextH: "Read next",
+      next: [
+        { href: "/docs/#how", b: "How it works: register, prove, verify", s: "One round of the API, in code" },
+        { href: "/docs/api/", b: "API reference", s: "The register, prove and verify calls" },
+        { href: "/docs/combine/", b: "Build your own combination", s: "Layer the five kinds of proof" },
+      ],
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+      toc: ["Issue, disclose, verify", "Three core technologies", "Read next"],
+      tryB: "Sign in with Seal to try it",
+      tryS: "Runs right in your browser",
+    };
+
+const SITE = "https://lemma.frame00.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: C.h1,
+  description: C.description,
+  inLanguage: locale,
+  url: `${SITE}${base}/docs/how-it-works/`,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+---
+
+<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/how-it-works/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="flow" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{isJa ? "ドキュメント" : "Docs"}</a>{isJa ? "　/　" : " / "}{C.crumbGroup}{isJa ? "　/　" : " / "}<b>{C.crumbCur}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">{C.lead}</p>
+
+        <CoreCryptoSections
+          locale={locale}
+          base={base}
+          variant="docs"
+          mechId="flow"
+          coresId="core-crypto"
+          specsHref={blogArticlePath(base, "lemma-oracle-specs")}
+        />
+
+        <h2 id="next">{C.nextH}</h2>
+        <div class="dmore">
+          {C.next.map((n) => (
+            <a href={`${base}${n.href}`}><b>{n.b}</b><span>{n.s}</span></a>
+          ))}
+        </div>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {["flow", "core-crypto", "next"].map((id, n) => (
+          <a href={`#${id}`}><em>{n + 1}</em>{C.toc[n]}</a>
+        ))}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>{C.tryB}</b><span>{C.tryS}</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
+
+<script is:inline>
+  /* 左の目次：#core-crypto を読んでいる間は「3つの中核の技術」を、それ以外は「発行・開示・検証の流れ」を選んだ形にする。 */
+  (function () {
+    var nav = document.querySelector(".dnav");
+    var core = document.getElementById("core-crypto");
+    if (!nav || !core) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
+    var flowA = links.filter(function (a) { return /\/docs\/how-it-works\/#flow$/.test(a.getAttribute("href") || ""); })[0];
+    var coreA = links.filter(function (a) { return /\/docs\/how-it-works\/#core-crypto$/.test(a.getAttribute("href") || ""); })[0];
+    if (!flowA || !coreA) return;
+    var set = function (onCore) {
+      var on = onCore ? coreA : flowA;
+      var off = onCore ? flowA : coreA;
+      on.classList.add("on");
+      on.setAttribute("aria-current", "page");
+      off.classList.remove("on");
+      off.removeAttribute("aria-current");
+    };
+    var update = function () {
+      set(core.getBoundingClientRect().top < window.innerHeight * 0.4);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("hashchange", update);
+    update();
+  })();
+</script>

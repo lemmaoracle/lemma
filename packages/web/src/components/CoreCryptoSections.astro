@@ -9,9 +9,13 @@
  * LemmaApiTemplate 側は「コピー」であって「移動」ではない（英語版 /pillars/ が
  * まだあの 2 節を使っている）。文言・SVG・CSS を直すときは両方を直すこと。
  *
- * 置き先が narrower なコンテナ（例: /guides の 1100px）の中でも、元ページと
+ * 置き先が narrower なコンテナ（例: もとの /guides の 1100px）の中でも、元ページと
  * 同じ全幅の暗色帯になるよう、ラッパーで 100vw に抜ける（body は
  * overflow-x: hidden なのでスクロールバーは出ない）。
+ *
+ * variant="docs" は、ドキュメント（/docs/how-it-works/）の本文の列に収める形。
+ * 全幅に抜けず、角の丸い暗色の枠にして、流れと3枚のカードを縦に積む。
+ * 文言・図は band と同じ（2026-12-08 /guides/ から移設）。
  */
 import type { Locale } from "../i18n/translations";
 import { localePath } from "../lib/urls";
@@ -20,19 +24,22 @@ interface Props {
   locale: Locale;
   /** "" for EN, "/ja" for JA — used for the technical-spec CTA. */
   base: string;
-  /** 技術仕様書 CTA の行き先。既定は /pillars と同じ `${base}/guides/`。 */
+  /** 技術仕様書 CTA の行き先。既定はドキュメントの入口 `${base}/docs/`。 */
   specsHref?: string;
   /** 仕組み節の id（既定 "mechanism"）。 */
   mechId?: string;
   /** 中核暗号節の id（既定 "cores"）。 */
   coresId?: string;
+  /** "band"（既定・全幅の暗色帯）か "docs"（ドキュメントの本文の列に収める）。 */
+  variant?: "band" | "docs";
 }
 const {
   locale,
   base,
-  specsHref = localePath(base, "/guides/"),
+  specsHref = localePath(base, "/docs/"),
   mechId = "mechanism",
   coresId = "cores",
+  variant = "band",
 } = Astro.props as Props;
 const isJa = locale === "ja";
 
@@ -78,7 +85,7 @@ const C = isJa
           desc: "「<strong>18 歳以上</strong>」「<strong>収益が閾値超</strong>」などのビジネスルールを、機械検証可能な暗号事実に変換。原本に触れずに命題の真偽だけを証明する。",
           strength:
             "各証明は <strong>回路（Circom）とジェネレーター</strong>とともに永続記録され、後から第三者が再現可能。",
-          docHref: "/ja/blog/prove-facts-with-zero-knowledge/",
+          docHref: "/ja/docs/guides/prove-facts-with-zero-knowledge/",
           valueMap: "<strong>渡さず任せる</strong> の中核",
         },
         {
@@ -87,7 +94,7 @@ const C = isJa
           desc: "元の発行者署名との<strong>紐づけを維持しながら</strong>、ホルダーがモデルに必要な属性だけを選んで公開する技術。AI への入力を最小化できる。",
           strength:
             "<strong>1 発行物から、相手・用途ごとに開示範囲を可変</strong>。Hide / Reveal を発行後にも制御できる。",
-          docHref: "/ja/blog/disclose-only-what-ai-needs/",
+          docHref: "/ja/docs/guides/disclose-only-what-ai-needs/",
           valueMap: "<strong>選んで渡す</strong> の中核",
         },
         {
@@ -96,7 +103,7 @@ const C = isJa
           desc: "ドキュメントコミット・スキーマ・発行者・ZK 検証結果をオンチェーンにアンカー。改ざんも消去もできない来歴として固定する。",
           strength:
             "<strong>docHash と CID だけが公開</strong>、本体は AES-GCM で暗号化されたまま。中身を晒さずに来歴を残せる。",
-          docHref: "/ja/blog/provenance-that-never-disappears/",
+          docHref: "/ja/docs/guides/provenance-that-never-disappears/",
           valueMap: "<strong>後から証明</strong> の中核",
         },
       ],
@@ -142,7 +149,7 @@ const C = isJa
           desc: "Turn business rules like “<strong>18 or older</strong>” or “<strong>revenue over threshold</strong>” into machine-verifiable cryptographic facts. Prove a statement’s truth without touching the original.",
           strength:
             "Each proof is recorded permanently with its <strong>circuit (Circom) and generator</strong>, so a third party can reproduce it later.",
-          docHref: "/blog/prove-facts-with-zero-knowledge/",
+          docHref: "/docs/guides/prove-facts-with-zero-knowledge/",
           valueMap: "core of <strong>delegate without sharing</strong>",
         },
         {
@@ -151,7 +158,7 @@ const C = isJa
           desc: "<strong>Keeping the binding to the original issuer signature</strong>, the holder reveals only the attributes a model needs. Minimize what AI receives as input.",
           strength:
             "<strong>From one issued credential, vary the disclosure per counterparty and use</strong>. Hide / Reveal stays controllable after issuance.",
-          docHref: "/blog/disclose-only-what-ai-needs/",
+          docHref: "/docs/guides/disclose-only-what-ai-needs/",
           valueMap: "core of <strong>disclose selectively</strong>",
         },
         {
@@ -160,7 +167,7 @@ const C = isJa
           desc: "Anchor the document commitment, schema, issuer, and ZK verification result on-chain. Fix it as provenance that can be neither rewritten nor erased.",
           strength:
             "<strong>Only the docHash and CID are public</strong>; the body stays AES-GCM encrypted. Keep provenance without exposing the contents.",
-          docHref: "/blog/provenance-that-never-disappears/",
+          docHref: "/docs/guides/provenance-that-never-disappears/",
           valueMap: "core of <strong>prove after the fact</strong>",
         },
       ],
@@ -203,7 +210,7 @@ const CORE_SVG = [
 const cores = C.cores.map((c, i) => ({ ...c, svg: CORE_SVG[i] }));
 ---
 
-<div class="ccs">
+<div class={variant === "docs" ? "ccs ccs--docs" : "ccs"}>
   {/* HOW IT WORKS — mechanism diagram (発行→証明→検証), full-width dark */}
   <section class="la-mech" id={mechId}>
     <div class="la-mech-inner">
@@ -697,6 +704,91 @@ const cores = C.cores.map((c, i) => ({ ...c, svg: CORE_SVG[i] }));
     }
     .la-tech-grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* variant="docs" — ドキュメントの本文の列（.docs49 .dmain）に収める。
+     .docs49 .dmain の h2/h3/p の決まりより強くするため、.ccs.ccs--docs から書く。 */
+  .ccs.ccs--docs {
+    width: auto;
+    margin: 18px 0 0;
+  }
+  .ccs.ccs--docs .la-mech,
+  .ccs.ccs--docs .la-tech {
+    padding: 36px 0 40px;
+    border-radius: 16px;
+  }
+  .ccs.ccs--docs .la-tech {
+    margin-top: 40px;
+    border-top: 0;
+  }
+  .ccs.ccs--docs .la-mech-inner,
+  .ccs.ccs--docs .la-tech-inner {
+    padding: 0 28px;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-h2,
+  .ccs.ccs--docs .la-tech .la-tech-h2 {
+    font-family: var(--la-display);
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: #ebefe6;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-sub,
+  .ccs.ccs--docs .la-tech .la-tech-lead {
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: #c3cabb;
+    margin: 0;
+  }
+  .ccs.ccs--docs .la-tech .la-tech-lead {
+    margin-bottom: 28px;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-title {
+    font-family: var(--la-display);
+    font-size: 18px;
+    line-height: 1.35;
+    color: #ebefe6;
+    margin: 0;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #c3cabb;
+    margin: 0;
+  }
+  .ccs.ccs--docs .la-tech .la-tech-desc {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #c3cabb;
+    margin: 0 0 18px;
+  }
+  .ccs.ccs--docs .la-mech-flow {
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+  .ccs.ccs--docs .la-mech-arrow {
+    transform: rotate(90deg);
+    padding: 6px 0;
+  }
+  .ccs.ccs--docs .la-mech-viz :global(svg) {
+    max-width: 360px;
+  }
+  .ccs.ccs--docs .la-mech-bottom {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+  .ccs.ccs--docs .la-tech-grid {
+    grid-template-columns: 1fr;
+  }
+  @media (max-width: 820px) {
+    .ccs.ccs--docs .la-mech-inner,
+    .ccs.ccs--docs .la-tech-inner {
+      padding: 0 20px;
+    }
+    .ccs.ccs--docs .la-mech .la-mech-h2,
+    .ccs.ccs--docs .la-tech .la-tech-h2 {
+      font-size: 24px;
     }
   }
 </style>

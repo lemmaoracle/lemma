@@ -1038,3 +1038,16 @@ body:has(main.uc48) .lemma-brand-bar{display:none}
   .uc48 .ucr a:last-child:nth-child(odd){grid-column:1 / -1}
   .uc48 .askb .btn{width:100%;box-sizing:border-box;text-align:center}
 }
+
+/* ドキュメントからの戻り道（2026-12-08）。
+   「← ドキュメントに戻る」は ?from=docs のときだけ出す。最初の画面（.uh）の上の余白に重ねるので、
+   出しても消しても本文の位置は動かない。「実装はドキュメントで →」はいつも、ページの最後に1行。 */
+.uc48{position:relative}
+.uc48 .ucback{position:absolute;top:18px;left:0;right:0;z-index:2;pointer-events:none}
+.uc48 .ucback[hidden]{display:none}
+.uc48 .ucback a{pointer-events:auto;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:#9aa790;line-height:1.6}
+.uc48 .ucback a:hover{color:var(--ok)}
+.uc48 .ucdocs{background:#fff;padding:0 0 48px}
+.uc48 .ucdocs a{font-size:13.5px;color:var(--mu);text-decoration:underline;text-decoration-color:var(--ok);text-decoration-thickness:2px;text-underline-offset:4px}
+.uc48 .ucdocs a:hover{color:var(--tx)}
+@media(max-width:900px){.uc48 .ucback{top:12px}}
