@@ -10,6 +10,9 @@
  *       CLUBS の月末振込の「証明は有効です」から開く・2026-11-19）
  *       回路が account-change-v1 のときは「この証明で残るもの・残らないもの」を畳んで添える（2026-11-25・#1209）
  *   - `/verify/`（パラメータなし）… 全体（検証・発行の実数の内訳）
+ *       内訳のパネルの下に「1件の記録を確かめる」の欄（2026-12-08）。記録のリンク・docHash（0x…）・
+ *       証明の ID（vrf_…）を受け、同じページの ?doc= / ?proof= へ移る。読めない入力は欄の下に一言出して移らない。
+ *       内訳が主役なので、欄はパネルの後ろに置き、ボタンは墨（ライムは使わない）。
  *
  * デザイン規律（モック v9）:
  *   - ヘッダーはロゴのみ・フッターは © / 利用規約 / プライバシーのみ。検証面の
@@ -48,7 +51,7 @@ const C = isJa
         "Lemma が検証・発行してきた記録の実数の内訳です。合計ではなく由来ごとに、レジストリから表示のたびに取得して開示します。推定値では埋めません。",
       eyebrow: "Verification Center",
       h2: "検証センター",
-      lede: "Lemma が検証・発行してきた記録の、実数の内訳です。1件の記録を確かめる場合は、その記録のリンク（?doc=…）から開いてください。",
+      lede: "Lemma が検証・発行してきた記録の、実数の内訳です。1件の記録を確かめる場合は、下の欄にその記録のリンクを入れてください。",
       registryNm: "LEMMA REGISTRY",
       live: "LIVE",
       offline: "OFFLINE",
@@ -71,6 +74,15 @@ const C = isJa
         "参照APIの生の応答です。",
       bottomNote:
         "個別の証明書ではなく、Lemma 全体の検証・発行記録の内訳です。実数のみを表示し、推定では埋めません。",
+      look: {
+        title: "1件の記録を確かめる",
+        label: "記録のリンク、または docHash",
+        placeholder: "記録のリンク、または docHash（0x…）",
+        button: "確かめる",
+        hint: "証明の ID（vrf_…）でも開けます。",
+        empty: "記録のリンクか docHash を入れてください。",
+        invalid: "この形では開けません。記録のリンク、0x で始まる docHash、または vrf_ で始まる証明の ID を入れてください。",
+      },
       docsLabel: "ドキュメント",
       docsHref: L("/docs/"),
       terms: "利用規約",
@@ -83,7 +95,7 @@ const C = isJa
         "The real breakdown of records Lemma has verified and issued — by source, read from the registry on every view. Never filled with estimates.",
       eyebrow: "Verification Center",
       h2: "Verification Center",
-      lede: "The real breakdown of records Lemma has verified and issued. To check a single record, open it from that record's link (?doc=…).",
+      lede: "The real breakdown of records Lemma has verified and issued. To check a single record, paste its link in the box below.",
       registryNm: "LEMMA REGISTRY",
       live: "LIVE",
       offline: "OFFLINE",
@@ -106,6 +118,15 @@ const C = isJa
         "The raw response of the reference API.",
       bottomNote:
         "Not an individual certificate — the breakdown of everything Lemma has verified and issued. Real numbers only, never estimates.",
+      look: {
+        title: "Check a single record",
+        label: "Record link or docHash",
+        placeholder: "Record link, or docHash (0x…)",
+        button: "Verify",
+        hint: "A proof ID (vrf_…) also works.",
+        empty: "Enter a record link or a docHash.",
+        invalid: "This can't be opened. Enter a record link, a docHash starting with 0x, or a proof ID starting with vrf_.",
+      },
       docsLabel: "Docs",
       docsHref: L("/docs/"),
       terms: "Terms",
@@ -457,6 +478,27 @@ const DOC = {
         <p class="v9-bottom">
           {C.bottomNote}
         </p>
+
+        {/* 1件の記録を確かめる（2026-12-08）。内訳のパネルの後ろ。同じページの ?doc= / ?proof= へ移る。 */}
+        <form class="vlook" id="vlook" novalidate>
+          <label class="vlook-t" for="vlook-in">{C.look.title}</label>
+          <div class="vlook-row">
+            <input
+              id="vlook-in"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder={C.look.placeholder}
+              aria-label={C.look.label}
+              aria-describedby="vlook-hint vlook-err"
+            />
+            <button type="submit">{C.look.button}</button>
+          </div>
+          <p class="vlook-hint" id="vlook-hint">{C.look.hint}</p>
+          <p class="vlook-err" id="vlook-err" role="alert" hidden></p>
+        </form>
         </div>
       </div>
     </main>
@@ -1015,6 +1057,57 @@ const DOC = {
   })();
 </script>
 
+<script is:inline define:vars={{ LOOK: { empty: C.look.empty, invalid: C.look.invalid } }}>
+  // 1件の記録を確かめる：リンク（?doc= / ?proof=）・docHash（0x…）・証明の ID（vrf_…）を受けて、同じページで開く。
+  (function () {
+    const form = document.getElementById("vlook");
+    if (!form) return;
+    const input = document.getElementById("vlook-in");
+    const err = document.getElementById("vlook-err");
+    const DOC_RE = /^0x[0-9a-fA-F]{8,}$/;
+    const PROOF_RE = /^vrf_[A-Za-z0-9_:.-]{1,124}$/;
+    const target = (raw) => {
+      const v = raw.trim();
+      if (DOC_RE.test(v)) return { doc: v };
+      if (PROOF_RE.test(v)) return { proof: v };
+      // リンク：?doc= か ?proof= を取り出す（ホストは問わない・https:// が無くてもよい）。
+      if (/[?&](doc|proof)=/.test(v)) {
+        try {
+          const abs = /^https?:\/\//i.test(v) || v.startsWith("/") || v.startsWith("?") ? v : "https://" + v;
+          const u = new URL(abs, location.origin);
+          const d = (u.searchParams.get("doc") || "").trim();
+          if (DOC_RE.test(d)) {
+            const dt = u.searchParams.get("date");
+            return dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) ? { doc: d, date: dt } : { doc: d };
+          }
+          const p = (u.searchParams.get("proof") || "").trim();
+          if (/^[A-Za-z0-9_:.-]{4,128}$/.test(p)) return { proof: p };
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    };
+    const show = (msg) => {
+      err.textContent = msg;
+      err.hidden = false;
+      input.setAttribute("aria-invalid", "true");
+    };
+    input.addEventListener("input", () => {
+      err.hidden = true;
+      input.removeAttribute("aria-invalid");
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!input.value.trim()) return show(LOOK.empty);
+      const t = target(input.value);
+      if (!t) return show(LOOK.invalid);
+      const q = new URLSearchParams(t);
+      location.assign(location.pathname + "?" + q.toString());
+    });
+  })();
+</script>
+
 <style is:global>
   .v9 {
     --ok: #a8e010;
@@ -1326,6 +1419,83 @@ const DOC = {
   }
   .v9-bottom a:hover {
     text-decoration: underline;
+  }
+
+  /* 1件の記録を確かめる（内訳のパネルの後ろ・明るい面。ボタンは墨で、ライムは使わない） */
+  .v9 .vlook {
+    margin: 28px 0 8px;
+    padding: 18px 20px 16px;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .v9 .vlook-t {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--tx);
+    margin-bottom: 10px;
+  }
+  .v9 .vlook-row {
+    display: flex;
+    gap: 8px;
+  }
+  .v9 .vlook input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--lite);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--tx);
+  }
+  .v9 .vlook input::placeholder {
+    font-family: var(--font-body);
+    color: #8b9285;
+  }
+  .v9 .vlook input:focus {
+    outline: 2px solid var(--tx);
+    outline-offset: 1px;
+    background: var(--card);
+  }
+  .v9 .vlook input[aria-invalid="true"] {
+    border-color: var(--err);
+  }
+  .v9 .vlook button {
+    flex: none;
+    height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--tx);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .v9 .vlook button:hover {
+    background: #2f332b;
+  }
+  .v9 .vlook-hint {
+    margin: 8px 2px 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+  .v9 .vlook-err {
+    margin: 6px 2px 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--err);
+  }
+  @media (max-width: 480px) {
+    .v9 .vlook-row {
+      flex-direction: column;
+    }
   }
 
   .v9-ft {

@@ -1,0 +1,335 @@
+---
+/**
+ * 組み合わせて作る — `/ja/docs/combine/`・英語は `/docs/combine/`（2026-12-08）
+ *
+ * 5つの証明（来歴・認証・権限・推論・属性）を組み合わせた例を3つ見せ、そのあと、
+ * 証明を選ぶと「できること」が3枚出る小さな道具を置く。
+ *
+ * - 例は「ありそうな使い方」を1行で。厳密さより、組み合わせの考え方が伝わることを先に（持ち主 2026-12-08）。
+ * - 表（COMBOS）はページに焼き込む。キーは証明の id を PROOF_IDS の順に「+」でつないだもの。
+ *   表に無い組み合わせは、汎用の1行と「用意に無い条件は、専用の回路としてご相談ください。」を出す。
+ * - 新しいライブラリは使わない（素の JS）。色はサイトの決まりの中だけ（docs-v49.css）。絵文字は使わない。
+ * - 他社の名前は出さない。「防げる」のように言い切らない。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import DocsNav from "../components/DocsNav.astro";
+import "../styles/docs-v49.css";
+
+export interface DocsCombineTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as DocsCombineTemplateProps;
+const isJa = locale === "ja";
+
+/* 並びは入口のページの「5つの証明」と同じ */
+const PROOF_IDS = ["prov", "auth", "role", "infer", "attr"] as const;
+type ProofId = (typeof PROOF_IDS)[number];
+const PROOF_NAME: Record<ProofId, readonly [string, string]> = {
+  prov: ["来歴", "Provenance"],
+  auth: ["認証", "Authentication"],
+  role: ["権限", "Authority"],
+  infer: ["推論", "Inference"],
+  attr: ["属性", "Attribute"],
+};
+const PROOF_SUB: Record<ProofId, readonly [string, string]> = {
+  prov: ["変わっていない", "Unchanged"],
+  auth: ["本人の鍵", "The holder's key"],
+  role: ["任された範囲", "Delegated scope"],
+  infer: ["作ったモデル", "The model behind it"],
+  attr: ["条件を満たす", "Meets a condition"],
+};
+const name = (id: ProofId): string => PROOF_NAME[id][isJa ? 0 : 1];
+
+type Lines = readonly [string, string, string];
+type Pair = readonly [Lines, Lines];
+/* [日本語3行, 英語3行] */
+const COMBOS_SRC: Record<string, Pair> = {
+  prov: [
+    ["送った請求書が、途中で書き換えられていないことを確かめる", "公式の発表が、出したときのままかを確かめる", "契約書の版の取り違えに気づく"],
+    ["Confirm a sent invoice was not altered on the way", "Check an official announcement is as it was issued", "Catch a mix-up between contract versions"],
+  ],
+  auth: [
+    ["パスワードを送らずに、ログインする", "社長を名乗るメールが、本人の鍵から出たかを確かめる", "取引先の担当者が、登録した本人かを確かめる"],
+    ["Sign in without sending a password", "Check an email claiming to be from the CEO came from their key", "Confirm a client's contact is the registered person"],
+  ],
+  role: [
+    ["AI エージェントが、任された範囲で動いているかを確かめる", "上限を超える支払いの指示を、実行の前に止める", "振込先の変更を、決まった人の承認があるときだけ通す"],
+    ["Check an AI agent is acting within its delegated scope", "Stop a payment instruction over the limit before it runs", "Let a payee change through only with the right approval"],
+  ],
+  infer: [
+    ["AI の出力を、作ったモデルと結び付けて残す", "AI が作った文書に、作ったモデルの印を付ける", "その答えを出したモデルを、あとから確かめる"],
+    ["Keep AI output bound to the model that produced it", "Mark AI-made documents with the model that made them", "Check later which model gave that answer"],
+  ],
+  attr: [
+    ["生年月日を見せずに、20歳以上であることを示す", "資格の番号を見せずに、資格を持っていることを示す", "年収を見せずに、審査の条件を満たすことを示す"],
+    ["Show you are 20 or older without showing your date of birth", "Show you hold a credential without showing its number", "Show you meet a screening condition without showing your income"],
+  ],
+  "prov+auth": [
+    ["社長名で届いた資料が、本人から出て、そのままの内容かを確かめる", "公式アカウントの発信を、発信元と内容の両方で確かめる", "署名した契約書が、署名のあと変わっていないことを示す"],
+    ["Check a file sent in the CEO's name came from them, unchanged", "Check an official post by both its sender and its content", "Show a signed contract has not changed since it was signed"],
+  ],
+  "prov+role": [
+    ["承認された範囲の発注書が、そのまま届いたことを確かめる", "決裁の記録を、決裁した権限ごと残す", "経費の申請が、上限の内で、出したときのままかを確かめる"],
+    ["Check an approved purchase order arrived unchanged", "Keep approval records together with the authority behind them", "Check an expense claim is within its limit and unchanged"],
+  ],
+  "prov+infer": [
+    ["AI が書いた見積もりを、作ったモデルと、出したあとの内容ごと残す", "AI の要約が、元の議事録から作られたことを示す", "AI の答えを、あとから書き換えられない形で残す"],
+    ["Keep an AI-written quote with its model and its content as sent", "Show an AI summary was made from the original minutes", "Keep AI answers in a form that cannot be rewritten later"],
+  ],
+  "prov+attr": [
+    ["会員だけが、出したときのままの報告を読める", "資格を持つ人だけが、正しい版の手順書を開ける", "年齢の条件を満たす人だけに、公式の資料を見せる"],
+    ["Only members can read a report, exactly as it was issued", "Only qualified people can open the right version of a manual", "Show official material only to people who meet an age condition"],
+  ],
+  "auth+role": [
+    ["AI の支払いの指示を、本人の鍵と、任された上限の両方で確かめる", "代理の人の操作を、誰が・どの範囲でしたかで確かめる", "管理画面の大事な操作を、権限のある本人だけに通す"],
+    ["Check an AI's payment instruction by both the key and the delegated limit", "Check a proxy's action by who did it and within what scope", "Let critical admin actions through only for the authorized person"],
+  ],
+  "auth+infer": [
+    ["決めたモデルを、決まった担当者が動かしたことを示す", "AI エージェントが、登録した鍵を持つ本物かを確かめる", "AI の出力を、使った人とモデルの両方に結び付ける"],
+    ["Show the approved model was run by the assigned person", "Check an AI agent is the real one, holding the registered key", "Bind AI output to both the person and the model"],
+  ],
+  "auth+attr": [
+    ["本人であることと、20歳以上であることを、まとめて示す", "登録した医師本人が、資格を持つことを示す", "会員本人だけが、会員の画面に入れる"],
+    ["Show who you are and that you are 20 or older, in one go", "Show the registered doctor personally holds the license", "Only the member themselves can enter the members' area"],
+  ],
+  "role+infer": [
+    ["AI が、任された範囲の中で判断したことを示す", "AI の提案のうち、上限の内のものだけを実行する", "どのモデルが、どの権限で動いたかを残す"],
+    ["Show an AI decided within its delegated scope", "Run only the AI suggestions that are within the limit", "Record which model acted, and with what authority"],
+  ],
+  "role+attr": [
+    ["資格を持つ人だけに、承認の権限を渡す", "部署の条件を満たす人だけが、支払いを承認できる", "年齢の条件を満たす人にだけ、購入の上限を広げる"],
+    ["Grant approval rights only to qualified people", "Only people meeting a department condition can approve payments", "Raise the purchase limit only for people meeting an age condition"],
+  ],
+  "infer+attr": [
+    ["AI の審査が、条件を満たすかだけを見て判断したことを示す", "個人の値を見せずに、AI の判定の根拠を示す", "決めたモデルで、属性の条件を確かめたことを残す"],
+    ["Show an AI screening looked only at whether the condition was met", "Show the basis of an AI decision without showing personal values", "Record that the approved model checked the attribute condition"],
+  ],
+  "prov+auth+role": [
+    ["社長を名乗る支払いの指示を、本人・上限・内容の3つで確かめる", "振込先の変更を、本人の承認と、変わっていない依頼書で通す", "代理の発注を、誰が・どの範囲で・何を出したかまで残す"],
+    ["Check a payment instruction in the CEO's name by person, limit and content", "Let a payee change through with the holder's approval and an unchanged request", "Record a proxy order down to who, within what scope, and what was sent"],
+  ],
+  "prov+role+infer": [
+    ["AI が任された範囲で作った書類を、モデルと内容ごと残す", "AI の発注案を、上限の内で、作ったままの形で承認に回す", "AI の判断の記録を、権限とモデルつきで監査に出す"],
+    ["Keep documents an AI made within its scope, with model and content", "Send an AI's order draft for approval within the limit, as it was made", "Hand AI decision records to an audit with authority and model attached"],
+  ],
+};
+const COMBOS: Record<string, Lines> = Object.fromEntries(
+  Object.entries(COMBOS_SRC).map(([k, v]) => [k, v[isJa ? 0 : 1]]),
+);
+
+const C = isJa
+  ? {
+      title: "組み合わせて作る｜Lemma ドキュメント",
+      description:
+        "Lemma の5つの証明（来歴・認証・権限・推論・属性）は、組み合わせて使えます。組み合わせの例と、証明を選ぶとできることがわかる小さな道具。",
+      crumbCur: "組み合わせて作る",
+      h1: "組み合わせて作る",
+      lead: "5つの証明は、1つずつでも、組み合わせても使えます。同じ記録に、いくつかの証明を重ねられます。",
+      exH: "組み合わせの例",
+      ex: [
+        { ids: ["role", "auth"] as ProofId[], b: "AI の支払いの指示", d: "任された上限の内か（権限）と、登録した鍵の持ち主からの指示か（認証）を、実行の前に確かめる。" },
+        { ids: ["attr", "prov"] as ProofId[], b: "会員だけが読める報告", d: "会員であること（属性）を示した人だけが、出したときのままの報告（来歴）を読める。" },
+        { ids: ["infer", "prov"] as ProofId[], b: "AI が書いた見積もり", d: "どのモデルが書いたか（推論）と、出したあと書き換えられていないこと（来歴）を、一緒に残す。" },
+      ],
+      toolH: "組み合わせを試す",
+      toolP: "証明を選ぶと、その組み合わせでできることの例が出ます。いくつ選んでもかまいません。",
+      pickAria: "組み合わせる証明",
+      outLabel: "できること",
+      none: "証明を1つ以上選んでください。",
+      generic: "この組み合わせの例は、まだ用意していません。それぞれの証明は、同じ記録に重ねて使えます。",
+      consult: "用意に無い条件は、専用の回路としてご相談ください。",
+      note: "例は使い方の目安です。実際に使う回路は、入口のページの「5つの証明と、回路」から選びます。",
+      nextH: "次に読む",
+      next: [
+        { href: "/docs/#five", b: "5つの証明と、回路", s: "それぞれが示せることと、回路の ID" },
+        { href: "/docs/api/", b: "API リファレンス", s: "登録・証明・検証の呼び出し" },
+        { href: "/docs/guides/prove-facts-with-zero-knowledge/", b: "事実を証明する", s: "業務のルールを、証明できる事実にする" },
+      ],
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+      toc: ["組み合わせの例", "組み合わせを試す", "次に読む"],
+      tryB: "Seal でログインして試す",
+      tryS: "ブラウザの中で動かせます",
+    }
+  : {
+      title: "Build your own combination | Lemma Docs",
+      description:
+        "Lemma's five kinds of proof (Provenance, Authentication, Authority, Inference, Attribute) can be combined. Examples of combinations, and a small tool that shows what a combination can do.",
+      crumbCur: "Build your own combination",
+      h1: "Build your own combination",
+      lead: "The five kinds of proof can be used one at a time or combined. Several proofs can be layered on the same record.",
+      exH: "Examples",
+      ex: [
+        { ids: ["role", "auth"] as ProofId[], b: "An AI's payment instruction", d: "Before running it, check that it is within the delegated limit (Authority) and that it came from the holder of the registered key (Authentication)." },
+        { ids: ["attr", "prov"] as ProofId[], b: "A members-only report", d: "Only people who have shown they are members (Attribute) can read the report, exactly as it was issued (Provenance)." },
+        { ids: ["infer", "prov"] as ProofId[], b: "A quote written by AI", d: "Keep which model wrote it (Inference) together with the fact that it has not been rewritten since it was sent (Provenance)." },
+      ],
+      toolH: "Try a combination",
+      toolP: "Pick proofs to see examples of what that combination can do. Pick as many as you like.",
+      pickAria: "Proofs to combine",
+      outLabel: "What you can do",
+      none: "Pick at least one proof.",
+      generic: "There are no examples for this combination yet. Each proof can be layered on the same record.",
+      consult: "For conditions not covered, talk to us about a dedicated circuit.",
+      note: "The examples are a guide to usage. The circuits you actually use are chosen from “Five kinds of proof, and circuits” on the intro page.",
+      nextH: "Read next",
+      next: [
+        { href: "/docs/#five", b: "Five kinds of proof, and circuits", s: "What each one shows, and circuit IDs" },
+        { href: "/docs/api/", b: "API reference", s: "The register, prove and verify calls" },
+        { href: "/docs/guides/prove-facts-with-zero-knowledge/", b: "Prove facts", s: "Turn business rules into facts you can prove" },
+      ],
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+      toc: ["Examples", "Try a combination", "Read next"],
+      tryB: "Sign in with Seal to try it",
+      tryS: "Runs right in your browser",
+    };
+
+const DEFAULT_PICK: ProofId[] = ["auth", "role"];
+const TOOL = {
+  order: PROOF_IDS,
+  combos: COMBOS,
+  label: C.outLabel,
+  none: C.none,
+  generic: C.generic,
+  consult: C.consult,
+};
+
+const SITE = "https://lemma.frame00.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: C.h1,
+  description: C.description,
+  inLanguage: locale,
+  url: `${SITE}${base}/docs/combine/`,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+const initial = COMBOS[DEFAULT_PICK.join("+")] ?? null;
+---
+
+<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/combine/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="combine" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{isJa ? "ドキュメント" : "Docs"}</a>{isJa ? "　/　" : " / "}<b>{C.crumbCur}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">{C.lead}</p>
+
+        <h2 id="examples">{C.exH}</h2>
+        <div class="dcx">
+          {C.ex.map((x) => (
+            <div class="dcx-card">
+              <div class="dcx-f">
+                {x.ids.map((id, i) => (
+                  <Fragment>{i > 0 && <i>+</i>}<span>{name(id)}</span></Fragment>
+                ))}
+              </div>
+              <b>{x.b}</b>
+              <p>{x.d}</p>
+            </div>
+          ))}
+        </div>
+
+        <h2 id="tool">{C.toolH}</h2>
+        <p>{C.toolP}</p>
+        <div class="dct" id="dct">
+          <div class="dct-pick" role="group" aria-label={C.pickAria}>
+            {PROOF_IDS.map((id) => (
+              <button type="button" data-id={id} aria-pressed={DEFAULT_PICK.includes(id) ? "true" : "false"}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                <span><b>{name(id)}</b><small>{PROOF_SUB[id][isJa ? 0 : 1]}</small></span>
+              </button>
+            ))}
+          </div>
+          <div class="dct-out" id="dct-out" aria-live="polite">
+            <div class="dct-h">{C.outLabel}<span id="dct-f">{DEFAULT_PICK.map(name).join(" + ")}</span></div>
+            <ol class="dct-cards" id="dct-cards">
+              {initial && initial.map((line) => <li>{line}</li>)}
+            </ol>
+            <p class="dct-msg" id="dct-msg" hidden></p>
+          </div>
+        </div>
+        <p class="dsm">{C.note}</p>
+
+        <h2 id="next">{C.nextH}</h2>
+        <div class="dmore">
+          {C.next.map((n) => (
+            <a href={`${base}${n.href}`}><b>{n.b}</b><span>{n.s}</span></a>
+          ))}
+        </div>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {["examples", "tool", "next"].map((id, n) => (
+          <a href={`#${id}`}><em>{n + 1}</em>{C.toc[n]}</a>
+        ))}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>{C.tryB}</b><span>{C.tryS}</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
+
+<script is:inline define:vars={{ TOOL, NAMES: Object.fromEntries(PROOF_IDS.map((id) => [id, name(id)])) }}>
+  (function () {
+    const root = document.getElementById("dct");
+    if (!root) return;
+    const btns = Array.from(root.querySelectorAll(".dct-pick button"));
+    const cards = document.getElementById("dct-cards");
+    const msg = document.getElementById("dct-msg");
+    const formula = document.getElementById("dct-f");
+    const render = () => {
+      const picked = TOOL.order.filter((id) =>
+        btns.some((b) => b.dataset.id === id && b.getAttribute("aria-pressed") === "true"),
+      );
+      formula.textContent = picked.map((id) => NAMES[id]).join(" + ");
+      cards.textContent = "";
+      msg.textContent = "";
+      if (picked.length === 0) {
+        msg.textContent = TOOL.none;
+        msg.hidden = false;
+        return;
+      }
+      const lines = TOOL.combos[picked.join("+")];
+      if (lines) {
+        msg.hidden = true;
+        lines.forEach((line) => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          cards.appendChild(li);
+        });
+        return;
+      }
+      const p1 = document.createElement("span");
+      p1.textContent = TOOL.generic;
+      const p2 = document.createElement("b");
+      p2.textContent = TOOL.consult;
+      msg.append(p1, p2);
+      msg.hidden = false;
+    };
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+        render();
+      }),
+    );
+  })();
+</script>

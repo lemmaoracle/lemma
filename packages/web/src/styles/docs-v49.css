@@ -1,6 +1,6 @@
 /* ドキュメント（/ja/docs/）— 2026-12-04
    読むページは「目次｜本文｜このページ」の形。本文は1列で、コードは本文の中に置く。
-   3カラム（説明の右にコード）は、API リファレンスのページだけに使う（まだ無い）。
+   API リファレンス（/docs/api/）も、いまは同じ1列（呼び出しごとに 説明→欄の表→例 の順）。
    色・角丸・影は look-v49.css の決まりと同じ。 */
 .docs49{--ink:#12140e;--ok:#a8e010;--deep:#4e7a00;--pale:#f1f9d4;--line:#e1e3dd;--mu:#5c6156;--hair:rgba(18,20,14,.14);
   --sans:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;--head:"Space Grotesk","Noto Sans JP",sans-serif;--mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -142,3 +142,65 @@
 .docs49 .dpar td small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
 .docs49 .dmain p code{font-family:var(--mono);font-size:.86em;background:#fff;border-radius:5px;padding:2px 6px;box-shadow:0 0 0 1px var(--hair)}
 .docs49 .dpar td.mu{color:#9aa093}
+
+/* 小さめの添え書き（字は 11.5px より小さくしない） */
+.docs49 .dmain p.dsm{font-size:13px;line-height:1.9;color:var(--mu);margin:8px 0 0}
+.docs49 .dmain p.dsm a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ok);text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* API リファレンス（2026-12-08）：呼び出しの行（メソッド・パス・キーの要否）、SDK の行、欄の表 */
+.docs49 .dapi .code pre:only-child{padding:14px 18px}
+.docs49 .dapi-ep{margin-top:56px;padding-top:6px;border-top:1px solid var(--line)}
+.docs49 .dapi-ep h2{margin-top:30px}
+.docs49 .dapi-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
+.docs49 .dapi-line code{font-family:var(--mono);font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.docs49 .dapi-m{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.04em;border-radius:6px;padding:3px 8px;background:var(--ink);color:#fff}
+.docs49 .dapi-m.get{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--hair)}
+.docs49 .dapi-sdk{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:10px 0 0 !important;font-size:14px !important}
+.docs49 .dapi-sdk small{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--deep)}
+.docs49 .dapi-sdk code{overflow-wrap:anywhere}
+.docs49 .dapi-sdknote{flex-basis:100%;font-size:13px;color:var(--mu)}
+.docs49 .dapi-f td{font-size:13.5px}
+.docs49 .dapi-f td.mono{white-space:normal;overflow-wrap:anywhere;min-width:110px}
+.docs49 .dapi-f td.mono b{font-weight:700}
+.docs49 .dapi-f td.ty{color:var(--mu);white-space:nowrap;overflow-wrap:normal}
+.docs49 .dapi-f td:nth-child(3){white-space:nowrap;width:1%}
+.docs49 .chip.o{background:#f3f4f1;box-shadow:none;color:var(--mu)}
+.docs49 a.dapi-jump{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ok);text-decoration-thickness:2px;text-underline-offset:3px}
+.docs49 .dapi-more{margin-top:40px !important}
+@media (max-width:820px){
+  .docs49 .dapi-f tr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 0;border-bottom:1px solid #eceee9}
+  .docs49 .dapi-f tr:last-child{border-bottom:0}
+  .docs49 .dapi-f td{border:0;padding:2px 12px}
+  .docs49 .dapi-f td:nth-child(3){width:auto}
+  .docs49 .dapi-f td:last-child{grid-column:1/-1}
+}
+
+/* 組み合わせて作る（2026-12-08）：例のカードと、証明を選ぶ道具 */
+.docs49 .dcx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.docs49 .dcx-card{padding:16px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+.docs49 .dcx-f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.docs49 .dcx-f span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--pale);color:var(--deep);box-shadow:0 0 0 1px rgba(78,122,0,.3)}
+.docs49 .dcx-f i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--mu)}
+.docs49 .dcx-card b{display:block;font-size:15px;margin:10px 0 4px;line-height:1.5}
+.docs49 .dmain .dcx-card p{font-size:13px;line-height:1.8;color:var(--mu);margin:0}
+.docs49 .dct{margin-top:14px;padding:16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+.docs49 .dct-pick{display:flex;flex-wrap:wrap;gap:8px}
+.docs49 .dct-pick button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border:0;border-radius:999px;background:#f8f8f6;box-shadow:0 0 0 1px var(--hair);color:var(--ink);font-family:var(--sans);cursor:pointer;text-align:left;transition:background .15s,box-shadow .15s}
+.docs49 .dct-pick button:hover{box-shadow:0 0 0 1px rgba(18,20,14,.35)}
+.docs49 .dct-pick button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.docs49 .dct-pick svg{width:16px;height:16px;flex:none;border-radius:50%;box-shadow:0 0 0 1px var(--hair);background:#fff;fill:none;stroke:transparent;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.docs49 .dct-pick button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.docs49 .dct-pick button[aria-pressed="true"] svg{background:var(--ok);box-shadow:none;stroke:var(--ink)}
+.docs49 .dct-pick b{display:block;font-size:14px;line-height:1.3}
+.docs49 .dct-pick small{display:block;font-size:11.5px;line-height:1.4;color:var(--mu)}
+.docs49 .dct-pick button[aria-pressed="true"] small{color:rgba(255,255,255,.7)}
+.docs49 .dct-out{margin-top:16px;padding-top:14px;border-top:1px solid #eceee9}
+.docs49 .dct-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--deep)}
+.docs49 .dct-h span{font-family:var(--sans);font-size:13px;letter-spacing:0;color:var(--ink);font-weight:700}
+.docs49 .dct-cards{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:dct}
+.docs49 .dct-cards:empty{display:none}
+.docs49 .dct-cards li{counter-increment:dct;padding:12px 14px;border-radius:10px;background:#f8f8f6;box-shadow:0 0 0 1px var(--hair);font-size:13.5px;line-height:1.7}
+.docs49 .dct-cards li:before{content:counter(dct);display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-bottom:6px;border-radius:50%;background:var(--ink);color:var(--ok);font-family:var(--mono);font-size:11.5px}
+.docs49 .dmain p.dct-msg{margin:10px 0 0;font-size:14px;line-height:1.9;color:var(--mu)}
+.docs49 .dct-msg b{display:block;color:var(--ink);font-weight:700}
+@media (max-width:820px){.docs49 .dcx,.docs49 .dct-cards{grid-template-columns:1fr}}

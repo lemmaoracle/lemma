@@ -7,7 +7,7 @@
  *
  * - 読むページは「目次｜本文｜このページ」の形（docs-v49.css）。コードは本文の中に置く。
  * - 左の目次に並べるのは、いま実在するページだけ（リンク切れを作らない）。
- *   「5分で試す」と API リファレンスは、ページができてから足す。
+ *   API リファレンスは /docs/api/（DocsApiTemplate）、組み合わせは /docs/combine/（DocsCombineTemplate）。
  * - コードの名前は SDK の実物（@lemmaoracle/sdk の create・documents.register・proofs.submit、
  *   @lemmaoracle/verify の prove・guardrail）。変えたら packages/sdk・packages/verify と合わせる。
  * - 回路は「選ぶもの」として書く（開発者は回路を書かない）。表の回路の ID は、本番の GET /v1/circuits/<id> が
