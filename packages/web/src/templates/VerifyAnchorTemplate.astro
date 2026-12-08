@@ -216,6 +216,8 @@ const DOC = {
     "clubs.report.v1": "CLUBS",
     "clubs.proofcard.v1": "CLUBS",
     "clubs.proofcard-revoke.v1": "CLUBS",
+    // CLUBS のファイルの証明（2026-12-08・資料／証明のページで付けたファイルの指紋）。
+    "clubs.file.v1": "CLUBS",
   },
   // 指紋だけの登録の「種類」（2026-11-30・Mayumi「種類を出す形で」）。API の 1件の応答は
   // attributes を返さないので、schemaId から決める。知らない schemaId は種類を出さない
@@ -228,6 +230,7 @@ const DOC = {
       ja: "Proof Card の取り消し",
       en: "Proof Card revoked",
     },
+    "clubs.file.v1": { ja: "ファイルの証明", en: "File proof" },
   },
   issuerByFeedId: isJa
     ? {
