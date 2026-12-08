@@ -1,16 +1,18 @@
 ---
 /** ドキュメントの左の目次。current に、いま開いているページの key を渡す（config/docs-nav.ts）。 */
+import type { Locale } from "../i18n/translations";
 import { docsNav } from "../config/docs-nav";
 
 interface Props {
   base: string;
   current: string;
+  locale?: Locale;
 }
-const { base, current } = Astro.props as Props;
-const groups = docsNav(base);
+const { base, current, locale = "ja" } = Astro.props as Props;
+const groups = docsNav(base, locale);
 ---
 
-<nav class="dnav" aria-label="ドキュメントの目次">
+<nav class="dnav" aria-label={locale === "ja" ? "ドキュメントの目次" : "Docs contents"}>
   {groups.map((g) => (
     <Fragment>
       <div class="lab">{g.label}</div>
