@@ -1,6 +1,6 @@
 ---
 /**
- * ドキュメントの入口 — `/ja/docs/`（2026-12-04）
+ * ドキュメントの入口 — `/ja/docs/`（2026-12-04）・英語は `/docs/`（2026-12-08）
  *
  * 「Lemma とは」を1ページで読ませる。サイトの技術ドキュメント（/ja/guides/）の考え方と、
  * API の1周（登録 → 証明 → 検証）を、同じ目次にまとめるための最初のページ。
@@ -13,6 +13,7 @@
  * - 回路は「選ぶもの」として書く（開発者は回路を書かない）。表の回路の ID は、本番の GET /v1/circuits/<id> が
  *   200 を返すことを確かめたものだけ（2026-12-04）。確かめられていない行は「―」。
  * - 「防げる」「漏れない」のように言い切らない。金額は出さない。
+ * - 画面の字は C に持つ（ja と en）。英語は日本語の訳で、足したり削ったりしない。
  */
 import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
@@ -20,7 +21,7 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import { DASHBOARD_URL } from "../config/cta";
 import DocsNav from "../components/DocsNav.astro";
-import { DOCS_GUIDES, docsGuidePath } from "../config/docs-nav";
+import { DOCS_GUIDES, docsGuidePath, docsGuideText } from "../config/docs-nav";
 import "../styles/docs-v49.css";
 
 export interface DocsIntroTemplateProps {
@@ -30,17 +31,172 @@ export interface DocsIntroTemplateProps {
 }
 const { locale, t, base } = Astro.props as DocsIntroTemplateProps;
 
-const title = "Lemma ドキュメント｜データを渡さずに確かめる API";
-const description =
-  "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。登録・証明・検証のしくみと、最初のコード。";
+const isJa = locale === "ja";
+const C = isJa
+  ? {
+      title: "Lemma ドキュメント｜データを渡さずに確かめる API",
+      description:
+        "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。登録・証明・検証のしくみと、最初のコード。",
+      headline: "Lemma とは：データを渡さずに確かめる API",
+      h1: "データを渡さずに、確かめる。",
+      leadB: "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。",
+      leadRest: "原本や個人情報は手元に置いたまま、その事実だけを、ゼロ知識証明で相手に示します。",
+      go: [
+        { k: "試す", b: "Seal でログインして動かす", s: "ログインそのものが、最初の証明です" },
+        { k: "しくみ", b: "登録・証明・検証", s: "3つの呼び出しで1周します" },
+        { k: "確かめる", b: "検証センター", s: "登録された実物の記録を見る" },
+      ],
+      zkH: "ゼロ知識証明とは",
+      zkP: "「中身を見せずに、ある事実が正しいことだけを示す」ための暗号の技術です。年齢の確認なら、相手に届くのは「20歳以上である」という事実と、その証明だけです。生年月日は届きません。",
+      zkHave: "手元にあるもの",
+      zkHaveB: "生年月日",
+      zkGet: "相手に届くもの",
+      zkGetB: "20歳以上である",
+      zkGetS: "と、その証明",
+      howH: "しくみ：登録・証明・検証",
+      howP: "どの使い方も、同じ3つの段でできています。下のコードが、その1周です。",
+      howTh: ["すること", "呼び出し", "API キー"],
+      steps: [
+        { b: "登録", d: "あとで確かめたいものの指紋と印を、先に置く" },
+        { b: "証明", d: "手元で証明を作り、記録に残す。元の値は送らない" },
+        { b: "検証", d: "受け取った側が、実行の前に確かめる" },
+      ],
+      chipNeed: "要る",
+      chipFree: "不要・無料",
+      codeH: "1周のコード",
+      c1: "// 1. 登録：指紋と印だけを置く",
+      c2: "// 2. 証明：手元で作り、記録に残す",
+      c3: "// 3. 検証：API キーなし・無料",
+      install: "入れる",
+      reachH: "Lemma に届くもの・届かないもの",
+      reachIn: "届く",
+      reachInList: ["指紋（ハッシュ）", "項目ごとの印（コミットメント）", "証明", "識別子（発行者・対象）"],
+      reachOut: "届かない",
+      reachOutList: ["原本（ファイル・本文）", "値そのもの（生年月日・金額・上限）", "証明を作るための鍵"],
+      fiveH: "5つの証明と、回路",
+      fiveP1: "回路は、確かめる条件の種類です。回路を書く必要はありません。Lemma が用意したものから選び、",
+      fiveP2: " に指定します。用意に無い条件は、専用の回路としてご相談ください。",
+      fiveTh: ["証明", "示せること", "回路の ID（例）"],
+      five: [
+        { b: "来歴", d: "登録したときから変わっていない", s: "記録・書類、公式の発信" },
+        { b: "認証", d: "登録した鍵を持っている", s: "なりすまし対策、ログイン（Seal）" },
+        { b: "権限", d: "任された範囲と上限に一致する", s: "AI エージェント、送金の指示" },
+        { b: "推論", d: "出力と、それを作ったモデルが結び付いている", s: "AI の出力の記録" },
+        { b: "属性", d: "値を見せずに、条件を満たす", s: "年齢・資格の確認" },
+      ],
+      guidesH: "考え方を、6つの段で読む",
+      guidesP: "スキーマの定義から来歴まで、Lemma の考え方を、作る順に6つの段で説明しています。",
+      moreH: "もっと読む",
+      more: [
+        { b: "3つの中核の技術", s: "図で読む、暗号のしくみ" },
+        { b: "Lemma 仕様", s: "回路・スキーマ・書き込み先の定義" },
+        { b: "用語集", s: "指紋・コミットメント・回路などの言葉" },
+      ],
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+      toc: [
+        "ゼロ知識証明とは",
+        "しくみ：登録・証明・検証",
+        "1周のコード",
+        "届くもの・届かないもの",
+        "5つの証明と、回路",
+        "考え方を、6つの段で読む",
+        "もっと読む",
+      ],
+      tryB: "Seal でログインして試す",
+      tryS: "ブラウザの中で動かせます",
+    }
+  : {
+      title: "Lemma Docs | An API that verifies without handing over data",
+      description:
+        "Lemma is an API that verifies whether something is genuine, or whether it meets a condition, without handing over the data. Originals and personal information stay with you; only the fact itself is shown to the other party, with a zero-knowledge proof. How registering, proving and verifying work, and your first code.",
+      headline: "What is Lemma: an API that verifies without handing over data",
+      h1: "Verify, without handing over data.",
+      leadB: "Lemma is an API that verifies whether something is genuine, or whether it meets a condition, without handing over the data.",
+      leadRest: " Originals and personal information stay with you; only the fact itself is shown to the other party, with a zero-knowledge proof.",
+      go: [
+        { k: "Try", b: "Sign in with Seal and run it", s: "Signing in is itself your first proof" },
+        { k: "How it works", b: "Register, prove, verify", s: "One round takes three calls" },
+        { k: "Verify", b: "Verification Center", s: "See real registered records" },
+      ],
+      zkH: "What is a zero-knowledge proof",
+      zkP: "A cryptographic technique for showing only that a fact is true, without revealing the contents. For an age check, all the other party receives is the fact “is 20 or older” and its proof. The date of birth is never sent.",
+      zkHave: "What you hold",
+      zkHaveB: "Date of birth",
+      zkGet: "What the other party receives",
+      zkGetB: "Is 20 or older",
+      zkGetS: "and its proof",
+      howH: "How it works: register, prove, verify",
+      howP: "Every use is built from the same three steps. The code below is one full round.",
+      howTh: ["What it does", "Call", "API key"],
+      steps: [
+        { b: "Register", d: "Place, in advance, the fingerprint and seals of what you will want to verify later" },
+        { b: "Prove", d: "Create the proof locally and record it. The original values are never sent" },
+        { b: "Verify", d: "The receiving side checks it before acting" },
+      ],
+      chipNeed: "Required",
+      chipFree: "Not required · free",
+      codeH: "Code for one round",
+      c1: "// 1. Register: place only the fingerprint and seals",
+      c2: "// 2. Prove: create it locally and record it",
+      c3: "// 3. Verify: no API key, free",
+      install: "Install",
+      reachH: "What reaches Lemma, and what doesn't",
+      reachIn: "Reaches Lemma",
+      reachInList: ["Fingerprint (hash)", "Per-field seals (commitments)", "Proofs", "Identifiers (issuer, subject)"],
+      reachOut: "Never reaches Lemma",
+      reachOutList: ["Originals (files, body text)", "The values themselves (date of birth, amounts, limits)", "Keys used to create proofs"],
+      fiveH: "Five kinds of proof, and circuits",
+      fiveP1: "A circuit is the kind of condition being checked. You don't need to write circuits. Choose one that Lemma provides and specify it in ",
+      fiveP2: ". For conditions not covered, talk to us about a dedicated circuit.",
+      fiveTh: ["Proof", "What it shows", "Circuit ID (examples)"],
+      five: [
+        { b: "Provenance", d: "Unchanged since it was registered", s: "Records and documents, official announcements" },
+        { b: "Authentication", d: "Holds the registered key", s: "Impersonation protection, sign-in (Seal)" },
+        { b: "Authority", d: "Matches the delegated scope and limit", s: "AI agents, payment instructions" },
+        { b: "Inference", d: "The output is bound to the model that produced it", s: "Records of AI output" },
+        { b: "Attribute", d: "Meets a condition without revealing the value", s: "Age and credential checks" },
+      ],
+      guidesH: "Read the concepts in six steps",
+      guidesP: "From defining a schema to provenance, Lemma's concepts are explained in six steps, in the order you build.",
+      moreH: "Read more",
+      more: [
+        { b: "Three core technologies", s: "The cryptography, explained with diagrams" },
+        { b: "Lemma Specs", s: "Definitions of circuits, schemas and write targets" },
+        { b: "Glossary", s: "Terms such as fingerprint, commitment and circuit" },
+      ],
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+      toc: [
+        "What is a zero-knowledge proof",
+        "How it works: register, prove, verify",
+        "Code for one round",
+        "What reaches it, and what doesn't",
+        "Five kinds of proof, and circuits",
+        "Read the concepts in six steps",
+        "Read more",
+      ],
+      tryB: "Sign in with Seal to try it",
+      tryS: "Runs right in your browser",
+    };
+/* 5つの証明の回路の ID（例）。言語によらない。 */
+const FIVE_IDS = [
+  "data-commitment-v1.1<br>content-commitment-v1.2",
+  "seal-identity-v2.2",
+  "role-spend-limit-v1<br>account-change-v1",
+  "claim-check-commitment-v1",
+  "data-commitment-v1.1",
+];
+const title = C.title;
+const description = C.description;
 
 const SITE = "https://lemma.frame00.com";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  headline: "Lemma とは：データを渡さずに確かめる API",
+  headline: C.headline,
   description,
-  inLanguage: "ja",
+  inLanguage: locale,
   url: `${SITE}${base}/docs/`,
   publisher: { "@type": "Organization", name: "FRAME00, Inc." },
 };
@@ -52,65 +208,62 @@ const jsonLd = {
 
   <main class="docs49">
     <div class="dshell">
-      <DocsNav base={base} current="intro" />
+      <DocsNav base={base} current="intro" locale={locale} />
 
       <article class="dmain">
-        <div class="crumb">ドキュメント　/　<b>Lemma とは</b></div>
-        <h1>データを渡さずに、確かめる。</h1>
+        <div class="crumb">
+          {isJa ? <Fragment>ドキュメント　/　<b>Lemma とは</b></Fragment> : <Fragment>Docs / <b>What is Lemma</b></Fragment>}
+        </div>
+        <h1>{C.h1}</h1>
         <p class="dlead">
-          <b>Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。</b
-          >原本や個人情報は手元に置いたまま、その事実だけを、ゼロ知識証明で相手に示します。
+          <b>{C.leadB}</b>{C.leadRest}
         </p>
 
         <div class="dgo">
           <a href={DASHBOARD_URL} target="_blank" rel="noopener">
-            <small>試す</small><b>Seal でログインして動かす</b><span
-              >ログインそのものが、最初の証明です</span
-            ><i>→</i>
+            <small>{C.go[0].k}</small><b>{C.go[0].b}</b><span>{C.go[0].s}</span><i>→</i>
           </a>
           <a href="#how">
-            <small>しくみ</small><b>登録・証明・検証</b><span>3つの呼び出しで1周します</span><i>→</i>
+            <small>{C.go[1].k}</small><b>{C.go[1].b}</b><span>{C.go[1].s}</span><i>→</i>
           </a>
           <a href={`${base}/verify/`}>
-            <small>確かめる</small><b>検証センター</b><span>登録された実物の記録を見る</span><i>→</i>
+            <small>{C.go[2].k}</small><b>{C.go[2].b}</b><span>{C.go[2].s}</span><i>→</i>
           </a>
         </div>
 
-        <h2 id="zk">ゼロ知識証明とは</h2>
-        <p>
-          「中身を見せずに、ある事実が正しいことだけを示す」ための暗号の技術です。年齢の確認なら、相手に届くのは「20歳以上である」という事実と、その証明だけです。生年月日は届きません。
-        </p>
+        <h2 id="zk">{C.zkH}</h2>
+        <p>{C.zkP}</p>
         <div class="dzk">
-          <div><small>手元にあるもの</small><b>生年月日</b><span>1998-04-12</span></div>
+          <div><small>{C.zkHave}</small><b>{C.zkHaveB}</b><span>1998-04-12</span></div>
           <i>→</i>
-          <div class="on"><small>相手に届くもの</small><b>20歳以上である</b><span>と、その証明</span></div>
+          <div class="on"><small>{C.zkGet}</small><b>{C.zkGetB}</b><span>{C.zkGetS}</span></div>
         </div>
 
-        <h2 id="how">しくみ：登録・証明・検証</h2>
-        <p>どの使い方も、同じ3つの段でできています。下のコードが、その1周です。</p>
+        <h2 id="how">{C.howH}</h2>
+        <p>{C.howP}</p>
         <table class="dpar steps">
-          <tr><th></th><th>すること</th><th>呼び出し</th><th>API キー</th></tr>
+          <tr><th></th><th>{C.howTh[0]}</th><th>{C.howTh[1]}</th><th>{C.howTh[2]}</th></tr>
           <tr>
             <td><em class="n">1</em></td>
-            <td><b>登録</b>あとで確かめたいものの指紋と印を、先に置く</td>
+            <td><b>{C.steps[0].b}</b>{C.steps[0].d}</td>
             <td class="mono">POST /v1/documents</td>
-            <td><span class="chip">要る</span></td>
+            <td><span class="chip">{C.chipNeed}</span></td>
           </tr>
           <tr>
             <td><em class="n">2</em></td>
-            <td><b>証明</b>手元で証明を作り、記録に残す。元の値は送らない</td>
+            <td><b>{C.steps[1].b}</b>{C.steps[1].d}</td>
             <td class="mono">prove()<br />POST /v1/proofs</td>
-            <td><span class="chip">要る</span></td>
+            <td><span class="chip">{C.chipNeed}</span></td>
           </tr>
           <tr>
             <td><em class="n">3</em></td>
-            <td><b>検証</b>受け取った側が、実行の前に確かめる</td>
+            <td><b>{C.steps[2].b}</b>{C.steps[2].d}</td>
             <td class="mono">guardrail()<br />POST /v1/proofs/verify</td>
-            <td><span class="chip d">不要・無料</span></td>
+            <td><span class="chip d">{C.chipFree}</span></td>
           </tr>
         </table>
 
-        <h3 id="code">1周のコード</h3>
+        <h3 id="code">{C.codeH}</h3>
         <div class="code">
           <div class="ch"><span>register → prove → verify</span><span>Node.js</span></div>
           <pre><span class="k">import</span> &#123; create, documents, proofs &#125; <span class="k">from</span> <span class="s">"@lemmaoracle/sdk"</span>
@@ -118,90 +271,77 @@ const jsonLd = {
 
 <span class="k">const</span> client = create(&#123; apiKey: process.env.LEMMA_API_KEY &#125;)
 
-<span class="c">// 1. 登録：指紋と印だけを置く</span>
+<span class="c">{C.c1}</span>
 <span class="k">await</span> documents.register(client, &#123;
   docHash, commitments, issuerId, subjectId, …
 &#125;)
 
-<span class="c">// 2. 証明：手元で作り、記録に残す</span>
+<span class="c">{C.c2}</span>
 <span class="k">const</span> &#123; proof, inputs &#125; =
   <span class="k">await</span> prove(&#123; circuitId, witness &#125;)
 <span class="k">await</span> proofs.submit(client, &#123;
   docHash, circuitId, proof, inputs,
 &#125;)
 
-<span class="c">// 3. 検証：API キーなし・無料</span>
+<span class="c">{C.c3}</span>
 <span class="k">const</span> r = <span class="k">await</span> guardrail(&#123;
   circuitId, proof, publicSignals: inputs,
 &#125;)
 <span class="k">if</span> (!r.ok) <span class="k">throw new</span> Error(r.reason)</pre>
         </div>
         <div class="code">
-          <div class="ch"><span>入れる</span><span>npm</span></div>
+          <div class="ch"><span>{C.install}</span><span>npm</span></div>
           <pre>npm i @lemmaoracle/sdk @lemmaoracle/verify</pre>
         </div>
 
-        <h2 id="reach">Lemma に届くもの・届かないもの</h2>
+        <h2 id="reach">{C.reachH}</h2>
         <div class="dtwo">
           <div class="in">
-            <small>届く</small>
+            <small>{C.reachIn}</small>
             <ul>
-              <li>指紋（ハッシュ）</li>
-              <li>項目ごとの印（コミットメント）</li>
-              <li>証明</li>
-              <li>識別子（発行者・対象）</li>
+              {C.reachInList.map((x) => <li>{x}</li>)}
             </ul>
           </div>
           <div class="out">
-            <small>届かない</small>
+            <small>{C.reachOut}</small>
             <ul>
-              <li>原本（ファイル・本文）</li>
-              <li>値そのもの（生年月日・金額・上限）</li>
-              <li>証明を作るための鍵</li>
+              {C.reachOutList.map((x) => <li>{x}</li>)}
             </ul>
           </div>
         </div>
 
-        <h2 id="five">5つの証明と、回路</h2>
-        <p>
-          回路は、確かめる条件の種類です。回路を書く必要はありません。Lemma が用意したものから選び、<code>circuitId</code> に指定します。用意に無い条件は、専用の回路としてご相談ください。
-        </p>
+        <h2 id="five">{C.fiveH}</h2>
+        <p>{C.fiveP1}<code>circuitId</code>{C.fiveP2}</p>
         <table class="dpar">
-          <tr><th>証明</th><th>示せること</th><th>回路の ID（例）</th></tr>
-          <tr><td><b>来歴</b></td><td>登録したときから変わっていない<small>記録・書類、公式の発信</small></td><td class="mono">data-commitment-v1.1<br />content-commitment-v1.2</td></tr>
-          <tr><td><b>認証</b></td><td>登録した鍵を持っている<small>なりすまし対策、ログイン（Seal）</small></td><td class="mono">seal-identity-v2.2</td></tr>
-          <tr><td><b>権限</b></td><td>任された範囲と上限に一致する<small>AI エージェント、送金の指示</small></td><td class="mono">role-spend-limit-v1<br />account-change-v1</td></tr>
-          <tr><td><b>推論</b></td><td>出力と、それを作ったモデルが結び付いている<small>AI の出力の記録</small></td><td class="mono">claim-check-commitment-v1</td></tr>
-          <tr><td><b>属性</b></td><td>値を見せずに、条件を満たす<small>年齢・資格の確認</small></td><td class="mono">data-commitment-v1.1</td></tr>
+          <tr><th>{C.fiveTh[0]}</th><th>{C.fiveTh[1]}</th><th>{C.fiveTh[2]}</th></tr>
+          {FIVE_IDS.map((ids, i) => (
+            <tr><td><b>{C.five[i].b}</b></td><td>{C.five[i].d}<small>{C.five[i].s}</small></td><td class="mono" set:html={ids} /></tr>
+          ))}
         </table>
 
-        <h2 id="guides">考え方を、6つの段で読む</h2>
-        <p>スキーマの定義から来歴まで、Lemma の考え方を、作る順に6つの段で説明しています。</p>
+        <h2 id="guides">{C.guidesH}</h2>
+        <p>{C.guidesP}</p>
         <ol class="dsteps6">
           {DOCS_GUIDES.map((g, n) => (
-            <li><a href={docsGuidePath(base, g.slug)}><em>{n + 1}</em><span><b>{g.label}</b>{g.sub}</span><i>→</i></a></li>
+            <li><a href={docsGuidePath(base, g.slug)}><em>{n + 1}</em><span><b>{docsGuideText(g, locale).label}</b>{docsGuideText(g, locale).sub}</span><i>→</i></a></li>
           ))}
         </ol>
 
-        <h2 id="more">もっと読む</h2>
+        <h2 id="more">{C.moreH}</h2>
         <div class="dmore">
-          <a href={`${base}/guides/#core-crypto`}><b>3つの中核の技術</b><span>図で読む、暗号のしくみ</span></a>
-          <a href={`${base}/blog/lemma-oracle-specs/`}><b>Lemma 仕様</b><span>回路・スキーマ・書き込み先の定義</span></a>
-          <a href={`${base}/glossary/`}><b>用語集</b><span>指紋・コミットメント・回路などの言葉</span></a>
+          <a href={`${base}/guides/#core-crypto`}><b>{C.more[0].b}</b><span>{C.more[0].s}</span></a>
+          <a href={`${base}/blog/lemma-oracle-specs/`}><b>{C.more[1].b}</b><span>{C.more[1].s}</span></a>
+          <a href={`${base}/glossary/`}><b>{C.more[2].b}</b><span>{C.more[2].s}</span></a>
         </div>
       </article>
 
-      <aside class="dtoc" aria-label="このページの見出し">
-        <small>このページ</small>
-        <a href="#zk"><em>1</em>ゼロ知識証明とは</a>
-        <a href="#how"><em>2</em>しくみ：登録・証明・検証</a>
-        <a href="#code"><em>3</em>1周のコード</a>
-        <a href="#reach"><em>4</em>届くもの・届かないもの</a>
-        <a href="#five"><em>5</em>5つの証明と、回路</a>
-        <a href="#guides"><em>6</em>考え方を、6つの段で読む</a>
-        <a href="#more"><em>7</em>もっと読む</a>
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {["zk", "how", "code", "reach", "five", "guides", "more"].map((id, n) => (
+          <a href={`#${id}`}><em>{n + 1}</em>{C.toc[n]}</a>
+        ))}
         <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
-          <b>Seal でログインして試す</b><span>ブラウザの中で動かせます</span><i>→</i>
+          <b>{C.tryB}</b><span>{C.tryS}</span><i>→</i>
         </a>
       </aside>
     </div>
