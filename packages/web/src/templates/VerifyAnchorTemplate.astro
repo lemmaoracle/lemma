@@ -68,11 +68,11 @@ const C = isJa
       perrLink: "レスポンスを直接確認する →",
       verifyLink: "この数字を検証する →",
       pfootNote:
-        "参照APIの生の応答です。証明レコードへの導線と、証明束（Merkle）への固定は順次公開します。",
+        "参照APIの生の応答です。",
       bottomNote:
         "個別の証明書ではなく、Lemma 全体の検証・発行記録の内訳です。実数のみを表示し、推定では埋めません。",
-      docsLink: "ドキュメント →",
-      docsHref: L("/guides/"),
+      docsLabel: "ドキュメント",
+      docsHref: L("/docs/"),
       terms: "利用規約",
       privacy: "プライバシー",
     }
@@ -103,11 +103,11 @@ const C = isJa
       perrLink: "Check the response directly →",
       verifyLink: "Verify these numbers →",
       pfootNote:
-        "The raw response of the reference API. Links to proof records and anchoring of proof bundles (Merkle) will follow.",
+        "The raw response of the reference API.",
       bottomNote:
         "Not an individual certificate — the breakdown of everything Lemma has verified and issued. Real numbers only, never estimates.",
-      docsLink: "Documentation →",
-      docsHref: L("/guides/"),
+      docsLabel: "Docs",
+      docsHref: L("/docs/"),
       terms: "Terms",
       privacy: "Privacy",
     };
@@ -162,7 +162,6 @@ const DOCPROSE = isJa
   ? {
       kicker: "検証センター / Verification",
       attr: "この検証を行っているのは、記録の当事者から独立した証明基盤 Lemma です。",
-      attrDocs: "ドキュメント →",
       attrAgg: "検証センター全体 →",
       promo: "自社の記録にも証明を付けられます",
       promoNocode: "ノーコードで発行 →",
@@ -171,14 +170,12 @@ const DOCPROSE = isJa
   : {
       kicker: "Verification Center",
       attr: "This verification is performed by Lemma — a proof layer independent of the record's parties.",
-      attrDocs: "Documentation →",
       attrAgg: "Full verification center →",
       promo: "Add proof to your own records.",
       promoNocode: "Issue no-code →",
       promoApi: "Issue via API →",
     };
 const DLINK = {
-  docs: L("/guides/"),
   agg: L("/verify/"),
   nocode: L("/trust402/sell/"),
   api: "https://dashboard.lemma.workers.dev",
@@ -407,7 +404,6 @@ const DOC = {
           <div id="view" aria-live="polite"></div>
           <p class="attrfoot">
             {DOCPROSE.attr}
-            <a href={DLINK.docs} target="_blank" rel="noopener">{DOCPROSE.attrDocs}</a>
             <a href={DLINK.agg}>{DOCPROSE.attrAgg}</a>
           </p>
           <p class="promoline">
@@ -460,7 +456,6 @@ const DOC = {
 
         <p class="v9-bottom">
           {C.bottomNote}
-          <a href={C.docsHref} target="_blank" rel="noopener">{C.docsLink}</a>
         </p>
         </div>
       </div>
@@ -470,6 +465,8 @@ const DOC = {
       <span>© FRAME00, Inc.</span>
       <a href={L("/terms/")}>{C.terms}</a>
       <a href={L("/privacy/")}>{C.privacy}</a>
+      {/* ドキュメントは本文から外してフッターへ（2026-12-08・検証の面に導線を増やさない）。 */}
+      <a href={C.docsHref}>{C.docsLabel}</a>
     </footer>
   </div>
 </Layout>
