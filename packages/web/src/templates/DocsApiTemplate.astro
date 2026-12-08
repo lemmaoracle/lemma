@@ -1,0 +1,530 @@
+---
+/**
+ * API リファレンス — `/ja/docs/api/`・英語は `/docs/api/`（2026-12-08）
+ *
+ * 呼び出しを1本ずつ、同じ形で説明する：何をするか（1〜2行）・メソッドとパス・API キーの要否・
+ * SDK の関数・主なリクエストの欄・レスポンスの欄・短い例。
+ *
+ * - 書いてよいのは、コードで確かめたことだけ（2026-12-08 に確かめた）。
+ *   API：workers リポジトリ packages/api/src/router.ts（どの呼び出しにキーが要るか）・routes/*（欄と状態）・
+ *        middleware/auth.ts（x-api-key と Authorization: Bearer）。
+ *   型：packages/spec/src/index.ts。SDK：packages/sdk/src/namespaces/*・client.ts（既定のベース URL）。
+ *   変わったら、ここも合わせる。確かめられないことは書かない（PR の「Aggre さんに確かめたいこと」へ）。
+ * - 説明の一部は、旧サイトの5つの証明のページ（6ed73a45）の API の囲み（送るのはハッシュだけ・
+ *   未登録は 404・本文の欄は返らない・検証は無料でキー不要）から引いた。
+ * - 欄の表は「主な欄」だけ。全部の欄は Lemma 仕様（/blog/lemma-oracle-specs/）と spec の型を正とする。
+ * - 金額は出さない。「防げる」「漏れない」のように言い切らない。
+ * - 画面の字は ja と en を並べて持つ（T(ja, en)）。英語は日本語の訳で、足したり削ったりしない。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import DocsNav from "../components/DocsNav.astro";
+import "../styles/docs-v49.css";
+
+export interface DocsApiTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as DocsApiTemplateProps;
+
+const isJa = locale === "ja";
+const T = (ja: string, en: string): string => (isJa ? ja : en);
+
+/* コードの色づけ：// と # のコメント、"…" の文字列、いくつかの語。HTML は先にエスケープする。 */
+const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const KW = /\b(import|from|const|await|if|throw|new)\b/g;
+const hlCode = (code: string): string =>
+  code
+    .split("\n")
+    .map((line) => {
+      const m = line.match(/(^|\s)(\/\/ |# )/);
+      const cut = m && m.index !== undefined ? m.index + m[1].length : -1;
+      const head = cut >= 0 ? line.slice(0, cut) : line;
+      const tail = cut >= 0 ? line.slice(cut) : "";
+      const h = esc(head)
+        .replace(/"[^"]*"/g, (x) => `\u0001${x}\u0002`)
+        .replace(KW, '<span class="k">$1</span>')
+        .replace(/\u0001/g, '<span class="s">')
+        .replace(/\u0002/g, "</span>");
+      return h + (tail ? `<span class="c">${esc(tail)}</span>` : "");
+    })
+    .join("\n");
+
+const API = "https://workers.lemma.workers.dev";
+
+type Field = readonly [name: string, type: string, req: boolean, desc: string];
+type Endpoint = Readonly<{
+  id: string;
+  toc: string;
+  title: string;
+  method: "GET" | "POST";
+  path: string;
+  key: "need" | "free" | "optional";
+  sdk: string;
+  sdkNote?: string;
+  what: string;
+  req?: ReadonlyArray<Field>;
+  reqLabel?: string;
+  res: ReadonlyArray<Field>;
+  notes?: ReadonlyArray<string>;
+  exLabel: string;
+  ex: string;
+}>;
+
+const REQ = T("必須", "Required");
+const OPT = T("任意", "Optional");
+
+const EPS: ReadonlyArray<Endpoint> = [
+  {
+    id: "documents-register",
+    toc: T("記録を登録する", "Register a record"),
+    title: T("記録を登録する", "Register a record"),
+    method: "POST",
+    path: "/v1/documents",
+    key: "need",
+    sdk: "documents.register(client, payload)",
+    what: T(
+      "あとで確かめたいものの指紋（docHash）と、項目ごとの印（commitments）を登録します。原本（ファイル・本文）は送りません。",
+      "Registers the fingerprint (docHash) and per-field commitments of something you will want to verify later. The original (file, body text) is never sent.",
+    ),
+    req: [
+      ["docHash", "string", true, T("暗号化した原本の指紋（0x…）。SDK の encrypt() が返す値。", "Fingerprint of the encrypted original (0x…). The value returned by the SDK's encrypt().")],
+      ["cid", "string", true, T("暗号化した原本の CID。encrypt() が返す値。", "CID of the encrypted original. The value returned by encrypt().")],
+      ["issuerId", "string", true, T("発行者の識別子（DID・アドレスなど、任意の文字列）。", "Issuer identifier (a DID, an address or any string).")],
+      ["subjectId", "string", true, T("対象（持ち主）の識別子。", "Subject (holder) identifier.")],
+      ["commitments", "object", true, T("項目ごとの印。scheme・root・leaves・randomness。SDK の prepare() が返す値をそのまま渡す。", "Per-field commitments: scheme, root, leaves, randomness. Pass the value returned by the SDK's prepare() as is.")],
+      ["revocation", "object", true, T("失効の情報（root と scheme）。", "Revocation info (root and scheme).")],
+      ["schema", "string", false, T("スキーマの ID。省くと passthrough-v1。登録されていない ID は 400。", "Schema ID. Defaults to passthrough-v1 when omitted. An unregistered ID returns 400.")],
+      ["chainId", "number", false, T("ブロックチェーンにも記録するときの、チェーンの ID。", "Chain ID, when the record should also be written on-chain.")],
+    ],
+    res: [
+      ["status", '"registered"', true, T("登録できたとき。", "When registration succeeded.")],
+      ["docHash", "string", true, T("登録した指紋。", "The registered fingerprint.")],
+      ["onchainTxHash", "string", false, T("ブロックチェーンに書いたときの、取引のハッシュ。", "Transaction hash, when written on-chain.")],
+      ["onchainStatus", '"bundled-pending"', false, T("ほかの記録とまとめて書く順番を待っているとき。", "When waiting to be written on-chain together with other records.")],
+    ],
+    exLabel: "Node.js",
+    ex: `import { create, encrypt, prepare, documents } from "@lemmaoracle/sdk"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+${T("// 手元で暗号化し、印を作る（ネットワークには出ない）", "// Encrypt and build commitments locally (nothing leaves the machine)")}
+const enc = await encrypt(client, { payload, holderKey })
+const prep = await prepare(client, { schema, payload })
+
+await documents.register(client, {
+  docHash: enc.docHash,
+  cid: enc.cid,
+  issuerId: "issuer-01",
+  subjectId: "subject-01",
+  commitments: prep.commitments,
+  revocation: { scheme: "none", root: "0x" + "0".repeat(64) },
+})
+${T("// → { status: \"registered\", docHash: \"0x…\" }", "// → { status: \"registered\", docHash: \"0x…\" }")}`,
+  },
+  {
+    id: "proofs-submit",
+    toc: T("証明を記録する", "Record a proof"),
+    title: T("証明を記録する", "Record a proof"),
+    method: "POST",
+    path: "/v1/proofs",
+    key: "need",
+    sdk: "proofs.submit(client, payload)",
+    what: T(
+      "手元で作った証明を、Lemma に記録します。受け取ったあと Lemma が証明を確かめ、状態を更新します。同じ回路・同じ公開入力の証明を送り直すと、新しく作らずに前の verificationId を返します。",
+      "Records a proof you created locally. After receiving it, Lemma checks the proof and updates its status. Resending a proof with the same circuit and public inputs returns the earlier verificationId instead of creating a new one.",
+    ),
+    req: [
+      ["circuitId", "string", true, T("回路の ID。", "Circuit ID.")],
+      ["proof", "string", true, T("証明。@lemmaoracle/verify の prove() が返す proof。", "The proof. The proof returned by prove() in @lemmaoracle/verify.")],
+      ["inputs", "string[]", true, T("公開入力。prove() が返す inputs。", "Public inputs. The inputs returned by prove().")],
+      ["docHash", "string", false, T("登録済みの記録に結び付けるとき。登録されていない docHash は 400。", "To bind the proof to a registered record. An unregistered docHash returns 400.")],
+      ["onchain", "boolean", false, T("ブロックチェーンでも確かめるとき。docHash が要る。", "To also verify on-chain. Requires docHash.")],
+      ["chainId", "number", false, T("ブロックチェーンで確かめるときの、チェーンの ID。", "Chain ID for on-chain verification.")],
+    ],
+    res: [
+      ["status", "string", true, T("received（受け取った）・verified（確かめた）・onchain-verified（チェーンでも確かめた）・rejected（通らなかった）。新しく受け取ったときは received。", "received, verified, onchain-verified (also verified on-chain) or rejected. A newly received proof is received.")],
+      ["verificationId", "string", true, T("証明の ID（vrf_…）。状態は GET /v1/proofs/{id} で読む。", "Proof ID (vrf_…). Read its status with GET /v1/proofs/{id}.")],
+    ],
+    exLabel: "Node.js",
+    ex: `import { create, proofs } from "@lemmaoracle/sdk"
+import { prove } from "@lemmaoracle/verify"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+const { proof, inputs } = await prove({ circuitId, witness })
+const r = await proofs.submit(client, { docHash, circuitId, proof, inputs })
+${T("// → { status: \"received\", verificationId: \"vrf_…\" }", "// → { status: \"received\", verificationId: \"vrf_…\" }")}`,
+  },
+  {
+    id: "proofs-verify",
+    toc: T("証明を確かめる", "Verify a proof"),
+    title: T("証明を確かめる", "Verify a proof"),
+    method: "POST",
+    path: "/v1/proofs/verify",
+    key: "free",
+    sdk: "—",
+    sdkNote: T(
+      "API を呼ばずに手元で確かめるなら、@lemmaoracle/verify の guardrail()。",
+      "To verify locally without calling the API, use guardrail() in @lemmaoracle/verify.",
+    ),
+    what: T(
+      "受け取った証明が正しいかを、その場で確かめます。何も記録しません。確かめられた回数だけが、検証センターの数に入ります。",
+      "Checks on the spot whether a proof you received is valid. Nothing is recorded. Only successful checks are added to the Verification Center count.",
+    ),
+    req: [
+      ["circuitId", "string", true, T("回路の ID。", "Circuit ID.")],
+      ["proof", "string | object", true, T("証明。", "The proof.")],
+      ["publicSignals", "string[]", true, T("公開入力（POST /v1/proofs の inputs と同じもの）。", "Public inputs (the same as inputs in POST /v1/proofs).")],
+    ],
+    res: [
+      ["valid", "boolean", true, T("正しければ true。", "true when the proof is valid.")],
+      ["circuitId", "string", true, T("確かめた回路の ID。", "The circuit that was checked.")],
+      ["alg", "string", true, "groth16-bn254-snarkjs"],
+      ["verifyId", "string", true, T("この確認の ID。", "ID of this check.")],
+      ["error", "string", false, T("通らなかったときの理由。", "Reason, when it did not pass.")],
+    ],
+    notes: [
+      T(
+        "証明が通らなくても HTTP 200 で valid: false を返します。400 になるのは、リクエストの形が違うときだけです。",
+        "A proof that does not pass still returns HTTP 200 with valid: false. 400 is returned only for a malformed request.",
+      ),
+    ],
+    exLabel: "curl",
+    ex: `curl -X POST ${API}/v1/proofs/verify \\
+  -H "content-type: application/json" \\
+  -d '{"circuitId":"…","proof":"…","publicSignals":["…"]}'
+${T("# → {\"valid\":true,\"circuitId\":\"…\",\"alg\":\"groth16-bn254-snarkjs\",\"verifyId\":\"…\"}", "# → {\"valid\":true,\"circuitId\":\"…\",\"alg\":\"groth16-bn254-snarkjs\",\"verifyId\":\"…\"}")}`,
+  },
+  {
+    id: "proofs-get",
+    toc: T("証明の状態を読む", "Read a proof's status"),
+    title: T("証明の状態を読む", "Read a proof's status"),
+    method: "GET",
+    path: "/v1/proofs/{verificationId}",
+    key: "optional",
+    sdk: "proofs.getById(client, verificationId)",
+    what: T(
+      "記録した証明1件の状態を読みます。キーなしで読めるのは、状態・回路・記録日時などの公開の欄だけです。証明そのもの（proof・inputs）は、API キーを付けたときだけ返ります。",
+      "Reads the status of one recorded proof. Without a key, only the public fields (status, circuit, recorded time and so on) are returned. The proof itself (proof, inputs) is returned only when an API key is sent.",
+    ),
+    res: [
+      ["verificationId", "string", true, T("証明の ID。", "Proof ID.")],
+      ["circuitId", "string", true, T("回路の ID。", "Circuit ID.")],
+      ["status", "string", true, T("received・verified・onchain-verified・rejected。", "received, verified, onchain-verified or rejected.")],
+      ["registeredAt", "string", true, T("記録した日時（UTC）。", "When it was recorded (UTC).")],
+      ["docHash", "string", false, T("結び付いた記録があるとき。", "When bound to a record.")],
+      ["proof · inputs", "string · string[]", false, T("API キーを付けたときだけ。", "Only when an API key is sent.")],
+    ],
+    notes: [
+      T(
+        "見つからないときは 404。記録の指紋から最新の1件を読む GET /v1/proofs?docHash=0x…（SDK は proofs.getByDocHash）も残っています。",
+        "Returns 404 when not found. GET /v1/proofs?docHash=0x…, which reads the latest proof for a record's fingerprint, is also kept (SDK: proofs.getByDocHash).",
+      ),
+    ],
+    exLabel: "curl",
+    ex: `curl ${API}/v1/proofs/vrf_…
+${T("# → {\"verificationId\":\"vrf_…\",\"circuitId\":\"…\",\"status\":\"verified\",\"registeredAt\":\"…\"}", "# → {\"verificationId\":\"vrf_…\",\"circuitId\":\"…\",\"status\":\"verified\",\"registeredAt\":\"…\"}")}`,
+  },
+  {
+    id: "documents-get",
+    toc: T("記録を確かめる", "Look up a record"),
+    title: T("記録を確かめる", "Look up a record"),
+    method: "GET",
+    path: "/v1/documents/{docHash}",
+    key: "free",
+    sdk: "—",
+    what: T(
+      "指紋（docHash）を持っている人が、その記録が登録されているかを確かめます。返るのは登録の事実だけです。本文の欄は返りません。",
+      "Anyone holding a fingerprint (docHash) can check whether that record is registered. Only the facts of registration are returned; no content fields are returned.",
+    ),
+    res: [
+      ["docHash", "string", true, T("記録の指紋。", "The record's fingerprint.")],
+      ["status", "string", true, T("registered（Lemma に記録済み）・anchored（ブロックチェーンの取引がある）・pending（チェーンに書く途中）。", "registered (recorded in Lemma), anchored (an on-chain transaction exists) or pending (being written on-chain).")],
+      ["schemaId", "string", true, T("スキーマの ID。", "Schema ID.")],
+      ["issuerId · subjectId", "string", true, T("発行者と対象の識別子。", "Issuer and subject identifiers.")],
+      ["commitmentRoot", "string", true, T("項目ごとの印の root。", "Root of the per-field commitments.")],
+      ["registeredAt", "string", true, T("登録した日時（UTC）。", "When it was registered (UTC).")],
+      ["chainId · onchainTxHash", "number · string", false, T("ブロックチェーンに書いたとき、そのチェーンと取引。", "The chain and transaction, when written on-chain.")],
+    ],
+    notes: [T("未登録は 404。", "Unregistered records return 404.")],
+    exLabel: "curl",
+    ex: `curl ${API}/v1/documents/0x…
+${T("# → {\"docHash\":\"0x…\",\"status\":\"anchored\",\"issuerId\":\"…\",\"registeredAt\":\"…\", …}", "# → {\"docHash\":\"0x…\",\"status\":\"anchored\",\"issuerId\":\"…\",\"registeredAt\":\"…\", …}")}`,
+  },
+  {
+    id: "schemas-get",
+    toc: T("スキーマを読む", "Read a schema"),
+    title: T("スキーマを読む", "Read a schema"),
+    method: "GET",
+    path: "/v1/schemas/{id}",
+    key: "free",
+    sdk: "schemas.getById(client, id)",
+    what: T(
+      "スキーマ（項目の型と、正規化のしかた）の定義を、ID で1件読みます。SDK の define() に渡して使います。",
+      "Reads one schema definition (field types and how to normalize them) by ID. Pass it to the SDK's define().",
+    ),
+    res: [
+      ["id", "string", true, T("スキーマの ID。", "Schema ID.")],
+      ["description", "string", false, T("説明。", "Description.")],
+      ["normalize", "object", false, T("正規化のプログラム（artifact・hash・abi）。", "The normalizer (artifact, hash, abi).")],
+    ],
+    notes: [T("見つからないときは 404。", "Returns 404 when not found.")],
+    exLabel: "curl",
+    ex: `curl ${API}/v1/schemas/passthrough-v1
+${T("# → {\"id\":\"passthrough-v1\",\"description\":\"Passthrough schema that returns input unchanged\",\"normalize\":{…}}", "# → {\"id\":\"passthrough-v1\",\"description\":\"Passthrough schema that returns input unchanged\",\"normalize\":{…}}")}`,
+  },
+  {
+    id: "circuits-get",
+    toc: T("回路を読む", "Read a circuit"),
+    title: T("回路を読む", "Read a circuit"),
+    method: "GET",
+    path: "/v1/circuits/{circuitId}",
+    key: "free",
+    sdk: "circuits.getById(client, circuitId)",
+    what: T(
+      "回路（確かめる条件の種類）の定義を、ID で1件読みます。公開入力の並び、確かめ方、証明に使うファイルの置き場所がわかります。prove() と guardrail() も、これを読んで動きます。",
+      "Reads one circuit definition (the kind of condition being checked) by ID: the order of its public inputs, how it is verified, and where its proving files are. prove() and guardrail() also read this.",
+    ),
+    res: [
+      ["circuitId", "string", true, T("回路の ID。", "Circuit ID.")],
+      ["schema", "string", true, T("この回路が使うスキーマの ID。", "The schema this circuit uses.")],
+      ["description", "string", false, T("説明。", "Description.")],
+      ["inputs", "string[]", false, T("公開入力の名前と並び。", "Names and order of the public inputs.")],
+      ["verifiers", "object[]", false, T("確かめ方（offchain／onchain と、方式 alg）。", "How it is verified (offchain / onchain, and alg).")],
+      ["artifact", "object", false, T("証明に使うファイル（wasm・zkey・vkey）の置き場所。", "Location of the proving files (wasm, zkey, vkey).")],
+    ],
+    notes: [T("見つからないときは 404。", "Returns 404 when not found.")],
+    exLabel: "curl",
+    ex: `curl ${API}/v1/circuits/data-commitment-v1.1
+${T("# → {\"circuitId\":\"data-commitment-v1.1\",\"inputs\":[\"root\",\"randomness\",\"pathHash\",\"valueHash\"],", "# → {\"circuitId\":\"data-commitment-v1.1\",\"inputs\":[\"root\",\"randomness\",\"pathHash\",\"valueHash\"],")}
+${T("#    \"verifiers\":[{\"type\":\"offchain\",\"alg\":\"groth16-bn254-snarkjs\"}], …}", "#    \"verifiers\":[{\"type\":\"offchain\",\"alg\":\"groth16-bn254-snarkjs\"}], …}")}`,
+  },
+  {
+    id: "counters",
+    toc: T("検証・発行の数を読む", "Read the counters"),
+    title: T("検証・発行の数を読む", "Read the counters"),
+    method: "GET",
+    path: "/v1/counters",
+    key: "free",
+    sdk: "—",
+    what: T(
+      "Lemma 全体で確かめられた証明の数と、登録された記録の数を、内訳と最後に動いた日時つきで読みます。検証センターの数字は、これを表示のたびに読んでいます。",
+      "Reads how many proofs have been verified and how many records have been registered across Lemma, with breakdowns and when each last moved. The Verification Center reads this on every view.",
+    ),
+    res: [
+      ["verified.count", "number", true, T("確かめられた証明の数（通ったものだけ）。", "Number of proofs verified (successful checks only).")],
+      ["verified.bySource", "object[]", true, T("由来ごとの内訳（source・count・updatedAt）。", "Breakdown by source (source, count, updatedAt).")],
+      ["issued.count", "number", true, T("登録された記録の数。", "Number of records registered.")],
+      ["issued.byBucket", "object[]", true, T("由来ごとの内訳（bucket・count・lastIssuedAt）。", "Breakdown by source (bucket, count, lastIssuedAt).")],
+      ["verified.updatedAt · issued.updatedAt", "string | null", true, T("最後に動いた日時。記録が無ければ null。", "When it last moved; null when nothing is recorded.")],
+      ["generatedAt", "string", true, T("応答を作った日時。", "When the response was generated.")],
+    ],
+    exLabel: "curl",
+    ex: `curl ${API}/v1/counters
+${T("# → {\"verified\":{\"count\":…,\"bySource\":[…]},\"issued\":{\"count\":…,\"byBucket\":[…]},\"generatedAt\":\"…\"}", "# → {\"verified\":{\"count\":…,\"bySource\":[…]},\"issued\":{\"count\":…,\"byBucket\":[…]},\"generatedAt\":\"…\"}")}`,
+  },
+];
+
+const KEY_LABEL = {
+  need: T("API キー：要る", "API key: required"),
+  free: T("API キー：不要", "API key: not required"),
+  optional: T("API キー：不要（付けると証明そのものも返る）", "API key: not required (with one, the proof itself is returned)"),
+};
+const KEY_SHORT = {
+  need: T("要る", "Required"),
+  free: T("不要", "Not required"),
+  optional: T("不要", "Not required"),
+};
+
+const C = isJa
+  ? {
+      title: "API リファレンス｜Lemma ドキュメント",
+      description:
+        "Lemma API の呼び出しを1本ずつ説明します。記録の登録、証明の記録・確認・状態、記録の確認、スキーマ・回路の読み出し、検証と発行の数。API キーの要否と SDK の関数つき。",
+      crumbCur: "API リファレンス",
+      h1: "API リファレンス",
+      lead: "呼び出しを1本ずつ、同じ形で説明します。何をするか、API キーが要るか、SDK のどの関数か、主な欄と、短い例。",
+      basicsH: "はじめに",
+      baseH: "ベース URL",
+      baseP: "SDK の create() の既定値と同じです。",
+      authH: "API キー",
+      authP1: "書き込む呼び出し（記録の登録・証明の記録）には API キーが要ります。キーはダッシュボードで発行し、",
+      authP2: "ヘッダーで送ります。",
+      authP3: "でも受け付けます。読む・確かめる呼び出しは、キーなしで使えます。",
+      errH: "エラー",
+      errP: "エラーは HTTP の状態コードと、{ \"error\": \"…\" } の形で返ります。キーが無い・無効なときは 401。キーなしで使える呼び出しには、1分あたりの回数の上限があり、超えると 429 です。",
+      listH: "呼び出しの一覧",
+      listTh: ["すること", "呼び出し", "SDK", "API キー"],
+      fieldsReq: "リクエストの主な欄",
+      fieldsRes: "レスポンス",
+      fieldTh: ["欄", "型", "", "説明"],
+      sdkLabel: "SDK",
+      sdkNone: "SDK の関数はありません。HTTP で呼びます。",
+      ex: "例",
+      moreP1: "ここに載せたのは主な欄です。すべての欄と型は ",
+      moreLink: "Lemma 仕様",
+      moreP2: " を正とします。",
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+      tryB: "Seal でログインして試す",
+      tryS: "API キーもダッシュボードで発行します",
+    }
+  : {
+      title: "API reference | Lemma Docs",
+      description:
+        "Each Lemma API call, one by one: registering records; recording, verifying and reading proofs; looking up records; reading schemas and circuits; and the verification and issuance counters. With API key requirements and SDK functions.",
+      crumbCur: "API reference",
+      h1: "API reference",
+      lead: "Each call, explained one by one in the same shape: what it does, whether it needs an API key, which SDK function to use, the main fields, and a short example.",
+      basicsH: "Basics",
+      baseH: "Base URL",
+      baseP: "The same as the default of the SDK's create().",
+      authH: "API key",
+      authP1: "Calls that write (registering a record, recording a proof) need an API key. Issue a key in the dashboard and send it in the ",
+      authP2: " header.",
+      authP3: " is also accepted. Calls that read or verify can be used without a key.",
+      errH: "Errors",
+      errP: "Errors come back with an HTTP status code in the form { \"error\": \"…\" }. A missing or invalid key returns 401. Calls usable without a key have a per-minute limit; going over it returns 429.",
+      listH: "All calls",
+      listTh: ["What it does", "Call", "SDK", "API key"],
+      fieldsReq: "Main request fields",
+      fieldsRes: "Response",
+      fieldTh: ["Field", "Type", "", "Description"],
+      sdkLabel: "SDK",
+      sdkNone: "No SDK function. Call it over HTTP.",
+      ex: "Example",
+      moreP1: "Only the main fields are listed here. For every field and type, ",
+      moreLink: "Lemma Specs",
+      moreP2: " is the reference.",
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+      tryB: "Sign in with Seal to try it",
+      tryS: "API keys are issued in the dashboard too",
+    };
+
+const SITE = "https://lemma.frame00.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: C.h1,
+  description: C.description,
+  inLanguage: locale,
+  url: `${SITE}${base}/docs/api/`,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+const TOC: ReadonlyArray<readonly [string, string]> = [["basics", C.basicsH], ...EPS.map((e) => [e.id, e.toc] as const)];
+---
+
+<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/api/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="api" locale={locale} />
+
+      <article class="dmain dapi">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{isJa ? "ドキュメント" : "Docs"}</a>{isJa ? "　/　" : " / "}<b>{C.crumbCur}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">{C.lead}</p>
+
+        <h2 id="basics">{C.basicsH}</h2>
+        <h3>{C.baseH}</h3>
+        <div class="code"><pre>{API}</pre></div>
+        <p class="dsm">{C.baseP}</p>
+        <h3>{C.authH}</h3>
+        <p>{C.authP1}<code>x-api-key</code>{C.authP2}<code>Authorization: Bearer &lt;key&gt;</code>{C.authP3}</p>
+        <div class="code">
+          <div class="ch"><span>curl</span><span>x-api-key</span></div>
+          <pre set:html={hlCode(`curl -X POST ${API}/v1/documents \\\n  -H "x-api-key: $LEMMA_API_KEY" \\\n  -H "content-type: application/json" \\\n  -d '{ … }'`)} />
+        </div>
+        <h3>{C.errH}</h3>
+        <p>{C.errP}</p>
+
+        <h3>{C.listH}</h3>
+        <table class="dpar">
+          <tr>{C.listTh.map((h) => <th>{h}</th>)}</tr>
+          {EPS.map((e) => (
+            <tr>
+              <td><a class="dapi-jump" href={`#${e.id}`}>{e.title}</a></td>
+              <td class="mono">{e.method} {e.path}</td>
+              <td class="mono">{e.sdk === "—" ? "—" : e.sdk.replace(/\(.*$/, "()")}</td>
+              <td><span class={e.key === "need" ? "chip" : "chip d"}>{KEY_SHORT[e.key]}</span></td>
+            </tr>
+          ))}
+        </table>
+
+        {EPS.map((e) => (
+          <section class="dapi-ep">
+            <h2 id={e.id}>{e.title}</h2>
+            <div class="dapi-line">
+              <span class={`dapi-m ${e.method === "GET" ? "get" : "post"}`}>{e.method}</span>
+              <code>{e.path}</code>
+              <span class={e.key === "need" ? "chip" : "chip d"}>{KEY_LABEL[e.key]}</span>
+            </div>
+            <p>{e.what}</p>
+            <p class="dapi-sdk">
+              <small>{C.sdkLabel}</small>
+              {e.sdk === "—" ? <span>{C.sdkNone}</span> : <code>{e.sdk}</code>}
+              {e.sdkNote && <span class="dapi-sdknote">{e.sdkNote}</span>}
+            </p>
+            {e.req && (
+              <Fragment>
+                <h3>{C.fieldsReq}</h3>
+                <table class="dpar dapi-f">
+                  {e.req.map(([n, ty, r, d]) => (
+                    <tr>
+                      <td class="mono"><b>{n}</b></td>
+                      <td class="mono ty">{ty}</td>
+                      <td><span class={r ? "chip" : "chip o"}>{r ? REQ : OPT}</span></td>
+                      <td>{d}</td>
+                    </tr>
+                  ))}
+                </table>
+              </Fragment>
+            )}
+            <h3>{C.fieldsRes}</h3>
+            <table class="dpar dapi-f">
+              {e.res.map(([n, ty, r, d]) => (
+                <tr>
+                  <td class="mono"><b>{n}</b></td>
+                  <td class="mono ty">{ty}</td>
+                  <td>{!r && <span class="chip o">{OPT}</span>}</td>
+                  <td>{d}</td>
+                </tr>
+              ))}
+            </table>
+            {e.notes && e.notes.map((n) => <p class="dsm">{n}</p>)}
+            <div class="code">
+              <div class="ch"><span>{C.ex}</span><span>{e.exLabel}</span></div>
+              <pre set:html={hlCode(e.ex)} />
+            </div>
+          </section>
+        ))}
+
+        <p class="dsm dapi-more">
+          {C.moreP1}<a href={`${base}/blog/lemma-oracle-specs/`}>{C.moreLink}</a>{C.moreP2}
+        </p>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {TOC.map(([id, label], n) => (
+          <a href={`#${id}`}><em>{n + 1}</em>{label}</a>
+        ))}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>{C.tryB}</b><span>{C.tryS}</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>

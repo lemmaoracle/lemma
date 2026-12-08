@@ -4,7 +4,8 @@
  * - 並べるのは、いま実在するページだけ（リンク切れを作らない）。
  * - ordered: true の章は、順に読む・順に進める章。項目に番号を付ける。
  * - 「考え方」の6本は、初期からある考え方の説明の記事（posts リポジトリ）の本文を、<base>/docs/guides/<slug>/ に出したもの。
- *   API の呼び方の正は、入口のページ（Lemma とは）と、これから足すリファレンス。
+ *   API の呼び方の正は、入口のページ（Lemma とは）と、API リファレンス（<base>/docs/api/）。
+ * - 「組み合わせて作る」（<base>/docs/combine/）は、5つの証明を組み合わせた例と、組み合わせを試す小さな道具。
  *   label は記事の題名のまま、nav は左の目次に出す短い呼び名、sub は一覧に添える1行。
  *   英語は en に同じ形で持つ（label は英語の記事の題名のまま）。
  */
@@ -70,6 +71,9 @@ export const DOCS_GUIDES: ReadonlyArray<DocsGuide> = [
 /** その言語で出す、考え方の1本の呼び名（ja は元の欄、en は en の欄）。 */
 export const docsGuideText = (g: DocsGuide, locale: Locale): DocsGuideText => (locale === "ja" ? g : g.en);
 
+/** 「5分で試す」の記事（ドキュメントの /docs/quickstart/ に出す）。 */
+export const DOCS_QUICKSTART_SLUG = "dashboard-quickstart";
+
 export const docsGuidePath = (base: string, slug: string): string => `${base}/docs/guides/${slug}/`;
 
 export interface DocsNavItem {
@@ -88,6 +92,7 @@ const JA = {
   start: "はじめに",
   intro: "Lemma とは",
   quickstart: "5分で試す",
+  api: "API リファレンス",
   guides: "考え方（6つの段）",
   deep: "しくみを深く",
   flow: "発行・開示・検証の流れ",
@@ -99,6 +104,7 @@ const JA = {
   uc4: "本人・年齢・資格の確認",
   uc5: "公式発信の発信元の確認",
   uc6: "記録・書類の証明",
+  uc7: "組み合わせて作る",
   read: "仕様・読みもの",
   specs: "Lemma 仕様",
   glossary: "用語集",
@@ -113,6 +119,7 @@ const EN: typeof JA = {
   start: "Getting started",
   intro: "What is Lemma",
   quickstart: "Try it in 5 minutes",
+  api: "API reference",
   guides: "Concepts (six steps)",
   deep: "How it works, in depth",
   flow: "Issue, disclose, verify",
@@ -124,6 +131,7 @@ const EN: typeof JA = {
   uc4: "Identity, age and credential checks",
   uc5: "Verifiable official announcements",
   uc6: "Verifiable records and documents",
+  uc7: "Build your own combination",
   read: "Specs and reading",
   specs: "Lemma Specs",
   glossary: "Glossary",
@@ -141,7 +149,8 @@ export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<Docs
       ordered: true,
       items: [
         { key: "intro", label: L.intro, href: `${base}/docs/` },
-        { key: "quickstart", label: L.quickstart, href: `${base}/blog/dashboard-quickstart/` },
+        { key: "quickstart", label: L.quickstart, href: `${base}/docs/quickstart/` },
+        { key: "api", label: L.api, href: `${base}/docs/api/` },
       ],
     },
     {
@@ -165,6 +174,7 @@ export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<Docs
         { key: "uc4", label: L.uc4, href: `${base}/solutions/attribute-check/` },
         { key: "uc5", label: L.uc5, href: `${base}/solutions/origin-check/` },
         { key: "uc6", label: L.uc6, href: `${base}/solutions/record-proof/` },
+        { key: "combine", label: L.uc7, href: `${base}/docs/combine/` },
       ],
     },
     {

@@ -23,10 +23,12 @@ export interface DocsGuideTemplateProps {
   t: Translations;
   base: string;
   post: BlogPost;
+  /** はじめにの「5分で試す」（/docs/quickstart/・2026-12-08）。考え方の段の番号と前後を出さない。 */
+  start?: boolean;
 }
-const { locale, t, base, post } = Astro.props as DocsGuideTemplateProps;
+const { locale, t, base, post, start = false } = Astro.props as DocsGuideTemplateProps;
 
-const idx = DOCS_GUIDES.findIndex((g) => g.slug === post.slug);
+const idx = start ? 0 : DOCS_GUIDES.findIndex((g) => g.slug === post.slug);
 const guide = docsGuideText(DOCS_GUIDES[idx], locale);
 const prev = idx > 0 ? docsGuideText(DOCS_GUIDES[idx - 1], locale) : undefined;
 const next = idx < DOCS_GUIDES.length - 1 ? docsGuideText(DOCS_GUIDES[idx + 1], locale) : undefined;
@@ -42,6 +44,10 @@ const C = isJa
       prevStep: "← 前の段",
       back: "← 戻る",
       intro: "Lemma とは",
+      startH: "はじめに",
+      quick: "5分で試す",
+      api: "API リファレンス",
+      nextRead: "次に読む →",
       nextStep: "次の段",
       done: "ここまでで1周 →",
       verify: "検証センターで確かめる",
@@ -57,6 +63,10 @@ const C = isJa
       prevStep: "← Previous step",
       back: "← Back",
       intro: "What is Lemma",
+      startH: "Getting started",
+      quick: "Try it in 5 minutes",
+      api: "API reference",
+      nextRead: "Read next →",
       nextStep: "Next step",
       done: "That completes one round →",
       verify: "Verify in the Verification Center",
@@ -83,7 +93,7 @@ const body = post.body.replace(NOTE_RE, "").replace(/<h2([^>]*)>([\s\S]*?)<\/h2>
 
 const title = `${post.title}${C.titleSuffix}`;
 const SITE = "https://lemma.frame00.com";
-const path = docsGuidePath(base, post.slug);
+const path = start ? `${base}/docs/quickstart/` : docsGuidePath(base, post.slug);
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
@@ -101,41 +111,54 @@ const jsonLd = {
   title={title}
   description={post.abstract}
   metaType="page"
-  pagePath={`/docs/guides/${post.slug}/`}
+  pagePath={start ? "/docs/quickstart/" : `/docs/guides/${post.slug}/`}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Navigation locale={locale} t={t.nav} base={base} />
 
   <main class="docs49">
     <div class="dshell">
-      <DocsNav base={base} current={post.slug} locale={locale} />
+      <DocsNav base={base} current={start ? "quickstart" : post.slug} locale={locale} />
 
       <article class="dmain">
         <div class="crumb">
-          {isJa ? (
+          {start ? (
+            isJa ? (
+              <Fragment><a href={`${base}/docs/`}>ドキュメント</a>　/　{C.startH}　/　<b>{C.quick}</b></Fragment>
+            ) : (
+              <Fragment><a href={`${base}/docs/`}>Docs</a> / {C.startH} / <b>{C.quick}</b></Fragment>
+            )
+          ) : isJa ? (
             <Fragment><a href={`${base}/docs/`}>ドキュメント</a>　/　考え方　/　<b>{guide.nav}</b></Fragment>
           ) : (
             <Fragment><a href={`${base}/docs/`}>Docs</a> / Concepts / <b>{guide.nav}</b></Fragment>
           )}
         </div>
-        <div class="dstep"><em>{idx + 1}</em><span>{C.concepts} {idx + 1} / {DOCS_GUIDES.length}</span></div>
+        {!start && <div class="dstep"><em>{idx + 1}</em><span>{C.concepts} {idx + 1} / {DOCS_GUIDES.length}</span></div>}
         <h1>{post.title}</h1>
         {post.abstract && <p class="dlead">{post.abstract}</p>}
 
         <div class="dprose" set:html={body} />
 
-        <nav class="dpn" aria-label={C.pnAria}>
-          {prev ? (
-            <a class="p" href={docsGuidePath(base, prevSlug)}><small>{C.prevStep} {idx}</small><b>{prev.nav}</b></a>
-          ) : (
+        {start ? (
+          <nav class="dpn" aria-label={C.pnAria}>
             <a class="p" href={`${base}/docs/`}><small>{C.back}</small><b>{C.intro}</b></a>
-          )}
-          {next ? (
-            <a class="n" href={docsGuidePath(base, nextSlug)}><small>{C.nextStep} {idx + 2} →</small><b>{next.nav}</b></a>
-          ) : (
-            <a class="n" href={`${base}/verify/`}><small>{C.done}</small><b>{C.verify}</b></a>
-          )}
-        </nav>
+            <a class="n" href={`${base}/docs/api/`}><small>{C.nextRead}</small><b>{C.api}</b></a>
+          </nav>
+        ) : (
+        <nav class="dpn" aria-label={C.pnAria}>
+            {prev ? (
+              <a class="p" href={docsGuidePath(base, prevSlug)}><small>{C.prevStep} {idx}</small><b>{prev.nav}</b></a>
+            ) : (
+              <a class="p" href={`${base}/docs/`}><small>{C.back}</small><b>{C.intro}</b></a>
+            )}
+            {next ? (
+              <a class="n" href={docsGuidePath(base, nextSlug)}><small>{C.nextStep} {idx + 2} →</small><b>{next.nav}</b></a>
+            ) : (
+              <a class="n" href={`${base}/verify/`}><small>{C.done}</small><b>{C.verify}</b></a>
+            )}
+          </nav>
+        )}
       </article>
 
       <aside class="dtoc" aria-label={C.tocAria}>

@@ -1,0 +1,10 @@
+---
+import DocsCombineTemplate from "../../../templates/DocsCombineTemplate.astro";
+import { getTranslations } from "../../../i18n/translations";
+
+const locale = "en";
+const t = getTranslations(locale);
+const base = "";
+---
+
+<DocsCombineTemplate locale={locale} t={t} base={base} />
