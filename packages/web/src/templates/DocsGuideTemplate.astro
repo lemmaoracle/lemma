@@ -69,7 +69,12 @@ const C = isJa
 /* 本文の h2 に id を付け、右の「このページ」を作る（本文の字は変えない）。 */
 const strip = (h: string): string => h.replace(/<[^>]+>/g, "").trim();
 const toc: { id: string; text: string }[] = [];
-const body = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: string, inner: string) => {
+/*
+ * ブログで読む人向けの冒頭の注記（「最新の形は ドキュメント を見てください」）は、ドキュメントの中では
+ * 自分を指してしまうので外す（2026-12-08）。ブログの記事にはそのまま残る。
+ */
+const NOTE_RE = /<blockquote>\s*<p>\s*(?:この記事は、Lemma の考え方を説明するもの|This article explains how Lemma is designed)[\s\S]*?<\/blockquote>\s*/;
+const body = post.body.replace(NOTE_RE, "").replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: string, inner: string) => {
   const has = /\sid="([^"]+)"/.exec(attrs);
   const id = has ? has[1] : `s${toc.length + 1}`;
   toc.push({ id, text: strip(inner) });
