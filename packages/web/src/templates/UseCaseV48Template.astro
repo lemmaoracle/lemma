@@ -5,6 +5,11 @@
  * 見本（2026-12-03）から起こした。トップ v48 と同じ fragment
  * （config/usecases-v48/<slug>.ja.html）＋ scoped CSS（styles/usecase-v48.css, .uc48）方式。
  * 題と説明は config/usecases-v48/meta.ja.json。
+ *
+ * ドキュメントから来た人の戻り道（2026-12-08）：
+ * - ドキュメントの左の目次は ?from=docs を付けてここへ送る。そのときだけ、最初の画面の上の余白に
+ *   「← ドキュメントに戻る」を出す（ふだんは hidden・absolute なので、ふつうの人には何も動かない）。
+ * - ページの最後には、いつも「実装はドキュメントで →」を1行置く。
  */
 import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
@@ -75,9 +80,28 @@ const jsonLd = [
 >
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
-  <main class={isJa ? "uc48" : "uc48 en"} set:html={body} />
+  <main class={isJa ? "uc48" : "uc48 en"}>
+    <div class="ucback" id="ucback" hidden>
+      <div class="wrap"><a href={`${base}/docs/`}>{isJa ? "← ドキュメントに戻る" : "← Back to Docs"}</a></div>
+    </div>
+    <Fragment set:html={body} />
+    <div class="ucdocs">
+      <div class="wrap"><a href={`${base}/docs/`}>{isJa ? "実装はドキュメントで →" : "Build it: read the Docs →"}</a></div>
+    </div>
+  </main>
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 
+  <script is:inline>
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get("from") !== "docs") return;
+      } catch (e) {
+        return;
+      }
+      var b = document.getElementById("ucback");
+      if (b) b.hidden = false;
+    })();
+  </script>
   <script is:inline>
     (function () {
       document.querySelectorAll("[data-uc-ev]").forEach(function (a) {

@@ -3,7 +3,7 @@
   "host": {
     "displayName": "Lemma",
     "identifier": "did:web:lemma.frame00.com",
-    "documentationUrl": "https://lemma.frame00.com/guides/",
+    "documentationUrl": "https://lemma.frame00.com/docs/",
     "logoUrl": "https://lemma.frame00.com/apple-touch-icon.png"
   },
   "entries": [

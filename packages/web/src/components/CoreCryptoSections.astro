@@ -9,9 +9,13 @@
  * LemmaApiTemplate 側は「コピー」であって「移動」ではない（英語版 /pillars/ が
  * まだあの 2 節を使っている）。文言・SVG・CSS を直すときは両方を直すこと。
  *
- * 置き先が narrower なコンテナ（例: /guides の 1100px）の中でも、元ページと
+ * 置き先が narrower なコンテナ（例: もとの /guides の 1100px）の中でも、元ページと
  * 同じ全幅の暗色帯になるよう、ラッパーで 100vw に抜ける（body は
  * overflow-x: hidden なのでスクロールバーは出ない）。
+ *
+ * variant="docs" は、ドキュメント（/docs/how-it-works/）の本文の列に収める形。
+ * 全幅に抜けず、角の丸い暗色の枠にして、流れと3枚のカードを縦に積む。
+ * 文言・図は band と同じ（2026-12-08 /guides/ から移設）。
  */
 import type { Locale } from "../i18n/translations";
 import { localePath } from "../lib/urls";
@@ -20,19 +24,22 @@ interface Props {
   locale: Locale;
   /** "" for EN, "/ja" for JA — used for the technical-spec CTA. */
   base: string;
-  /** 技術仕様書 CTA の行き先。既定は /pillars と同じ `${base}/guides/`。 */
+  /** 技術仕様書 CTA の行き先。既定はドキュメントの入口 `${base}/docs/`。 */
   specsHref?: string;
   /** 仕組み節の id（既定 "mechanism"）。 */
   mechId?: string;
   /** 中核暗号節の id（既定 "cores"）。 */
   coresId?: string;
+  /** "band"（既定・全幅の暗色帯）か "docs"（ドキュメントの本文の列に収める）。 */
+  variant?: "band" | "docs";
 }
 const {
   locale,
   base,
-  specsHref = localePath(base, "/guides/"),
+  specsHref = localePath(base, "/docs/"),
   mechId = "mechanism",
   coresId = "cores",
+  variant = "band",
 } = Astro.props as Props;
 const isJa = locale === "ja";
 
@@ -203,7 +210,7 @@ const CORE_SVG = [
 const cores = C.cores.map((c, i) => ({ ...c, svg: CORE_SVG[i] }));
 ---
 
-<div class="ccs">
+<div class={variant === "docs" ? "ccs ccs--docs" : "ccs"}>
   {/* HOW IT WORKS — mechanism diagram (発行→証明→検証), full-width dark */}
   <section class="la-mech" id={mechId}>
     <div class="la-mech-inner">
@@ -697,6 +704,91 @@ const cores = C.cores.map((c, i) => ({ ...c, svg: CORE_SVG[i] }));
     }
     .la-tech-grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* variant="docs" — ドキュメントの本文の列（.docs49 .dmain）に収める。
+     .docs49 .dmain の h2/h3/p の決まりより強くするため、.ccs.ccs--docs から書く。 */
+  .ccs.ccs--docs {
+    width: auto;
+    margin: 18px 0 0;
+  }
+  .ccs.ccs--docs .la-mech,
+  .ccs.ccs--docs .la-tech {
+    padding: 36px 0 40px;
+    border-radius: 16px;
+  }
+  .ccs.ccs--docs .la-tech {
+    margin-top: 40px;
+    border-top: 0;
+  }
+  .ccs.ccs--docs .la-mech-inner,
+  .ccs.ccs--docs .la-tech-inner {
+    padding: 0 28px;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-h2,
+  .ccs.ccs--docs .la-tech .la-tech-h2 {
+    font-family: var(--la-display);
+    font-size: 28px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: #ebefe6;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-sub,
+  .ccs.ccs--docs .la-tech .la-tech-lead {
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: #c3cabb;
+    margin: 0;
+  }
+  .ccs.ccs--docs .la-tech .la-tech-lead {
+    margin-bottom: 28px;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-title {
+    font-family: var(--la-display);
+    font-size: 18px;
+    line-height: 1.35;
+    color: #ebefe6;
+    margin: 0;
+  }
+  .ccs.ccs--docs .la-mech .la-mech-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #c3cabb;
+    margin: 0;
+  }
+  .ccs.ccs--docs .la-tech .la-tech-desc {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #c3cabb;
+    margin: 0 0 18px;
+  }
+  .ccs.ccs--docs .la-mech-flow {
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+  .ccs.ccs--docs .la-mech-arrow {
+    transform: rotate(90deg);
+    padding: 6px 0;
+  }
+  .ccs.ccs--docs .la-mech-viz :global(svg) {
+    max-width: 360px;
+  }
+  .ccs.ccs--docs .la-mech-bottom {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+  .ccs.ccs--docs .la-tech-grid {
+    grid-template-columns: 1fr;
+  }
+  @media (max-width: 820px) {
+    .ccs.ccs--docs .la-mech-inner,
+    .ccs.ccs--docs .la-tech-inner {
+      padding: 0 20px;
+    }
+    .ccs.ccs--docs .la-mech .la-mech-h2,
+    .ccs.ccs--docs .la-tech .la-tech-h2 {
+      font-size: 24px;
     }
   }
 </style>

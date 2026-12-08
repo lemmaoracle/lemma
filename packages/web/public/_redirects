@@ -20,6 +20,15 @@
 /use-cases/             /solutions/use-cases/    301
 /use-cases/*            /solutions/use-cases/:splat     301
 
+# 技術ドキュメント（/guides/）はドキュメント（/docs/）へ統合（2026-12-08）。
+# 「仕組み」「3つの中核」の2節は /docs/how-it-works/ の #flow・#core-crypto に移したので、
+# /guides/#core-crypto のような深いリンクもそのまま着くよう、入口でなくこのページへ送る
+# （フラグメントはサーバーに届かず、ブラウザが転送先に付け直す）。
+/ja/guides              /ja/docs/how-it-works/   301
+/ja/guides/             /ja/docs/how-it-works/   301
+/guides                 /docs/how-it-works/      301
+/guides/                /docs/how-it-works/      301
+
 # Operating company (運営会社) lives on the external corp.frame00.com
 # site — there is no in-site /company/ page. Without a redirect,
 # /ja/company/ falls through to the Astro SPA fallback (the EN homepage),

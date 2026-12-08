@@ -9,7 +9,7 @@
  *   ヒーロー → Why proof → Five proofs → How it works → Registry → Custom → CTA
  *
  * 中核暗号 3 節（ゼロ知識証明・選択的開示・オンチェーン来歴）は指示書 §7 に従い
- * `/guides/#core-crypto` へ移設済み。ここからは How it works 末尾の 1 行で送る。
+ * `/docs/how-it-works/#core-crypto` へ移設済み。ここからは How it works 末尾の 1 行で送る。
  * §7-3 の順序どおり、受け皿を作ってからこの節を落としている。
  *
  * 文言はすべて `C = isJa ? {…} : {…}` に集約する（LemmaApiTemplate /
@@ -59,9 +59,9 @@ const L = (path: string) => localePath(base, path);
 // 相談フォームは、これまで同じ URL で運用してきた既存の定数をそのまま使う。
 // 相談フォームは locale 別（JA と EN で Tally のフォーム ID が違う）。
 const sandboxUrl = DASHBOARD_URL;
-const guidesHref = L("/guides/");
+const guidesHref = L("/docs/");
 // 中核暗号 3 本の着地点。製品ページからこの1行で送るため、群のアンカーを直接指す。
-const coreDocsHref = L("/guides/#core-crypto");
+const coreDocsHref = L("/docs/how-it-works/#core-crypto");
 const pricingHref = L("/pricing/");
 const verifyHref = L("/verify/");
 const contactUrl = `${DISCOVERY_CALL_URL[locale]}?source=lemma-api`;
@@ -599,7 +599,7 @@ const REG = {
 
       {/* ── Five proofs ── 配下4ページを統合したタブ+詳細パネル (製品ページ移行
           v2.7 §5 / mock v5)。JS 無効時は全パネルが縦に並ぶ (hidden は JS が付与)。
-          ⛔ §5.5g:「原本は Lemma にも渡らない」の強調は /ja/guides/ の AES-GCM/CID
+          ⛔ §5.5g:「原本は Lemma にも渡らない」の強調は /ja/docs/how-it-works/ の AES-GCM/CID
           記述との整合確認が公開前ブロッカー。 */}
       <div class="fpx" id="proofs" set:html={fpBody} />
       <script is:inline>

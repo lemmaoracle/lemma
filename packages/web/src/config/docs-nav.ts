@@ -8,6 +8,9 @@
  * - 「組み合わせて作る」（<base>/docs/combine/）は、5つの証明を組み合わせた例と、組み合わせを試す小さな道具。
  *   label は記事の題名のまま、nav は左の目次に出す短い呼び名、sub は一覧に添える1行。
  *   英語は en に同じ形で持つ（label は英語の記事の題名のまま）。
+ * - 「しくみを深く」の2本は <base>/docs/how-it-works/ の #flow・#core-crypto（もとは /guides/ にあった節）。
+ * - ユースケースの6本は、サイトのページへ ?from=docs を付けて送る。ユースケースのページは、これがあるときだけ
+ *   「ドキュメントに戻る」を出す（UseCaseV48Template）。
  */
 import type { Locale } from "../i18n/translations";
 import { DASHBOARD_URL } from "./cta";
@@ -161,19 +164,19 @@ export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<Docs
     {
       label: L.deep,
       items: [
-        { key: "flow", label: L.flow, href: `${base}/guides/` },
-        { key: "core", label: L.core, href: `${base}/guides/#core-crypto` },
+        { key: "flow", label: L.flow, href: `${base}/docs/how-it-works/#flow` },
+        { key: "core", label: L.core, href: `${base}/docs/how-it-works/#core-crypto` },
       ],
     },
     {
       label: L.uc,
       items: [
-        { key: "uc1", label: L.uc1, href: `${base}/solutions/impersonation/` },
-        { key: "uc2", label: L.uc2, href: `${base}/solutions/dataless/` },
-        { key: "uc3", label: L.uc3, href: `${base}/solutions/agent-authority/` },
-        { key: "uc4", label: L.uc4, href: `${base}/solutions/attribute-check/` },
-        { key: "uc5", label: L.uc5, href: `${base}/solutions/origin-check/` },
-        { key: "uc6", label: L.uc6, href: `${base}/solutions/record-proof/` },
+        { key: "uc1", label: L.uc1, href: `${base}/solutions/impersonation/?from=docs` },
+        { key: "uc2", label: L.uc2, href: `${base}/solutions/dataless/?from=docs` },
+        { key: "uc3", label: L.uc3, href: `${base}/solutions/agent-authority/?from=docs` },
+        { key: "uc4", label: L.uc4, href: `${base}/solutions/attribute-check/?from=docs` },
+        { key: "uc5", label: L.uc5, href: `${base}/solutions/origin-check/?from=docs` },
+        { key: "uc6", label: L.uc6, href: `${base}/solutions/record-proof/?from=docs` },
         { key: "combine", label: L.uc7, href: `${base}/docs/combine/` },
       ],
     },
