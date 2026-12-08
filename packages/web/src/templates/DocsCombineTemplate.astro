@@ -142,7 +142,7 @@ const C = isJa
       pickAria: "組み合わせる証明",
       outLabel: "できること",
       none: "証明を1つ以上選んでください。",
-      generic: "この組み合わせの例は、まだ用意していません。それぞれの証明は、同じ記録に重ねて使えます。",
+      generic: "それぞれの証明は、同じ記録に重ねて、API を組み合わせて使えます。",
       consult: "用意に無い条件は、専用の回路としてご相談ください。",
       note: "例は使い方の目安です。実際に使う回路は、入口のページの「5つの証明と、回路」から選びます。",
       nextH: "次に読む",
@@ -175,7 +175,7 @@ const C = isJa
       pickAria: "Proofs to combine",
       outLabel: "What you can do",
       none: "Pick at least one proof.",
-      generic: "There are no examples for this combination yet. Each proof can be layered on the same record.",
+      generic: "Each proof can be layered on the same record by combining API calls.",
       consult: "For conditions not covered, talk to us about a dedicated circuit.",
       note: "The examples are a guide to usage. The circuits you actually use are chosen from “Five kinds of proof, and circuits” on the intro page.",
       nextH: "Read next",
@@ -260,7 +260,7 @@ const initial = COMBOS[DEFAULT_PICK.join("+")] ?? null;
             <ol class="dct-cards" id="dct-cards">
               {initial && initial.map((line) => <li>{line}</li>)}
             </ol>
-            <p class="dct-msg" id="dct-msg" hidden></p>
+            <p class="dct-msg" id="dct-msg"><span>{C.generic}</span><b>{C.consult}</b></p>
           </div>
         </div>
         <p class="dsm">{C.note}</p>
@@ -308,16 +308,31 @@ const initial = COMBOS[DEFAULT_PICK.join("+")] ?? null;
         msg.hidden = false;
         return;
       }
-      const lines = TOOL.combos[picked.join("+")];
-      if (lines) {
-        msg.hidden = true;
-        lines.forEach((line) => {
-          const li = document.createElement("li");
-          li.textContent = line;
-          cards.appendChild(li);
-        });
-        return;
-      }
+      /*
+       * 表に無い組み合わせ（3つ以上など）は、選んだ証明のうちの2つずつ・3つずつの例から、
+       * 1つずつ順に拾って3枚にする（本人 2026-12-08「できることを適当に合体できないか」）。
+       */
+      const subsets = [];
+      const walk = (start, acc) => {
+        if (acc.length >= 2 && acc.length < picked.length) subsets.push(acc.join("+"));
+        for (let i = start; i < picked.length; i++) walk(i + 1, acc.concat(picked[i]));
+      };
+      walk(0, []);
+      subsets.sort((a, b) => b.split("+").length - a.split("+").length);
+      const exact = TOOL.combos[picked.join("+")];
+      const pools = exact ? [exact] : subsets.map((k) => TOOL.combos[k]).filter(Boolean);
+      const lines = [];
+      for (let k = 0; lines.length < 3 && k < 3; k++)
+        for (const pool of pools) {
+          if (lines.length >= 3) break;
+          if (pool[k] && !lines.includes(pool[k])) lines.push(pool[k]);
+        }
+      lines.forEach((line) => {
+        const li = document.createElement("li");
+        li.textContent = line;
+        cards.appendChild(li);
+      });
+      /* 組み合わせは API を重ねて使える、と用意に無い条件の相談は、いつも添える。 */
       const p1 = document.createElement("span");
       p1.textContent = TOOL.generic;
       const p2 = document.createElement("b");
@@ -331,5 +346,6 @@ const initial = COMBOS[DEFAULT_PICK.join("+")] ?? null;
         render();
       }),
     );
+    render();
   })();
 </script>
