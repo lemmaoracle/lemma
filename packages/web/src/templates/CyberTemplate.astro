@@ -693,7 +693,7 @@ const secureAttackCount = 0;
             <span>{C.modes[0]}</span>
             <em class="cy-mode-note">{C.modeNotes[0]}</em>
             <p class="cy-metric-label">{C.attackSuccessCount}</p>
-            <strong><span data-cy-count={attackCount}>{attackCount}</span> <small>/ {scenarioCount}</small></strong><p>{C.insecureResult}</p>
+            <strong>{attackCount} <small>/ {scenarioCount}</small></strong><p>{C.insecureResult}</p>
           </div>
           <div class="cy-ev-on cy-silver-plate">
             <span class="cy-ev-brand" aria-hidden="true">LEMMA / CYBER</span>
@@ -1027,7 +1027,8 @@ const secureAttackCount = 0;
   workflowTabs[0] ? selectWorkflow(workflowTabs[0]) : undefined;
   workflowSection?.querySelector<HTMLElement>("[role='tablist']")?.removeAttribute("hidden");
 
-  // ブランドの動き（2026-12-09）：見えたら浮かび上がる・カードの光・グラフの線・数のカウント。
+  // ブランドの動き（2026-12-09）：見えたら浮かび上がる・カードの光・グラフの線。
+  // 数は数え上げない・赤は揺らさない（デザインシステムの動きの決まり・12/10）。
   // 動きを減らす設定の人には何もしない（そのまま全部見える）。
   const cyMotion =
     typeof window.matchMedia === "function" &&
@@ -1036,24 +1037,12 @@ const secureAttackCount = 0;
   const cyPage = document.querySelector<HTMLElement>(".cy-page");
   if (cyMotion && cyPage) {
     cyPage.classList.add("cy-motion");
-    const countUp = (el: HTMLElement) => {
-      const to = Number(el.dataset.cyCount ?? "0");
-      const start = performance.now();
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / 1200);
-        el.textContent = String(Math.round(to * (1 - Math.pow(1 - t, 3))));
-        if (t < 1) requestAnimationFrame(step);
-      };
-      el.textContent = "0";
-      requestAnimationFrame(step);
-    };
     const revealObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const el = entry.target as HTMLElement;
           el.classList.add("cy-revealed");
-          el.querySelectorAll<HTMLElement>("[data-cy-count]").forEach(countUp);
           observer.unobserve(el);
         });
       },

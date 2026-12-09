@@ -603,34 +603,16 @@ const C =
   :global(.cy-motion) .problem.cy-revealed .key-stage::before {
     animation: ks-danger 10s ease-in-out 0.6s infinite;
   }
-  :global(.cy-motion) .problem.cy-revealed .key-ghost svg {
-    animation: ks-glitch 10s steps(1, end) 0.6s infinite;
-  }
   :global(.cy-motion) .problem.cy-revealed .key-side > p {
     animation: ks-note 10s ease-in-out 0.6s infinite;
   }
   @keyframes ks-danger {
     0%, 56% { opacity: 0; }
-    64% { opacity: 1; }
-    70% { opacity: 0.55; }
-    76% { opacity: 1; }
-    86%, 100% { opacity: 0; }
-  }
-  @keyframes ks-glitch {
-    0%, 58% { transform: none; clip-path: none; }
-    59% { transform: translate(-4px, 1px) skewX(-6deg); clip-path: inset(0 0 55% 0); }
-    60% { transform: translate(5px, -2px); clip-path: inset(40% 0 20% 0); }
-    61% { transform: none; clip-path: none; }
-    66% { transform: translate(3px, 0) skewX(4deg); clip-path: inset(15% 0 50% 0); }
-    67% { transform: translate(-3px, 1px); clip-path: none; }
-    68% { transform: none; }
-    74% { transform: translate(-2px, -1px) skewX(-3deg); clip-path: inset(60% 0 0 0); }
-    75%, 100% { transform: none; clip-path: none; }
+    66%, 80% { opacity: 1; }
+    92%, 100% { opacity: 0; }
   }
   @keyframes ks-note {
     0%, 58% { color: inherit; text-shadow: none; }
-    62% { color: #f3b2a9; text-shadow: -1.5px 0 #ee6e60aa, 1.5px 0 #7dd3fc66; }
-    64% { text-shadow: 1px 0 #ee6e60aa, -1px 0 #7dd3fc66; }
     66%, 84% { color: #f3b2a9; text-shadow: 0 0 14px #ee6e6066; }
     92%, 100% { color: inherit; text-shadow: none; }
   }
