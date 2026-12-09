@@ -1080,7 +1080,8 @@ const secureAttackCount = 0;
   .cy-ghost {
     background: transparent;
   }
-  .cy-page a:hover {
+  .cy-page a:not(.cy-example-card):hover,
+  .cy-example-card:hover .cy-use-link {
     text-decoration: underline;
     text-underline-offset: 5px;
   }
