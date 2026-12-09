@@ -591,6 +591,50 @@ const C =
     62%, 84% { opacity: 1; transform: none; }
     92%, 100% { opacity: 0; }
   }
+  /* 不穏さ（2026-12-09）：本人のふりで操作の場面で、写しの鍵がノイズで揺れ、下の一言が赤くにじみ、背後が赤く灯る。 */
+  .key-stage::before {
+    content: "";
+    position: absolute;
+    inset: -10px -20px;
+    background: radial-gradient(closest-side, #ee6e6040, #ee6e6000);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(.cy-motion) .problem.cy-revealed .key-stage::before {
+    animation: ks-danger 10s ease-in-out 0.6s infinite;
+  }
+  :global(.cy-motion) .problem.cy-revealed .key-ghost svg {
+    animation: ks-glitch 10s steps(1, end) 0.6s infinite;
+  }
+  :global(.cy-motion) .problem.cy-revealed .key-side > p {
+    animation: ks-note 10s ease-in-out 0.6s infinite;
+  }
+  @keyframes ks-danger {
+    0%, 56% { opacity: 0; }
+    64% { opacity: 1; }
+    70% { opacity: 0.55; }
+    76% { opacity: 1; }
+    86%, 100% { opacity: 0; }
+  }
+  @keyframes ks-glitch {
+    0%, 58% { transform: none; clip-path: none; }
+    59% { transform: translate(-4px, 1px) skewX(-6deg); clip-path: inset(0 0 55% 0); }
+    60% { transform: translate(5px, -2px); clip-path: inset(40% 0 20% 0); }
+    61% { transform: none; clip-path: none; }
+    66% { transform: translate(3px, 0) skewX(4deg); clip-path: inset(15% 0 50% 0); }
+    67% { transform: translate(-3px, 1px); clip-path: none; }
+    68% { transform: none; }
+    74% { transform: translate(-2px, -1px) skewX(-3deg); clip-path: inset(60% 0 0 0); }
+    75%, 100% { transform: none; clip-path: none; }
+  }
+  @keyframes ks-note {
+    0%, 58% { color: inherit; text-shadow: none; }
+    62% { color: #f3b2a9; text-shadow: -1.5px 0 #ee6e60aa, 1.5px 0 #7dd3fc66; }
+    64% { text-shadow: 1px 0 #ee6e60aa, -1px 0 #7dd3fc66; }
+    66%, 84% { color: #f3b2a9; text-shadow: 0 0 14px #ee6e6066; }
+    92%, 100% { color: inherit; text-shadow: none; }
+  }
+
   @media (max-width: 600px) {
     :global(.cy-motion) .key-story {
       left: calc(50% + 60px);
