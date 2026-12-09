@@ -69,6 +69,9 @@ const C = isJa
         },
       ],
       example: "確認内容の例を見る",
+      hostsTitle: "組み込み先の例",
+      hostLive: { name: "CLUBS の Proof Gate", note: "振込と口座変更の確認で使われています", href: "https://clubs.place/proof-gate" },
+      hosts: ["会計・経理システム", "API ゲートウェイ", "AI エージェントのツール呼び出し", "社内の管理画面"],
       evidenceTitle: "AI 攻撃も食い止める",
       evidenceIntro:
         "7種類のAIで、データ持ち出しや送金など5つのシナリオを試しました。用意した実験環境で、実行前の確認がどう働くかを確かめています。",
@@ -323,6 +326,9 @@ const C = isJa
         },
       ],
       example: "Explore the example checks",
+      hostsTitle: "Where Cyber is built in",
+      hostLive: { name: "CLUBS Proof Gate", note: "In use for transfer and payee-change checks", href: "https://clubs.place/proof-gate" },
+      hosts: ["Accounting and finance systems", "API gateways", "AI agent tool calls", "Internal admin consoles"],
       evidenceTitle: "Blocking AI attacks",
       evidenceIntro:
         "Seven AI models attempted five scenarios, including data exfiltration and transfers. These experiments examine how the check works in a prepared test environment.",
@@ -654,6 +660,17 @@ const secureAttackCount = 0;
               </a>
             ))
           }
+        </div>
+        <div class="cy-hosts">
+          <p class="cy-hosts-title">{C.hostsTitle}</p>
+          <ul>
+            <li class="cy-host-live">
+              <a href={C.hostLive.href} target="_blank" rel="noopener">
+                <b>{C.hostLive.name}</b><span>{C.hostLive.note}</span><i aria-hidden="true">↗</i>
+              </a>
+            </li>
+            {C.hosts.map((host) => <li>{host}</li>)}
+          </ul>
         </div>
       </section>
 
@@ -1224,6 +1241,54 @@ const secureAttackCount = 0;
   .cy-signature span {
     display: block;
     margin-top: 2px;
+  }
+
+  .cy-hosts {
+    margin: 40px auto 0;
+    text-align: center;
+  }
+  .cy-hosts-title {
+    margin: 0 0 14px;
+    color: #929c85;
+    font: 500 12px/1 "Space Mono", monospace;
+    letter-spacing: 0.14em;
+  }
+  .cy-hosts ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cy-hosts li {
+    padding: 9px 16px;
+    border: 1px solid #3e4435;
+    border-radius: 999px;
+    color: #bac1af;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .cy-hosts li.cy-host-live {
+    padding: 0;
+    border-color: #ffffffb3;
+    background: linear-gradient(135deg, #fff, #e2e8f0 48%, #f8fafc 76%, #cbd5e1);
+  }
+  .cy-page .cy-hosts .cy-host-live a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 16px;
+    color: #1e293b;
+    text-decoration: none;
+  }
+  .cy-host-live b {
+    font-weight: 700;
+  }
+  .cy-host-live span {
+    color: #475569;
+    font-size: 13px;
   }
 
   .cy-page h1 {
