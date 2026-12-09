@@ -72,6 +72,7 @@ const C =
           "AIで文章や声をまねる、なりすましが巧妙化。盗まれたログイン情報が、正規の利用者になりすます手段になります。",
         keyLabel: "ログインの確認",
         keyNote: "盗まれた鍵でも、本人のふりで使われる",
+        story: ["盗まれた鍵", "ログイン ✓ 通過", "本人のふりで操作"],
         aiSource: "AIによるなりすまし：FBIの注意喚起",
         chartTitle: "ネット犯罪の申告被害額",
         chartUnit: "億米ドル",
@@ -90,6 +91,7 @@ const C =
           "AI makes impersonation through text and voice more convincing. Stolen login credentials can let an attacker act as a legitimate user.",
         keyLabel: "Login check",
         keyNote: "A stolen key can be used to impersonate its owner",
+        story: ["Stolen key", "Login ✓ passed", "Acts as the owner"],
         aiSource: "AI impersonation: FBI advisory",
         chartTitle: "Reported internet crime losses",
         chartUnit: "US$ billions",
@@ -226,6 +228,16 @@ const C =
             </g>
           </g>
         </svg>
+        <span class="key-ghost">
+          <svg viewBox="0 0 112 144" width="98" height="126" fill="none" focusable="false">
+            <g transform="translate(0 144) scale(1 -1)"><use href="#cy-key-profile" stroke="#ee6e60" stroke-width="2" stroke-dasharray="5 4"></use></g>
+          </svg>
+        </span>
+        <span class="key-story">
+          <i class="ks-stolen">{C.story[0]}</i>
+          <i class="ks-pass">{C.story[1]}</i>
+          <i class="ks-act">{C.story[2]}</i>
+        </span>
       </div>
       <strong>{C.keyLabel}</strong>
       <p>{C.keyNote}</p>
@@ -482,6 +494,113 @@ const C =
     color: #dce6cf;
     text-wrap: balance;
   }
+  /* 鍵の物語（2026-12-09）：鍵が写し取られ、ログインは通り、本人のふりで動く。動きの設定がある人だけ。 */
+  .key-stage {
+    position: relative;
+  }
+  .key-ghost,
+  .key-story {
+    display: none;
+  }
+  :global(.cy-motion) .key-ghost {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 120px;
+    margin: -77px 0 0 -60px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(.cy-motion) .key-ghost svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 0 10px #ee6e6066);
+  }
+  :global(.cy-motion) .key-story {
+    display: grid;
+    gap: 8px;
+    position: absolute;
+    left: calc(50% + 92px);
+    top: 50%;
+    transform: translateY(-50%);
+    justify-items: start;
+    pointer-events: none;
+  }
+  .key-story i {
+    font-style: normal;
+    font-size: 12.5px;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 999px;
+    opacity: 0;
+  }
+  .ks-stolen,
+  .ks-act {
+    color: #f3b2a9;
+    border: 1px solid #ee6e6080;
+    background: #2a1714;
+  }
+  .ks-pass {
+    color: #12140e;
+    background: #c5e987;
+  }
+  :global(.cy-motion) .problem.cy-revealed .key-shape {
+    animation: ks-owner 10s cubic-bezier(0.45, 0, 0.2, 1) 0.6s infinite;
+  }
+  :global(.cy-motion) .problem.cy-revealed .key-ghost {
+    animation: ks-ghost 10s cubic-bezier(0.45, 0, 0.2, 1) 0.6s infinite;
+  }
+  :global(.cy-motion) .problem.cy-revealed .ks-stolen {
+    animation: ks-chip-a 10s ease-out 0.6s infinite;
+  }
+  :global(.cy-motion) .problem.cy-revealed .ks-pass {
+    animation: ks-chip-b 10s ease-out 0.6s infinite;
+  }
+  :global(.cy-motion) .problem.cy-revealed .ks-act {
+    animation: ks-chip-c 10s ease-out 0.6s infinite;
+  }
+  @keyframes ks-owner {
+    0%, 6% { transform: translateX(0); filter: none; }
+    18%, 86% { transform: translateX(-80px); filter: brightness(0.75); }
+    96%, 100% { transform: translateX(0); filter: none; }
+  }
+  @keyframes ks-ghost {
+    0%, 8% { opacity: 0; transform: translateX(0); }
+    14% { opacity: 1; transform: translateX(-40px); }
+    26%, 84% { opacity: 1; transform: translateX(20px); }
+    94%, 100% { opacity: 0; transform: translateX(20px); }
+  }
+  @keyframes ks-chip-a {
+    0%, 24% { opacity: 0; transform: translateX(-8px); }
+    30%, 84% { opacity: 1; transform: none; }
+    92%, 100% { opacity: 0; }
+  }
+  @keyframes ks-chip-b {
+    0%, 38% { opacity: 0; transform: scale(0.85); }
+    44% { opacity: 1; transform: scale(1.06); }
+    48%, 84% { opacity: 1; transform: none; }
+    92%, 100% { opacity: 0; }
+  }
+  @keyframes ks-chip-c {
+    0%, 56% { opacity: 0; transform: translateX(-8px); box-shadow: none; }
+    62% { opacity: 1; transform: none; box-shadow: 0 0 0 0 #ee6e6099; }
+    72% { box-shadow: 0 0 0 10px #ee6e6000; }
+    62%, 84% { opacity: 1; transform: none; }
+    92%, 100% { opacity: 0; }
+  }
+  @media (max-width: 600px) {
+    :global(.cy-motion) .key-story {
+      left: calc(50% + 60px);
+    }
+    .key-story i {
+      font-size: 11.5px;
+      padding: 5px 8px;
+    }
+  }
+
   @media (max-width: 600px) {
     .problem {
       margin-top: 84px;
