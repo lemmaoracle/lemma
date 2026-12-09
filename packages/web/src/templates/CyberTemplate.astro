@@ -70,7 +70,7 @@ const C = isJa
       ],
       example: "確認内容の例を見る",
       hostsTitle: "組み込み先の例",
-      hostLive: { name: "CLUBS の Proof Gate", note: "振込と口座変更の確認で使われています", href: "https://clubs.place/proof-gate" },
+      hostLive: { name: "CLUBS", note: "振込・口座変更の確認" },
       hosts: ["会計・経理システム", "API ゲートウェイ", "AI エージェントのツール呼び出し", "社内の管理画面"],
       evidenceTitle: "AI 攻撃も食い止める",
       evidenceIntro:
@@ -278,7 +278,14 @@ const C = isJa
       ],
       closeTitle: "Cyber を導入する",
       closeIntro:
-        "業務の内容を伺い、確認する条件と、既存システムのどこに組み込むかを一緒に整理します。月末の振込や口座変更を画面から確かめるなら、CLUBS の Proof Gate がすぐに使えます。",
+        "業務の内容を伺い、確認する条件と、既存システムのどこに組み込むかを一緒に整理します。",
+      steps: [
+        { title: "いまの環境で試す", body: "試験用の環境で AI に攻撃させ、どの操作まで通るかを見ます。" },
+        { title: "置く場所を決める", body: "通ってしまった操作から、守るものと確認する条件を決めます。" },
+        { title: "組み込む", body: "その操作の実行の直前に、確認を入れます。" },
+        { title: "同じ攻撃で確かめる", body: "同じ攻撃をもう一度させて、止まることを確かめます。" },
+      ],
+      aside: { lead: "振込と口座変更の確認を画面から使うなら", name: "CLUBS の Proof Gate" },
       integrationNote:
         "確認を組み込んだ操作が保護の対象です。対象操作につながるすべての経路で確認し、承認の取り消し・期限切れ・同じ依頼の使い回しも防ぐ設計が必要です。",
       technicalTitle: "技術・組み込み情報",
@@ -327,7 +334,7 @@ const C = isJa
       ],
       example: "Explore the example checks",
       hostsTitle: "Where Cyber is built in",
-      hostLive: { name: "CLUBS Proof Gate", note: "In use for transfer and payee-change checks", href: "https://clubs.place/proof-gate" },
+      hostLive: { name: "CLUBS", note: "transfer and payee-change checks" },
       hosts: ["Accounting and finance systems", "API gateways", "AI agent tool calls", "Internal admin consoles"],
       evidenceTitle: "Blocking AI attacks",
       evidenceIntro:
@@ -562,6 +569,13 @@ const C = isJa
       closeTitle: "Get started with Cyber",
       closeIntro:
         "We will discuss your workflow, the conditions to check and where the check fits into your existing system.",
+      steps: [
+        { title: "Test your current setup", body: "Let AI attack a staging environment and see which actions get through." },
+        { title: "Choose where to check", body: "From the actions that got through, decide what to protect and which conditions to check." },
+        { title: "Build it in", body: "Add the check right before those actions run." },
+        { title: "Run the same attacks again", body: "Repeat the same attacks and confirm they are stopped." },
+      ],
+      aside: { lead: "For transfer and payee-change checks in a ready-made app:", name: "CLUBS Proof Gate" },
       integrationNote:
         "Protection applies to operations with the check in place. Every path to those operations needs the check, including controls for revoked approvals, expiry and reused requests.",
       technicalTitle: "Technical and integration details",
@@ -664,11 +678,7 @@ const secureAttackCount = 0;
         <div class="cy-hosts">
           <p class="cy-hosts-title">{C.hostsTitle}</p>
           <ul>
-            <li class="cy-host-live">
-              <a href={C.hostLive.href} target="_blank" rel="noopener">
-                <b>{C.hostLive.name}</b><span>{C.hostLive.note}</span><i aria-hidden="true">↗</i>
-              </a>
-            </li>
+            <li class="cy-host-live"><i aria-hidden="true"></i>{C.hostLive.name}<span>{C.hostLive.note}</span></li>
             {C.hosts.map((host) => <li>{host}</li>)}
           </ul>
         </div>
@@ -918,6 +928,15 @@ const secureAttackCount = 0;
         <h2 id="cy-close-title" class="cy-silver-text">{C.closeTitle}</h2>
         <p class="cy-signature"><b>Cyber</b> by <b>Lemma</b><span>{C.signature}</span></p>
         <p class="cy-section-intro">{C.closeIntro}</p>
+        <ol class="cy-steps">
+          {C.steps.map((step, index) => (
+            <li>
+              <span class="cy-step-no">0{index + 1}</span>
+              <b>{step.title}</b>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
         <p class="cy-note">{C.integrationNote}</p>
         <div class="cy-actions">
           <a
@@ -927,6 +946,10 @@ const secureAttackCount = 0;
             rel="noopener">{C.call} <span aria-hidden="true">↗</span></a
           >
         </div>
+        <p class="cy-aside">
+          {C.aside.lead}
+          <a href="https://clubs.place/proof-gate" target="_blank" rel="noopener">{C.aside.name} ↗</a>
+        </p>
         <details class="cy-details cy-technical">
           <summary>{C.technicalTitle}<span aria-hidden="true">+</span></summary>
           <div class="cy-details-body">
@@ -1271,24 +1294,75 @@ const secureAttackCount = 0;
     line-height: 1.4;
   }
   .cy-hosts li.cy-host-live {
-    padding: 0;
-    border-color: #ffffffb3;
-    background: linear-gradient(135deg, #fff, #e2e8f0 48%, #f8fafc 76%, #cbd5e1);
-  }
-  .cy-page .cy-hosts .cy-host-live a {
     display: inline-flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 9px 16px;
-    color: #1e293b;
-    text-decoration: none;
+    align-items: center;
+    gap: 8px;
+    color: #dbe2d0;
   }
-  .cy-host-live b {
-    font-weight: 700;
+  .cy-host-live i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #a8e010;
   }
   .cy-host-live span {
-    color: #475569;
+    color: #929c85;
+    font-size: 12.5px;
+  }
+  .cy-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 880px;
+    margin: 32px auto 8px;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+    text-align: left;
+  }
+  .cy-steps li {
+    padding: 18px 16px 18px;
+    border-top: 1px solid #3e4435;
+  }
+  .cy-steps li:first-child,
+  .cy-steps li:last-child {
+    border-top-color: #a8e010;
+  }
+  .cy-step-no {
+    display: block;
+    margin-bottom: 8px;
+    color: #a8e010;
+    font: 500 13px/1 "Space Mono", monospace;
+    letter-spacing: 0.1em;
+  }
+  .cy-steps b {
+    display: block;
+    margin-bottom: 6px;
+    color: #f4f7ef;
+    font-size: 16px;
+  }
+  .cy-steps p {
+    margin: 0;
+    color: #bac1af;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  @media (max-width: 760px) {
+    .cy-steps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .cy-aside {
+    margin: 18px 0 0;
+    text-align: center;
+    color: #929c85;
     font-size: 13px;
+  }
+  .cy-page .cy-aside a {
+    margin-left: 6px;
+    color: #bac1af;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .cy-page h1 {
