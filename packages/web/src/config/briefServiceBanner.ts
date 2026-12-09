@@ -9,20 +9,18 @@
  * 決めると事案と商品がずれる（旧 briefAttackCta の Brief→攻撃 LP 導線は
  * 90日でクリック0だった）。
  *
- * 主役は Lemma Cyber の早期アクセス（JA/EN 共通）。JA だけ、国内企業向けの
- * 「導入前の点検」（知見の提供と相談／攻撃シミュレーションによる点検／報告）を
- * 補足として添える。伴走の点検は国内のみ提供のため EN には出さない。
- *
- * 受け皿はどちらも Discovery フォーム（`plan` 隠しフィールド＝`cyber`）。
- * `ref` で「どの Brief のバナーの、どちらのボタンか」を分ける:
- *   brief_banner_<NNN>_early（早期アクセス）／brief_banner_<NNN>_review（点検）。
+ * 主役は Proof Gate（2026-12-09 本人：Proof Gate は CLUBS で公開済み。旧「Lemma Cyber の
+ * 早期アクセス」と「導入前の点検（攻撃シミュレーション）」はやめた——点検は Proof Gate の
+ * 判断 #12 で未決）。行き先は Lemma のソリューションページ「なりすまし対策」。そこから
+ * API で組み込むか、画面から使う（CLUBS のオプション Proof Gate）かを選んでもらう。
+ * `ref`／utm_content で「どの Brief のバナーか」を分ける: brief_banner_<NNN>。
  * 計測: 表示（50% 見えたら1回）を `brief_service_banner_view`、クリックを
  * `brief_service_banner_click`（cta_label で early/review）で GA4 へ。
  */
 import type { Locale } from "../i18n/translations";
 import { DISCOVERY_CALL_URL } from "./cta";
 
-export type ServiceBannerKey = "cyber-early-access";
+export type ServiceBannerKey = "proof-gate";
 
 interface ReviewCopy {
   readonly title: string;
@@ -41,28 +39,19 @@ interface BannerCopy {
 }
 
 const COPY: Readonly<Record<ServiceBannerKey, Readonly<Record<Locale, BannerCopy>>>> = {
-  "cyber-early-access": {
+  "proof-gate": {
     ja: {
-      eyebrow: "LEMMA CYBER · 早期アクセス",
+      eyebrow: "PROOF GATE · なりすまし対策",
       head: "後戻りできない操作を、\n確定の前に確かめる。",
-      body: "振込先や権限の変更など、後戻りできない操作の前に、その依頼が本物で、許された範囲のものかを確かめる仕組みを準備しています。早期アクセスの登録を受け付けています。",
-      button: "早期アクセスに登録する →",
+      body: "振込先や権限の変更など、後戻りできない操作の前に、その依頼が登録された本人から、任された範囲で出たものかを証明で確かめます。証明の無い依頼は、実行の直前で止まります。",
+      button: "なりすまし対策を見る →",
       prLabel: "PR",
-      review: {
-        title: "導入前の点検も、担当者がついてご相談いただけます（国内企業向け）",
-        steps: [
-          { t: "事案から、自社の論点へ", d: "Brief と AI セキュリティの知見をもとに、組織の業務で起こりうることを一緒に洗い出します" },
-          { t: "攻撃シミュレーションで点検", d: "実際の手口を模した試験で、止まる箇所と通ってしまう箇所を確かめます" },
-          { t: "報告と改善の提案", d: "見つかった穴と手当ての選択肢を、優先順位をつけてお渡しします" },
-        ],
-        link: "点検について相談する →",
-      },
     },
     en: {
-      eyebrow: "LEMMA CYBER · EARLY ACCESS",
+      eyebrow: "PROOF GATE · IMPERSONATION",
       head: "Check irreversible actions\nbefore they go through.",
-      body: "We are building a way to confirm, before a payout or permission change takes effect, that the request is genuine and within what was allowed. Early access is open.",
-      button: "Join early access →",
+      body: "Before a payout or permission change takes effect, Proof Gate checks with a proof that the request came from the registered person, within what they were allowed. Requests without a proof stop right before they run.",
+      button: "See how it works →",
       prLabel: "PR",
     },
   },
@@ -70,7 +59,7 @@ const COPY: Readonly<Record<ServiceBannerKey, Readonly<Record<Locale, BannerCopy
 
 /** 許可リスト。slug → バナー。ここに無い Brief には出さない。 */
 const BANNER_BY_SLUG: Readonly<Partial<Record<string, ServiceBannerKey>>> = {
-  "032-booking-payout-account-tampering": "cyber-early-access",
+  "032-booking-payout-account-tampering": "proof-gate",
 };
 
 export interface ServiceBanner extends BannerCopy {
@@ -79,16 +68,21 @@ export interface ServiceBanner extends BannerCopy {
   readonly reviewHref?: string;
 }
 
-function inquiryUrl(locale: Locale, briefNoPad: string, intent: "early" | "review"): string {
+/** ソリューションページ「なりすまし対策」（JA は /ja/solutions/impersonation/）。 */
+const IMPERSONATION_PATH: Readonly<Record<Locale, string>> = {
+  ja: "/ja/solutions/impersonation/",
+  en: "/solutions/impersonation/",
+};
+
+function solutionUrl(locale: Locale, ref: string, source: string, content?: string): string {
   const params = new URLSearchParams({
-    plan: "cyber",
-    ref: `brief_banner_${briefNoPad}_${intent}`,
-    utm_source: "brief_banner",
+    ref,
+    utm_source: source,
     utm_medium: "cta",
-    utm_campaign: intent === "early" ? "brief_to_cyber_early_access" : "brief_to_cyber_review",
-    utm_content: briefNoPad,
+    utm_campaign: "brief_to_proof_gate",
+    ...(content ? { utm_content: content } : {}),
   });
-  return `${DISCOVERY_CALL_URL[locale]}?${params}`;
+  return `${IMPERSONATION_PATH[locale]}?${params}`;
 }
 
 export function serviceBannerFor(
@@ -102,14 +96,14 @@ export function serviceBannerFor(
   return {
     key,
     ...copy,
-    href: inquiryUrl(locale, briefNoPad, "early"),
-    reviewHref: copy.review ? inquiryUrl(locale, briefNoPad, "review") : undefined,
+    href: solutionUrl(locale, `brief_banner_${briefNoPad}`, "brief_banner", briefNoPad),
+    reviewHref: undefined,
   };
 }
 
 /**
- * Brief 一覧の「点検」帯（2026-10-17）。JA は点検の相談、EN は Cyber の早期
- * アクセス（伴走の点検は国内のみのため）。`ref` は brief_index_<intent>。
+ * Brief 一覧の帯（2026-10-17）。JA は点検チェックの相談、EN は Proof Gate
+ * （2026-12-09：旧 Cyber の早期アクセスをやめ、なりすまし対策のページへ）。
  */
 export interface IndexBanner {
   readonly label: string;
@@ -120,15 +114,17 @@ export interface IndexBanner {
 }
 
 export function indexBannerFor(locale: Locale): IndexBanner {
-  const intent = locale === "ja" ? "review" : "early";
   const params = new URLSearchParams({
     plan: "cyber",
-    ref: `brief_index_${intent}`,
+    ref: "brief_index_review",
     utm_source: "brief_index",
     utm_medium: "cta",
-    utm_campaign: intent === "early" ? "brief_to_cyber_early_access" : "brief_to_cyber_review",
+    utm_campaign: "brief_to_cyber_review",
   });
-  const href = `${DISCOVERY_CALL_URL[locale]}?${params}`;
+  const href =
+    locale === "ja"
+      ? `${DISCOVERY_CALL_URL[locale]}?${params}`
+      : solutionUrl(locale, "brief_index", "brief_index");
   return locale === "ja"
     ? {
         label: "点検チェックの相談",
@@ -138,10 +134,10 @@ export function indexBannerFor(locale: Locale): IndexBanner {
         href,
       }
     : {
-        label: "Lemma Cyber · early access",
+        label: "Proof Gate · impersonation",
         head: "Check irreversible actions before they go through",
-        body: "We are building a way to confirm, before a payout or permission change takes effect, that the request is genuine and within what was allowed.",
-        button: "Join early access →",
+        body: "Before a payout or permission change takes effect, Proof Gate checks with a proof that the request came from the registered person, within what they were allowed.",
+        button: "See how it works →",
         href,
       };
 }
