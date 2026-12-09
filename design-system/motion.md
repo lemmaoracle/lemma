@@ -1,37 +1,39 @@
-# 動き
+# Motion
 
-動きは、状態が変わったことを伝えるときだけ使います。飾りのためには動かしません。
+English ・ [日本語](motion.ja.md)
 
-## 決まり
+Motion is used only to show that a state has changed. Nothing moves for decoration.
 
-- **ダッシュボードは、何かが起きたときだけ動く。** 押した、切り替えた、結果が出た、のどれかです。開いただけで動き続けるものは、稼働中の点だけです。
-- **サイトの絵は、ゆっくりくり返してよい。** 何を確かめるのかを見せる絵（WHY LEMMA など）は、1周 `dur-scene`（16秒）で、順に現れて、出そろってから長く止まります。速く回すと軽く見えます。
-- **ダッシュボードは短く。** 返事は `dur-fast`（120ms）、切り替えは `dur-base`（200ms）。長い動き（`dur-slow`・420ms）は、1画面で1つだけ。
-- **サイトはゆっくり、重く。** マーカーは `dur-marker`（1.1秒）、カードの持ち上がりは `dur-hover`（0.5秒）、緩急は `ease-slow`。
-- **跳ねない。** 大きくなってから戻る動き（行きすぎて戻る）は使いません。少し小さいところから、元の大きさへ静かに止まります。
-- **消えるときも、ふっと薄れる。** くり返しの切れ目で、パッと消しません。
-- **止まった結果を、揺らさない。** 「止まりました」は、色と印と言葉で伝えます。警告のように震わせると、故障に見えます。
-- **順番に意味があるときだけ、順に出す。** 経過の段は、実際に進む順に `dur-step`（110ms）ずつ点きます。カードの一覧を順に出す、といった飾りの時間差は使いません。
-- **動きを減らす設定を尊重する。** `prefers-reduced-motion: reduce` のときは、動きを止めて、結果をすぐに出します。光と色は残します。
+## Rules
 
-## 型
+- **The dashboard moves only when something happens.** A press, a switch, a result. The only thing that keeps moving on its own is the live dot.
+- **Site illustrations may loop slowly.** Illustrations that show what is being verified (WHY LEMMA and the like) run one cycle per `dur-scene` (16 seconds): parts appear in order, then hold for a long time. Fast loops look cheap.
+- **Keep the dashboard short.** Feedback is `dur-fast` (120ms), switches are `dur-base` (200ms). A long motion (`dur-slow`, 420ms) is allowed once per screen.
+- **The site is slow and weighty.** Markers take `dur-marker` (1.1s), card lift takes `dur-hover` (0.5s), eased with `ease-slow`.
+- **No bounce.** No overshoot-and-return. Start slightly small and settle quietly at full size.
+- **Fade out, too.** At the seam of a loop, things fade rather than vanish.
+- **Never shake a stopped result.** "Stopped" is told with color, mark and words. Shaking it like a warning looks like a malfunction.
+- **Stagger only when order means something.** Steps light up in their real order, `dur-step` (110ms) apart. No decorative stagger on card lists.
+- **Respect reduced motion.** With `prefers-reduced-motion: reduce`, stop the motion and show the result at once. Keep the glow and color.
 
-| 型 | 使いどころ | 長さ・緩急 |
+## Patterns
+
+| Pattern | Where | Duration and easing |
 | --- | --- | --- |
-| MotionRun | 実行してから結果が出るまで。段が順に点き、最後に結果の印が現れる | `dur-step` ずつ → `dur-slow`・`ease-out` |
-| MotionMarker | 見出しの黄緑のマーカーが、左から引かれる。サイトで、節が画面に入ったときに1回 | `dur-marker`・`ease-slow` |
-| MotionPulse | 稼働中の点の、ゆっくりした明滅 | `dur-pulse`・`ease-linear` |
-| MotionLift | カードにマウスを乗せると 4px 持ち上がり、影が深くなる。ボタンは押すと沈む | `dur-hover`・`ease-slow` ／ `dur-fast` |
-| MotionScene | サイトの絵が、順に現れて止まる。くり返す | `dur-scene`・`ease-slow` |
+| MotionRun | From run to result: steps light up in order, then the result mark appears | `dur-step` each → `dur-slow`, `ease-out` |
+| MotionMarker | The lime heading marker draws in from the left, once, as a site section enters the screen | `dur-marker`, `ease-slow` |
+| MotionPulse | The slow pulse of the live dot | `dur-pulse`, `ease-linear` |
+| MotionLift | A card lifts 4px on hover with a deeper shadow; a button sinks when pressed | `dur-hover`, `ease-slow` / `dur-fast` |
+| MotionScene | A site illustration appears in order and holds, looping | `dur-scene`, `ease-slow` |
 
-## 製品のページの例外
+## Product page exception
 
-Cyber の製品のページは、銀の光・節の浮かび上がり・カードの時間差を使ってよい（README の「組み込み製品（Cyber）」）。下の「やらないこと」のうち、数え上げ・震え・点滅する赤は、Cyber でもやりません。
+The Cyber product page may use silver light, sections rising in, and staggered cards (see "Embedded product (Cyber)" in the README). Counting up, shaking and blinking red, listed below, are not done on Cyber either.
 
-## やらないこと
+## Never
 
-- 画面を開いたときに、全体をふわっと出す
-- 数字を 0 から数え上げる（証明の数は、はじめから正しい値で出します）
-- 視差、背景が動き続ける光、流れるグラデーション
-- 跳ねて出る印、ずれた色の面が出る動き
-- 止まった結果の震え、点滅する赤
+- Fading the whole screen in when it opens
+- Counting numbers up from 0 (proof counts show the correct value from the start)
+- Parallax, light that keeps moving in the background, flowing gradients
+- Marks that bounce in, offset color blocks sliding out
+- Shaking a stopped result, blinking red

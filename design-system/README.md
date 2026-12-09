@@ -1,110 +1,121 @@
-# Lemma
+# Lemma Design System
 
-データを渡さずに、「本物か」「条件を満たすか」を確かめる。Lemma のダッシュボードとドキュメントの見た目と言葉の決まりです。サイト（トップ・比較ページ・子ページ）とダッシュボードの見本を突き合わせて決めた版です（2026年12月4日）。色とフォントはサイトから、色の使い方はダッシュボードから取りました。
+English ・ [日本語](README.ja.md)
 
-## 考え方
+Verify that something is genuine, or that it meets a condition, without handing over the data. These are the visual and writing rules for Lemma's site, dashboard and documentation. They were settled by comparing the site (top page, comparison pages, product pages) with the dashboard mockups (December 4, 2026; confirmed December 10). Colors and fonts come from the site; how color is used comes from the dashboard.
 
-- **状態と操作が主役。** ダッシュボードは読むものでなく、入力して実行し、結果を見る場所です。説明の文は1行にとどめ、長い説明はドキュメントへ送ります。
-- **押すところは墨。** 明るい地の上では、ボタンは `ink` の地に白い字、矢印や印だけ黄緑です。墨の面の上では、ボタンを黄緑の地に墨の字にします（墨のボタンは見えないため）。
-- **黄緑は面・マーカー・印で使う。** 面（帯や節の地）、マーカー（見出しと番号の下線）、印（通った・稼働中・オン）。薄い面には `lime-tint`。
-- **光は意味のあるところだけ。** 光るのは、稼働中の点、いま入力している欄、実行ボタン、結果の印です。飾りのために光らせません。
-- **濃い面は、意味のある場面だけ。** `panel` は、証明の結果・コード・証明の数・名前の細い帯と、製品のページ（子ページ）のヒーローに使います。入口のページ（トップ）のヒーローは明るい地です。入口は明るく、売るページは強く、と使い分けます。
-- **黄緑の面は平らに。** `lime` の面には、光もグラデーションも重ねません。上の字は `ink` です。光の色は黄緑だけで、ほかの色の光は足しません。
-- **面は平らに塗り分ける。** ぼかした光で地を染めません。黄緑・灰・白の面を、平らな色で分けます。光が残るのは、結果の印・実行ボタン・状態の点と、墨の面の上で製品の絵を見せるところ（1画面に1か所）だけです。
-- **立体と太い枠は使わない。** ずらした色の面（斜め下に色を出す形）と、太い墨の枠は使いません。漫画の枠線のように見えます。浮かせるのは、細い線（`hair`）とやわらかい影（`lift`）だけです。
+- `tokens.json` is the source of truth for values (the same values as the `.topx` variables in the site's `top-v47.css`). After editing it, regenerate `tokens.css` with `python3 design-system/make-tokens-css.py`.
+- How the site uses buttons, external banners and labels is written in `DESIGN.md` at the repository root.
+- Component previews (`components/*/preview.html`) open directly in a browser.
+- Motion rules are in [motion.md](motion.md).
 
-## 色
+## Principles
 
-| 役割 | トークン | 使いどころ |
+- **State and action come first.** The dashboard is a place to enter, run and see a result, not a place to read. Keep explanations to one line and send longer ones to the docs.
+- **What you press is ink.** On light surfaces, buttons are white text on `ink`, with only arrows and marks in lime. On ink surfaces, buttons turn to ink text on lime (an ink button would disappear).
+- **Lime is for fills, markers and marks.** Fills (bands, section grounds), markers (underlines on headings and numbers), and marks (passed, live, on). Use `lime-tint` for light fills.
+- **Glow only where it means something.** The live dot, the field being edited, the run button and the result mark glow. Nothing glows for decoration.
+- **Dark surfaces only where they mean something.** `panel` is for proof results, code, proof counts, thin name bands, and the hero of product pages. The top page hero stays light: the entrance is light, the product pages are strong.
+- **Lime fills stay flat.** No glow or gradient on `lime`; text on it is `ink`. Lime is the only glow color.
+- **Divide surfaces with flat color.** No blurred light washing over the background. Lime, gray and white surfaces are separated by flat color. Glow remains only on result marks, the run button, status dots, and one product illustration per screen on an ink surface.
+- **No 3D offsets or heavy borders.** No offset color blocks and no thick ink outlines; they read as comic panels. Lift things only with a hairline (`hair`) and a soft shadow (`lift`).
+
+## Color
+
+| Role | Tokens | Where |
 | --- | --- | --- |
-| 地 | `surface` `surface-raised` `surface-side` | ページ、カード、サイドバー |
-| 字 | `text` `text-soft` `text-muted` | 本文、説明、ラベル |
-| Lemma の色 | `lime` | 通った・稼働中・オン・はじめにの帯 |
-| 止まった | `stop` | 状態だけ。飾りに使わない |
-| 濃い面 | `panel` `on-panel` | 結果、コード |
+| Ground | `surface` `surface-raised` `surface-side` | Page, cards, sidebar |
+| Text | `text` `text-soft` `text-muted` | Body, descriptions, labels |
+| Lemma color | `lime` | Passed, live, on, the getting-started band |
+| Stopped | `stop` | State only, never decoration |
+| Dark surface | `panel` `on-panel` | Results, code |
 
-- 通った・止まったは、色だけで伝えません。「通りました／止まりました」の言葉と、✓・✕ の印を必ず添えます。
-- `text-faint` は白の上で読みにくいので、プレースホルダーと記号だけに使います。
-- 明るい地の上で、黄緑を字の色にしません（読めないため）。強調は、墨の字に黄緑のマーカーです。
+- Never signal passed or stopped by color alone. Always add the words ("Passed" / "Stopped") and a ✓ or ✕.
+- `text-faint` is hard to read on white; use it only for placeholders and symbols.
+- Never use lime as a text color on light surfaces (it can't be read). For emphasis, use ink text with a lime marker.
 
-## ロゴ
+## Logo
 
-正式なワードマークとマークを「Logos」に入れています。文字で組み直さず、ファイルを使います。色は墨か白の1色で、黄緑では塗りません。
+Use the official wordmark and mark files (locations in `assets/Logos/README.md`). Never rebuild them from type. One color only: ink or white, never lime.
 
-## 文字
+## Type
 
-- 見出しは `display`（Space Grotesk と Noto Sans JP）、太さ 700。
-- 本文は `sans`（Noto Sans JP）。
-- 指紋、ID、金額、API の名前、時刻は `mono`（Space Mono）。入力欄の値も `mono` です。
-- パネルの小見出しと表の見出しは `caption`（mono・11px・字間を広く）。
+- Headings use `display` (Space Grotesk with Noto Sans JP), weight 700.
+- Body uses `sans` (Noto Sans JP).
+- Fingerprints, IDs, amounts, API names and times use `mono` (Space Mono), as do input values.
+- Panel subheadings and table headers use `caption` (mono, 11px, wide tracking).
 
-## 言葉
+## Writing
 
-- 言い切らない：「防げる」「漏れない」「安全です」「逆算できない」とは書きません。「届いていない」「この画面には出ません」のように、起きていることを書きます。
-- 結果は2語：「通りました」「止まりました」（照合は「一致しました」）。その下に `valid: true` と理由を1行。
-- ボタンは、起きることをそのまま：「実行」「照合する」「キーを作る」。
-- 「確かめる側に届いた」と「届いていない」を、いつも対で見せます。届いていない値は ●●●● で伏せます。
-- 環境は「Sandbox」と「本番環境」。Sandbox は「テスト用の環境です。」と添えます。
-- 他社の名前は書きません。「信頼インフラ」「AI の信頼基盤」は使いません。
-- 見本の数字には「仮」と添えます。
+- **Say what happens.** Rather than words that promise an outcome, describe what actually happens: "not received", "not shown on this screen".
+- Results are two words: "Passed", "Stopped" ("Matched" for a match). Below them, `valid: true` and a one-line reason.
+- Buttons say what will happen: "Run", "Match", "Create key".
+- Always show "reached the verifier" and "not received" as a pair. Mask values that were not received as ●●●●.
+- Environments are "Sandbox" and "Production". Sandbox carries the note "A test environment."
+- Describe Lemma as "the foundation for proving information is authentic". When comparing with other measures, name the kind of measure, not a product.
+- Mark sample numbers as provisional.
 
-## 部品
+## Components
 
-入力から結果までの流れに沿って並べています。
+Ordered along the flow from input to result.
 
-- **Button**：主ボタンは `ink`。実行のボタンだけ、黄緑の印と光が付きます。
-- **Field**：ラベルと入力欄。値は mono。入力中はライムの輪。
-- **Toggle**・**Chip**・**StatusDot**：オンと稼働中はライム。
-- **Verdict**：結果の印と一言。
-- **ResultPanel**：濃い面。経過と、届いた／届いていないの2箱。
-- **ApiChain**：使う API を順に並べた札。
-- **Onboarding**：はじめての人にだけ出す、ライムの帯。
-- **NavItem**：サイドバーの行。
+- **Button**: the primary button is `ink`. Only the run button gets a lime mark and glow.
+- **Field**: label and input. Values in mono. A lime ring while editing.
+- **Toggle**, **Chip**, **StatusDot**: on and live are lime.
+- **Verdict**: the result mark and its words.
+- **ResultPanel**: a dark surface with the steps and two boxes, received / not received.
+- **ApiChain**: tags listing the APIs used, in order.
+- **Onboarding**: a lime band shown only to first-time users.
+- **NavItem**: a sidebar row.
+- **SolutionCard**: the solution card on the site.
+- **MotionRun**, **MotionMarker**, **MotionPulse**, **MotionLift**, **MotionScene**: motion patterns ([motion.md](motion.md)).
 
-## 角丸
+Component guidelines (`components/*/README.md`) and the token usage notes in `tokens.json` are in Japanese for now.
 
-カードとパネルは 12px、入力欄とボタンは 8px、札は丸。サイトのシャープさと、アプリの押しやすさのあいだを取っています。
+## Radius
 
-## サイトとダッシュボード
+Cards and panels 12px, inputs and buttons 8px, tags fully round: between the sharpness of the site and the tap-friendliness of an app. Site buttons alone are 4px (`radius-xs`).
 
-色・フォント・ロゴ・言葉は共通です。違うのは次の点です。
+## Site and dashboard
 
-| | サイト | ダッシュボード |
+Color, fonts, logo and writing are shared. The differences:
+
+| | Site | Dashboard |
 | --- | --- | --- |
-| 黄緑の面 | 事例の帯、「いますぐ試せます」、締めの帯 | はじめにの帯、ログインの左の面 |
-| 見出しのマーカー | 使う（節ごとに1か所） | 使わない |
-| 絵の動き | ゆっくり・くり返す（`dur-scene`） | 無い |
-| 押したあとの動き | カードの持ち上がり（`dur-hover`） | 結果が出る（`dur-slow`） |
-| 角丸 | カード 12px、ボタン 4px（`radius-xs`） | カード 12px、ボタン 8px |
-| 製品のページのヒーロー | 墨の面に白い字、絵の後ろに黄緑の光 | ― |
+| Lime fills | Case-study band, "Try it now", closing band | Getting-started band, left side of sign-in |
+| Heading marker | Yes (once per section) | No |
+| Illustration motion | Slow, looping (`dur-scene`) | None |
+| Motion after a press | Card lift (`dur-hover`) | Result appears (`dur-slow`) |
+| Radius | Cards 12px, buttons 4px (`radius-xs`) | Cards 12px, buttons 8px |
+| Product page hero | White text on ink, lime glow behind the illustration | — |
 
-## 組み込み製品（Cyber）
+## Embedded product (Cyber)
 
-Cyber は、導入先のシステムに組み込んで使う Lemma の製品です。製品のページ（`/cyber`）は、Lemma の中で別のトーンを持ちます。名前と言葉の決まりは Lemma と同じで、見た目と動きだけが違います。
+Cyber is a Lemma product embedded in the customer's own systems. Its product page (`/cyber`) carries its own tone within Lemma. Writing rules are the same as Lemma's; only the look and motion differ.
 
-- **白黒と銀。** 地は墨と白、強調は銀（光の帯が文字や板の上を流れる）。黄緑は、主ボタン・選んでいるタブ・導入の最後の段・稼働中の点だけに使います。
-- **名前は大きく「Cyber」、添えるのは「by Lemma」。** 「Lemma の組み込み製品」とは書きません。Lemma のロゴは添え書きの大きさにとどめます。
-- **ほかの製品への案内は小さく。** 画面から使う方への CLUBS の Proof Gate は、締めの下に1行で案内します（大きなバナーにしない）。
+- **Black, white and silver.** Ink and white grounds, with silver for emphasis (a band of light passing over type and plates). Lime is used only for the primary button, the selected tab, the last step of adoption, and live dots.
+- **The name is a large "Cyber", with "by Lemma" beside it.** Keep the Lemma logo at byline size.
+- **Point to other products with one line below the closing section.**
 
-Cyber の製品のページで、Lemma の動きの決まりより強くしてよいこと：
+On the Cyber product page, motion may go further than Lemma's rules:
 
-- 銀の光が、見出し・銀の板・主ボタンの上を流れる（見出しはゆっくりくり返す。板とボタンは1回か、乗せたとき）
-- 節が画面に入ったときに浮かび上がる。カードは順に時間差で出る
-- 攻撃の場面（盗まれた鍵）は、危うさを赤い光で見せる。光はふっと強まり、ふっと引く
+- Silver light passes over the heading, silver plates and the primary button (slowly looping on the heading; once, or on hover, on plates and buttons)
+- Sections rise in as they enter the screen; cards appear one after another
+- The attack scene shows danger with a red glow that fades in and out
 
-Cyber でも守ること：
+Still kept on Cyber:
 
-- 数字を 0 から数え上げない。結果ははじめから正しい値で出す
-- 揺らさない・点滅させない。止まった結果も、攻撃の場面も、震わせない
-- `prefers-reduced-motion: reduce` では動きを止めて、全部を最初から見せる
+- Never count numbers up from 0; show the correct value from the start
+- Nothing shakes or blinks: not stopped results, not the attack scene
+- With `prefers-reduced-motion: reduce`, stop the motion and show everything from the start
 
-## 入口
+## Entry
 
-開発者は、サイトの「いますぐ試せます」から、Seal の証明でログインして入ります。このログインが最初の証明です。自分で作らない方は CLUBS へ案内します。
+Developers enter from "Try it now" on the site and sign in with a Seal proof. That sign-in is their first proof. People who would rather not build it themselves are pointed to CLUBS.
 
-## まだ無いもの
+## Not yet
 
-- 暗い表示（ダークテーマ）はまだありません。
-- 部品はまだ見本（HTML と CSS）で、コードの部品にはなっていません。
-- スマホの幅の決まりは未着手です。
-- サイトの部品は、ソリューションのカードだけ入っています。ヒーロー、比較の表、締めの帯、「いますぐ試せます」の2本立ては、まだです。
+- No dark theme yet.
+- Components are previews (HTML and CSS), not code components yet.
+- No rules for mobile widths yet.
+- Of the site's parts, only the solution card is here. The hero, comparison table, closing band and the two-way "Try it now" are still to come.
