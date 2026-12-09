@@ -20,3 +20,5 @@
 .sealx.cyberx .limits h4{margin:0;font-size:16px}
 .sealx.cyberx .src{font-size:13px;color:var(--muted)}
 .sealx.cyberx .src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.sealx.cyberx .ba .cbody > p{margin:0 0 20px}
+.sealx.cyberx .ba .cbody > p:last-child{margin-bottom:0}
