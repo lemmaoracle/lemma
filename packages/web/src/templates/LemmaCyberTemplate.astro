@@ -1,0 +1,48 @@
+---
+/**
+ * /ja/cyber/ — Lemma Cyber 製品ページ（下書き・本人 2026-12-09）。
+ *
+ * Cyber は Lemma の「製品」（Seal・Trust402 と並ぶ）で、御社のシステムと AI エージェントに
+ * 実行直前の確認を組み込む側。送金指示・口座変更を画面から使うのは CLUBS の Proof Gate
+ * （同じものに2つの名前を付けない・判断 #4 #19 の改訂の案）。中身は Aggre の LP
+ * （lemma #973・#1114）の材料を実態に合わせて組み直したもの：公開の攻撃実験
+ * （example-cyber-attack の README）・エージェント操作ゲートの社内試験の記録・守れないこと。
+ *
+ * 見た目は Seal v4 と同じ fragment＋scoped CSS（.sealx）に、表と札だけ cyber.css で足す。
+ * 公開の判断（Aggre・本人）が済むまで noindex・ナビとフッターにも出さない。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import HubSpotDrawer from "../components/HubSpotDrawer.astro";
+import bodyJa from "../config/cyber.ja.html?raw";
+import "../styles/seal-v4.css";
+import "../styles/cyber.css";
+
+export interface LemmaCyberTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+
+const { locale, t, base } = Astro.props as LemmaCyberTemplateProps;
+
+const metaTitle = "Lemma Cyber — 実行の直前に、証明を求める | Lemma";
+const metaDescription =
+  "送金、口座や権限の変更、AI エージェントの操作。処理を実行する直前に、依頼に結び付いた証明を検証し、通ったものだけを進めます。御社のシステムと AI エージェントに組み込む、Lemma の製品です。";
+---
+
+<Layout
+  locale={locale}
+  title={metaTitle}
+  description={metaDescription}
+  metaType="page"
+  pagePath="/cyber/"
+  noindex
+>
+  <Navigation locale={locale} t={t.nav} base={base} />
+  <HubSpotDrawer />
+  <main class="sealx cyberx" set:html={bodyJa} />
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>

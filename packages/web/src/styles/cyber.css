@@ -1,0 +1,22 @@
+/* Lemma Cyber（下書き・2026-12-09）— Seal v4（.sealx）に足す分だけ。 */
+.sealx.cyberx .tbl-wrap{overflow-x:auto;margin:18px 0 10px}
+.sealx.cyberx table.res{width:100%;min-width:560px;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.6}
+.sealx.cyberx table.res th,.sealx.cyberx table.res td{padding:11px 14px;border-bottom:1px solid var(--dline);text-align:left;vertical-align:top}
+.sealx.cyberx table.res thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400;background:var(--lite-2)}
+.sealx.cyberx .bad{color:var(--err);font-weight:600}
+.sealx.cyberx .good{color:var(--ok-light);font-weight:600}
+.sealx.cyberx .gates{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
+@media(min-width:860px){.sealx.cyberx .gates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sealx.cyberx .gates .cbody{padding:20px 22px}
+.sealx.cyberx .gates h4{margin:6px 0 6px;font-family:var(--serif);font-size:19px;line-height:1.5}
+.sealx.cyberx .gates p{margin:0 0 8px;font-size:14.5px;line-height:1.8;color:var(--tx-soft)}
+.sealx.cyberx .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.sealx.cyberx .tag.on{border-color:transparent;background:rgba(168,224,16,.22);color:var(--ok-light)}
+.sealx.cyberx .gates a{font-size:14px;color:var(--ok-light);text-decoration:underline;text-underline-offset:3px}
+.sealx.cyberx .limits{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+@media(min-width:760px){.sealx.cyberx .limits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sealx.cyberx .limits ul{margin:8px 0 0;padding-left:1.2em;font-size:14.5px;line-height:1.85}
+.sealx.cyberx .limits .cbody{padding:20px 22px}
+.sealx.cyberx .limits h4{margin:0;font-size:16px}
+.sealx.cyberx .src{font-size:13px;color:var(--muted)}
+.sealx.cyberx .src a{color:inherit;text-decoration:underline;text-underline-offset:3px}

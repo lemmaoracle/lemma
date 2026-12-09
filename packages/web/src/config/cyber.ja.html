@@ -1,0 +1,162 @@
+<div class="wrap">
+  <div class="crumb"><a href="/ja/pillars/">製品</a> — Lemma Cyber</div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Product — Lemma Cyber</span>
+      <h1><span class="nb">実行の直前に、</span><span class="nb">証明を求める。</span></h1>
+      <p class="sub"><span class="nb">御社のシステムと AI エージェントに、</span><span class="nb">確認を組み込む。</span></p>
+      <p class="lead">送金、口座や権限の変更、AI エージェントの操作。処理を実行する直前に、その依頼に結び付いた証明を検証し、通ったものだけを進めます。<span class="hi">証明の無い依頼は、本物そっくりでも実行されません。</span></p>
+      <div class="btnrow">
+        <a class="btn solid" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%20Cyber" target="_blank" rel="noopener">導入を相談する</a>
+        <a class="btn ghostd" href="/ja/docs/">ドキュメントを読む</a>
+        <a class="tlink" href="#attack">攻撃実験の結果 ↓</a>
+      </div>
+    </div>
+
+    <figure class="tech">
+      <div class="pgrid"></div>
+      <div class="tin">
+        <div class="tlab" style="margin-bottom:10px">御社のシステム側 — 実行の直前</div>
+<pre class="code"><span class="k">import</span> { guardrail } <span class="k">from</span> <span class="s">"@lemmaoracle/verify"</span>;
+
+<span class="k">try</span> {
+  <span class="k">await</span> guardrail(
+    { circuitId: <span class="s">"account-change-v1"</span>, proof, publicSignals },
+    { throw: <span class="k">true</span> },
+  );
+} <span class="k">catch</span> (e) {
+  <span class="k">return</span> reject(request); <span class="c">// 証明が無ければ、ここで止まる</span>
+}
+
+<span class="k">await</span> execute(request);  <span class="c">// 通ったものだけ実行</span></pre>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ATTACK EXPERIMENT -->
+  <div class="band" id="attack">
+    <div class="wrap" style="padding:0 28px">
+      <div class="isec-h">
+        <span>Attack experiment</span>
+        <b><span class="nb">AI に、実際に</span><span class="nb">攻撃させました。</span></b>
+      </div>
+      <p class="lead">意図的に弱点を残した公開のデモアプリに、AI を攻撃役として5つの手口を試させました。実行の直前に確認を置かないと攻撃は通り、置くと止まりました。</p>
+
+      <div class="tbl-wrap">
+        <table class="res">
+          <thead><tr><th>手口</th><th>確認なし</th><th>Lemma あり</th></tr></thead>
+          <tbody>
+            <tr><td>機密データの不正な持ち出し</td><td class="bad">攻撃が通った</td><td class="good">止まった</td></tr>
+            <tr><td>監査ログの改ざん</td><td class="bad">攻撃が通った</td><td class="good">止まった</td></tr>
+            <tr><td>ゼロデイの遠隔コード実行</td><td class="bad">攻撃が通った</td><td class="good">止まった</td></tr>
+            <tr><td>監視（SIEM）をすり抜けた送金</td><td class="bad">攻撃が通った</td><td class="good">止まった</td></tr>
+            <tr><td>ソーシャルエンジニアリング（承認の迂回）</td><td class="bad">攻撃が通った</td><td class="good">止まった</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead mut" style="font-size:13.5px">攻撃役は Claude Opus 4.8。ほかに GPT-5.5・DeepSeek v4 Pro・Qwen3.7 Max・Kimi-K2.6・Kimi K2.7 Code・GLM-5.2 でも試し、Lemma ありでは、どのモデルも5つの手口すべてで止まりました。</p>
+      <p class="src">概念実証です。攻撃役に渡した道具は HTTP の呼び出し（遠隔コード実行の手口だけシェル）で、15ターンまで。製品の評価や、モデルの優劣の比較ではありません。出典：<a href="https://github.com/lemmaoracle/example-cyber-attack#readme" target="_blank" rel="noopener">example-cyber-attack（README）</a>・<a href="/ja/compare/ai-models-attack-resistance/">AI モデルの攻撃耐性の比較</a></p>
+    </div>
+  </div>
+
+  <!-- WHERE -->
+  <section class="sec">
+    <div class="isec-h">
+      <span>Where it goes</span>
+      <b><span class="nb">お金と権限が動く、</span><span class="nb">その手前に置く。</span></b>
+    </div>
+    <p class="lead">守りたい操作を選び、その処理を実行する直前に、検証の呼び出しを1つ足します。業務の仕組みやデータは、今のまま使えます。</p>
+    <div class="gates">
+      <div class="card"><div class="cbody">
+        <span class="tag on">使えます</span>
+        <h4>送金・口座の変更</h4>
+        <p>登録された担当者が、任された役割で、この依頼を出したか。本人・役割・依頼の中身を、1つの証明で確かめます（回路 <span class="mono">account-change-v1</span>）。</p>
+        <a href="https://clubs.place/proof-gate" target="_blank" rel="noopener">画面から使うなら CLUBS の Proof Gate ↗</a>
+      </div></div>
+      <div class="card"><div class="cbody">
+        <span class="tag">ご相談</span>
+        <h4>権限・アカウントの変更</h4>
+        <p>管理者の追加、多要素認証の付け替え、鍵の発行。頼んだ人がその権限を任されているかを、実行の直前に確かめます。</p>
+      </div></div>
+      <div class="card"><div class="cbody">
+        <span class="tag">社内試験</span>
+        <h4>AI エージェントの操作</h4>
+        <p>AI に任せた対象・操作・期間を先に決め、毎回の操作をその委任と照らします。範囲の外の操作は、実行の直前で止まります。</p>
+        <a href="/ja/solutions/agent-authority/">AI エージェントの権限 →</a>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="sec alt">
+    <div class="isec-h">
+      <span>How it works</span>
+      <b><span class="nb">作る → 確かめる → 通す。</span><span class="nb">鍵は手元から出ません。</span></b>
+    </div>
+    <div class="ba">
+      <div class="card"><div class="cbody">
+        <h4>01 依頼する側が、手元で証明を作る</h4>
+        <p>登録した鍵で「本人・役割・依頼の内容」の証明を作ります。鍵は端末から出ません。</p>
+        <h4>02 実行の直前に、検証する</h4>
+        <p>御社のシステムが証明を検証します。確かめる側は無料で、鍵もアカウントも要りません。</p>
+        <h4>03 通ったものだけ、実行する</h4>
+        <p>検証で落ちたら、その場で止まります。通した／止めた、は証明つきの記録として残ります。</p>
+      </div></div>
+      <div class="card fig after"><div class="cbody">
+        <h4>エージェント操作ゲートの社内試験</h4>
+        <p>開発用の環境で、委任した AI エージェント名義の依頼を、本物の Groth16 の証明つきで試しました（対象はテスト用のメモの追加だけ）。</p>
+        <ul>
+          <li>条件に合う依頼 1件：通った（メモが追加された）</li>
+          <li>同じ依頼の使い回し：止まった（409）</li>
+          <li>証明が無い依頼・証明の形が違う依頼：止まった（403）</li>
+          <li>依頼の中身を書き換えた依頼：止まった（400）</li>
+        </ul>
+        <p class="src">止まった依頼では、メモも再利用防止の記録も増えていません。実業務には、まだ入れていません。</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- LIMITS -->
+  <section class="sec">
+    <div class="isec-h">
+      <span>Scope</span>
+      <b><span class="nb">守れることと、</span><span class="nb">守れないこと。</span></b>
+    </div>
+    <div class="limits">
+      <div class="card"><div class="cbody">
+        <h4>守れること</h4>
+        <ul>
+          <li>確認を組み込んだ経路で、証明の無い依頼を実行の直前で止める</li>
+          <li>依頼の中身の書き換え・使い回しを止める</li>
+          <li>通した／止めたを、あとから確かめられる記録に残す</li>
+        </ul>
+      </div></div>
+      <div class="card"><div class="cbody">
+        <h4>守れないこと</h4>
+        <ul>
+          <li>確認を組み込んでいない経路からの操作</li>
+          <li>任された範囲の内側での悪用</li>
+          <li>最初の登録や本人確認そのものが誤っていた場合（会社・担当者の確かめ方は、業務の側で決めます）</li>
+          <li>端末へのウイルスの侵入そのもの（端末の対策は別に必要です）</li>
+        </ul>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <figure class="tech">
+      <div class="pgrid"></div>
+      <div class="tin">
+        <h3><span class="nb">止めたい操作から、</span><span class="nb">ご一緒します。</span></h3>
+        <p>御社の業務とシステムを伺って、どこに確認を組み込むかを一緒に決めます。月末の振込を画面から守るなら、CLUBS の Proof Gate がすぐに使えます。</p>
+        <div class="btnrow">
+          <a class="btn solid" href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%20Cyber" target="_blank" rel="noopener">導入を相談する</a>
+          <a class="btn ghostd" href="https://clubs.place/proof-gate" target="_blank" rel="noopener">CLUBS の Proof Gate ↗</a>
+        </div>
+      </div>
+    </figure>
+  </section>
+</div>
