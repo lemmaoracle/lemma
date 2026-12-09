@@ -35,7 +35,9 @@ const C = isJa
   ? {
       title: "Cyber — なりすましも、改ざんも。不正な操作を止める。｜Lemma",
       description:
-        "なりすましや依頼内容の改ざんによる不正な操作を、実行の直前で止める。顧客データの取得や送金の前に、依頼元・対象・条件を照合する Cyber の仕組みと公開実験を紹介します。",
+        "なりすましや依頼内容の改ざんによる不正な操作を、実行の直前で止める。顧客データの取得や送金の前に、依頼元・対象・条件を照合する Cyber（Lemma の組み込み製品）と、公開実験の結果を紹介します。",
+      kicker: "Lemma の組み込み製品",
+      signature: "情報の真正性を証明する基盤",
       headline: ["なりすましも、改ざんも。", "不正な操作を止める。"],
       intro:
         "顧客データの取得や送金に、依頼元・対象・条件の確認を組み込む。条件に合わない操作を、実行の直前で止めます。",
@@ -288,6 +290,8 @@ const C = isJa
       title: "Cyber — Stop unauthorized actions before execution. | Lemma",
       description:
         "Stop unauthorized actions caused by impersonation or altered requests at the execution gate. See how Cyber checks the requester, target and conditions before protected data access or transfers.",
+      kicker: "A Lemma product, built into your systems",
+      signature: "The foundation for proving information is authentic",
       headline: ["Impersonation. Tampering.", "Stop unauthorized actions."],
       intro:
         "Add requester, target and condition checks to customer data access and transfers. Stop actions that do not match before they execute.",
@@ -596,6 +600,7 @@ const secureAttackCount = 0;
       <section class="cy-hero" aria-labelledby="cy-title">
         <CyberHeroCard />
         <div class="cy-hero-copy">
+          <p class="cy-kicker"><span>LEMMA</span>{C.kicker}</p>
           <h1 id="cy-title">Cyber</h1>
           <p class="cy-claim">{C.headline.map((line) => <span>{line}</span>)}</p>
           <p class="cy-intro">{C.intro}</p>
@@ -896,6 +901,7 @@ const secureAttackCount = 0;
 
       <section id="cy-start" class="cy-section cy-close" aria-labelledby="cy-close-title">
         <h2 id="cy-close-title" class="cy-silver-text">{C.closeTitle}</h2>
+        <p class="cy-signature"><b>Cyber</b> by <b>Lemma</b><span>{C.signature}</span></p>
         <p class="cy-section-intro">{C.closeIntro}</p>
         <p class="cy-note">{C.integrationNote}</p>
         <div class="cy-actions">
@@ -1200,6 +1206,43 @@ const secureAttackCount = 0;
   .cy-hero .cy-ghost {
     background: #12140ecf;
   }
+  .cy-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 6px 14px 6px 6px;
+    border: 1px solid #ffffff2e;
+    border-radius: 999px;
+    background: #12140e99;
+    color: #dbe2d0;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  .cy-kicker span {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fff, #e2e8f0 48%, #f8fafc 76%, #cbd5e1);
+    color: #1e293b;
+    font: 500 11px/1.2 "Space Mono", monospace;
+    letter-spacing: 0.14em;
+  }
+  .cy-signature {
+    margin: -6px 0 22px;
+    text-align: center;
+    color: #929c85;
+    font-size: 13px;
+  }
+  .cy-signature b {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 500;
+    color: #dbe2d0;
+  }
+  .cy-signature span {
+    display: block;
+    margin-top: 2px;
+  }
+
   .cy-page h1 {
     font-family: "Space Grotesk", sans-serif;
     font-size: clamp(80px, 15vw, 150px);
