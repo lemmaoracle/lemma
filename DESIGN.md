@@ -2,7 +2,9 @@
 
 lemma.frame00.com（`packages/web`）の見た目と言葉の使い分けを書く。値の正は実装で、ここには「どこに何を使うか」だけを書く。
 
+- 色・書体・角丸・動きの値と部品の見本：`design-system/`（`tokens.json` が正・サイトの `top-v47.css` の `.topx` の変数と同じ値）
 - 色・書体の値：`packages/web/src/styles/top-v47.css` の `.topx` の変数（トップ v47 のヒーローが地の基準）
+- 組み込み製品（Cyber）の白黒と銀のトーン・動きの例外：`design-system/README.md` の「組み込み製品（Cyber）」
 - 初版（2026-10-25）は、ボタンとラベルの使い分けだけ。ほかの部品は、棚卸しをして足す。
 
 ## 色
