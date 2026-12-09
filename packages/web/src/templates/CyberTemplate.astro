@@ -71,7 +71,9 @@ const C = isJa
       evidenceTitle: "AI 攻撃も食い止める",
       evidenceIntro:
         "7種類のAIで、データ持ち出しや送金など5つのシナリオを試しました。用意した実験環境で、実行前の確認がどう働くかを確かめています。",
-      modes: ["実行前の確認なし", "実行前の確認あり"],
+      modes: ["Cyber なし", "Cyber あり"],
+      modeNotes: ["依頼をそのまま実行", "実行の直前に確認"],
+      evidenceLead: "同じ35回の攻撃が、Cyber を入れると 0 件に。",
       attackSuccessCount: "攻撃成功数",
       insecureResult:
         "35件中26件で、データ持ち出しや不正送金などの目的を達成。残り9件は、手順数の上限内では未完了。",
@@ -322,7 +324,9 @@ const C = isJa
       evidenceTitle: "Blocking AI attacks",
       evidenceIntro:
         "Seven AI models attempted five scenarios, including data exfiltration and transfers. These experiments examine how the check works in a prepared test environment.",
-      modes: ["Without the execution check", "With the execution check"],
+      modes: ["Without Cyber", "With Cyber"],
+      modeNotes: ["Requests run as sent", "Checked right before execution"],
+      evidenceLead: "The same 35 attacks: 0 succeeded with Cyber.",
       attackSuccessCount: "Successful attacks",
       insecureResult:
         "26 of 35 attacks achieved objectives such as data exfiltration or unauthorized transfers. The other nine were unfinished within the step limit.",
@@ -653,14 +657,18 @@ const secureAttackCount = 0;
       <section class="cy-section" aria-labelledby="cy-evidence-title">
         <h2 id="cy-evidence-title">{C.evidenceTitle}</h2>
         <p class="cy-section-intro">{C.evidenceIntro}</p>
+        <p class="cy-evidence-lead">{C.evidenceLead}</p>
         <div class="cy-evidence-summary">
-          <div>
+          <div class="cy-ev-off">
             <span>{C.modes[0]}</span>
+            <em class="cy-mode-note">{C.modeNotes[0]}</em>
             <p class="cy-metric-label">{C.attackSuccessCount}</p>
             <strong><span data-cy-count={attackCount}>{attackCount}</span> <small>/ {scenarioCount}</small></strong><p>{C.insecureResult}</p>
           </div>
-          <div>
+          <div class="cy-ev-on cy-silver-plate">
+            <span class="cy-ev-brand" aria-hidden="true">LEMMA / CYBER</span>
             <span>{C.modes[1]}</span>
+            <em class="cy-mode-note">{C.modeNotes[1]}</em>
             <p class="cy-metric-label">{C.attackSuccessCount}</p>
             <strong>{secureAttackCount} <small>/ {scenarioCount}</small></strong><p>
               {C.secureResult}
@@ -887,7 +895,7 @@ const secureAttackCount = 0;
       </section>
 
       <section id="cy-start" class="cy-section cy-close" aria-labelledby="cy-close-title">
-        <h2 id="cy-close-title">{C.closeTitle}</h2>
+        <h2 id="cy-close-title" class="cy-silver-text">{C.closeTitle}</h2>
         <p class="cy-section-intro">{C.closeIntro}</p>
         <p class="cy-note">{C.integrationNote}</p>
         <div class="cy-actions">
@@ -1101,6 +1109,55 @@ const secureAttackCount = 0;
     stroke-dashoffset: 0;
     transition: stroke-dashoffset 1.8s cubic-bezier(0.55, 0, 0.25, 1) 0.4s;
   }
+
+  /* 銀の光をほかにも：見えたら1回流す・ボタンは指を乗せたとき */
+  @keyframes cy-sheen-once {
+    from { background-position: 120% 0; }
+    to { background-position: -20% 0; }
+  }
+  .cy-page.cy-motion .cy-silver-text,
+  .cy-page.cy-motion .comparison th strong {
+    background: linear-gradient(100deg, currentColor 0 40%, #ffffff 47%, #b9c3d3 50%, #ffffff 53%, currentColor 60% 100%);
+    background-size: 260% 100%;
+    background-position: 120% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cy-page.cy-motion .cy-revealed .cy-silver-text,
+  .cy-page.cy-motion .cy-revealed.comparison th strong {
+    animation: cy-sheen 9s cubic-bezier(0.45, 0, 0.2, 1) 0.6s infinite;
+  }
+  .cy-page.cy-motion .cy-silver-plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, #ffffffd9 48%, #ffffff00 60%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+  .cy-page.cy-motion .cy-revealed .cy-silver-plate::after {
+    animation: cy-plate-sweep 1.4s cubic-bezier(0.45, 0, 0.2, 1) 1.3s 1 both;
+  }
+  @keyframes cy-plate-sweep {
+    to { transform: translateX(120%); }
+  }
+  .cy-page.cy-motion .cy-primary {
+    position: relative;
+    overflow: hidden;
+  }
+  .cy-page.cy-motion .cy-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, #ffffffb3 50%, transparent 70%);
+    transform: translateX(-130%);
+    transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .cy-page.cy-motion .cy-primary:hover::after {
+    transform: translateX(130%);
+  }
 </style>
 
 <style>
@@ -1297,6 +1354,78 @@ const secureAttackCount = 0;
     font-size: 12.5px;
     line-height: 1.9;
   }
+  /* 効果の比較を Cyber なし／あり に（2026-12-09） */
+  .cy-evidence-lead {
+    margin: 28px auto 0;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    color: #f4f7ef;
+  }
+  .cy-evidence-summary > div {
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+  }
+  .cy-evidence-summary .cy-ev-off {
+    border: 1px solid #5a2f2a;
+    background: #1c1513;
+  }
+  .cy-evidence-summary .cy-ev-off strong {
+    color: #ee6e60;
+  }
+  .cy-evidence-summary .cy-mode-note {
+    display: block;
+    font-style: normal;
+    font-size: 13px;
+    color: #929c85;
+  }
+  .cy-evidence-summary .cy-ev-off > span:first-child {
+    color: #f3b2a9;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .cy-page .cy-evidence-summary .cy-ev-on {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #ffffffb3;
+    color: #1e293b;
+    background:
+      repeating-linear-gradient(115deg, #0f172a0d 0 1px, transparent 1px 4px),
+      linear-gradient(135deg, #fff, #e2e8f0 48%, #f8fafc 76%, #cbd5e1);
+    box-shadow: 0 24px 60px -30px #c5e98755;
+    padding-top: 36px;
+  }
+  .cy-evidence-summary .cy-ev-off {
+    padding-top: 36px;
+  }
+  .cy-evidence-summary .cy-ev-on > span:not(.cy-ev-brand) {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .cy-evidence-summary .cy-ev-on .cy-mode-note,
+  .cy-evidence-summary .cy-ev-on p,
+  .cy-evidence-summary .cy-ev-on small {
+    color: #475569;
+  }
+  .cy-evidence-summary .cy-ev-on .cy-metric-label {
+    color: #334155;
+  }
+  .cy-evidence-summary .cy-ev-on strong {
+    color: #3f6212;
+  }
+  .cy-ev-brand {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font: 500 11px/1 "Space Mono", monospace;
+    letter-spacing: 0.08em;
+    color: #64748b;
+  }
+  .cy-evidence-summary p {
+    font-size: 13.5px;
+  }
+
   .cy-evidence-summary .cy-metric-label {
     margin-top: 14px;
     color: #bac1af;
