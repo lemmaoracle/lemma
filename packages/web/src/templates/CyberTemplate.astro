@@ -657,7 +657,7 @@ const secureAttackCount = 0;
           <div>
             <span>{C.modes[0]}</span>
             <p class="cy-metric-label">{C.attackSuccessCount}</p>
-            <strong>{attackCount} <small>/ {scenarioCount}</small></strong><p>{C.insecureResult}</p>
+            <strong><span data-cy-count={attackCount}>{attackCount}</span> <small>/ {scenarioCount}</small></strong><p>{C.insecureResult}</p>
           </div>
           <div>
             <span>{C.modes[1]}</span>
@@ -974,7 +974,134 @@ const secureAttackCount = 0;
   });
   workflowTabs[0] ? selectWorkflow(workflowTabs[0]) : undefined;
   workflowSection?.querySelector<HTMLElement>("[role='tablist']")?.removeAttribute("hidden");
+
+  // ブランドの動き（2026-12-09）：見えたら浮かび上がる・カードの光・グラフの線・数のカウント。
+  // 動きを減らす設定の人には何もしない（そのまま全部見える）。
+  const cyMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: no-preference)").matches &&
+    typeof IntersectionObserver !== "undefined";
+  const cyPage = document.querySelector<HTMLElement>(".cy-page");
+  if (cyMotion && cyPage) {
+    cyPage.classList.add("cy-motion");
+    const countUp = (el: HTMLElement) => {
+      const to = Number(el.dataset.cyCount ?? "0");
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / 1200);
+        el.textContent = String(Math.round(to * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      el.textContent = "0";
+      requestAnimationFrame(step);
+    };
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          el.classList.add("cy-revealed");
+          el.querySelectorAll<HTMLElement>("[data-cy-count]").forEach(countUp);
+          observer.unobserve(el);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+    cyPage
+      .querySelectorAll<HTMLElement>(".cy-section, .problem, .comparison, .approach")
+      .forEach((el) => {
+        el.classList.add("cy-reveal");
+        revealObserver.observe(el);
+      });
+    cyPage.querySelectorAll<HTMLElement>(".cy-example-card").forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const r = card.getBoundingClientRect();
+        const x = (event.clientX - r.left) / r.width;
+        const y = (event.clientY - r.top) / r.height;
+        card.style.setProperty("--cy-mx", `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty("--cy-my", `${(y * 100).toFixed(1)}%`);
+        card.style.setProperty("--cy-rx", `${((0.5 - y) * 6).toFixed(2)}deg`);
+        card.style.setProperty("--cy-ry", `${((x - 0.5) * 8).toFixed(2)}deg`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--cy-rx", "0deg");
+        card.style.setProperty("--cy-ry", "0deg");
+      });
+    });
+  }
 </script>
+
+<style is:global>
+  /* ブランドの動き（2026-12-09）。JS が .cy-motion を付けたときだけ効く。 */
+  @keyframes cy-sheen {
+    0%, 62% { background-position: 120% 0; }
+    100% { background-position: -20% 0; }
+  }
+  .cy-page.cy-motion .cy-hero h1 {
+    background: linear-gradient(100deg, #f4f7ef 0 40%, #ffffff 47%, #b9c3d3 50%, #ffffff 53%, #f4f7ef 60% 100%);
+    background-size: 260% 100%;
+    background-position: 120% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 18px #12140ecc);
+    animation: cy-sheen 7s cubic-bezier(0.45, 0, 0.2, 1) 0.8s infinite;
+  }
+  .cy-page.cy-motion .cy-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .cy-page.cy-motion .cy-reveal.cy-revealed {
+    opacity: 1;
+    transform: none;
+  }
+  .cy-page.cy-motion .cy-example-card {
+    position: relative;
+    overflow: hidden;
+    transform: perspective(900px) rotateX(var(--cy-rx, 0deg)) rotateY(var(--cy-ry, 0deg));
+    transition: transform 0.35s ease-out, box-shadow 0.35s ease-out;
+  }
+  .cy-page.cy-motion .cy-example-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(240px circle at var(--cy-mx, 50%) var(--cy-my, 0%), #ffffffcc, #ffffff00 70%);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    pointer-events: none;
+  }
+  .cy-page.cy-motion .cy-example-card:hover {
+    box-shadow: 0 24px 60px -28px #c5e98766, 0 0 0 1px #ffffffe6;
+  }
+  .cy-page.cy-motion .cy-example-card:hover::after {
+    opacity: 1;
+  }
+  .cy-page.cy-motion .cy-reveal .cy-example-card {
+    opacity: 0;
+    translate: 0 18px;
+    transition: opacity 0.7s ease-out, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.35s ease-out, box-shadow 0.35s ease-out;
+  }
+  .cy-page.cy-motion .cy-revealed .cy-example-card {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .cy-page.cy-motion .cy-revealed li:nth-child(2) > .cy-example-card,
+  .cy-page.cy-motion .cy-revealed .cy-example-card:nth-of-type(2) { transition-delay: 0.12s, 0.12s, 0s, 0s; }
+  .cy-page.cy-motion .cy-revealed li:nth-child(3) > .cy-example-card,
+  .cy-page.cy-motion .cy-revealed .cy-example-card:nth-of-type(3) { transition-delay: 0.24s, 0.24s, 0s, 0s; }
+  .cy-page.cy-motion .problem .trend {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .cy-page.cy-motion .problem.cy-revealed .trend {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.55, 0, 0.25, 1) 0.4s;
+  }
+</style>
 
 <style>
   .cy-page {
@@ -1105,7 +1232,7 @@ const secureAttackCount = 0;
     max-width: 600px;
     margin: 24px auto 0;
     color: #929c85;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.9;
     text-wrap: pretty;
   }
@@ -1115,7 +1242,7 @@ const secureAttackCount = 0;
     max-width: 640px;
     margin: 0 auto 30px;
     color: #bac1af;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 2;
     text-wrap: pretty;
   }
@@ -1133,7 +1260,7 @@ const secureAttackCount = 0;
   .cy-use-description {
     margin: 0 0 18px;
     color: #475569;
-    font-size: 12.5px;
+    font-size: 15px;
     line-height: 1.9;
     text-wrap: pretty;
   }
@@ -1859,7 +1986,7 @@ const secureAttackCount = 0;
 
     .cy-intro,
     .cy-section-intro {
-      font-size: 14px;
+      font-size: 15px;
     }
     .cy-evidence-summary {
       gap: 20px;
@@ -1909,7 +2036,7 @@ const secureAttackCount = 0;
       font-size: 23px;
     }
     .cy-note {
-      font-size: 12px;
+      font-size: 13.5px;
       text-align: left;
     }
     .cy-dot-grid {
