@@ -394,3 +394,11 @@
    ボタンの hover/active の transform で覆う範囲がボタンに縮まないよう止める（12/7） */
 .top48 .sec.sdark .soc .more:after{z-index:3}
 .top48 .sec.sdark .soc .more,.top48 .sec.sdark .soc .more:hover,.top48 .sec.sdark .soc .more:active{transform:none !important}
+
+/* 日本語・PC：3つの事実の1つ目（Lemma に届くもの）は長いので1段目に通し、残り2つを2段目に並べる。
+   3つを横に並べると列の幅（528px）を超え、2つ目が縦書きのように潰れ、3つ目が右のパネルに隠れた（12/9） */
+@media (min-width:901px){
+  .top48:not(.en) .keep3{grid-template-columns:auto auto !important}
+  .top48:not(.en) .keep3 div:first-child{grid-column:1/-1;border-right:0 !important;margin-right:0 !important;padding-right:0 !important;padding-bottom:14px;border-bottom:1px solid #d9dcd3}
+  .top48:not(.en) .keep3 div:not(:first-child){white-space:nowrap}
+}
