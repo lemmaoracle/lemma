@@ -35,8 +35,7 @@ const C = isJa
   ? {
       title: "Cyber — なりすましも、改ざんも。不正な操作を止める。｜Lemma",
       description:
-        "なりすましや依頼内容の改ざんによる不正な操作を、実行の直前で止める。顧客データの取得や送金の前に、依頼元・対象・条件を照合する Cyber（Lemma の組み込み製品）と、公開実験の結果を紹介します。",
-      kicker: "Lemma の組み込み製品",
+        "なりすましや依頼内容の改ざんによる不正な操作を、実行の直前で止める。顧客データの取得や送金の前に、依頼元・対象・条件を照合する Cyber の考え方と、公開実験の結果を紹介します。",
       signature: "情報の真正性を証明する基盤",
       headline: ["なりすましも、改ざんも。", "不正な操作を止める。"],
       intro:
@@ -290,7 +289,6 @@ const C = isJa
       title: "Cyber — Stop unauthorized actions before execution. | Lemma",
       description:
         "Stop unauthorized actions caused by impersonation or altered requests at the execution gate. See how Cyber checks the requester, target and conditions before protected data access or transfers.",
-      kicker: "A Lemma product, built into your systems",
       signature: "The foundation for proving information is authentic",
       headline: ["Impersonation. Tampering.", "Stop unauthorized actions."],
       intro:
@@ -600,8 +598,8 @@ const secureAttackCount = 0;
       <section class="cy-hero" aria-labelledby="cy-title">
         <CyberHeroCard />
         <div class="cy-hero-copy">
-          <p class="cy-kicker"><span>LEMMA</span>{C.kicker}</p>
           <h1 id="cy-title">Cyber</h1>
+          <p class="cy-by">by Lemma</p>
           <p class="cy-claim">{C.headline.map((line) => <span>{line}</span>)}</p>
           <p class="cy-intro">{C.intro}</p>
           <div class="cy-actions">
@@ -1206,26 +1204,11 @@ const secureAttackCount = 0;
   .cy-hero .cy-ghost {
     background: #12140ecf;
   }
-  .cy-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 14px;
-    padding: 6px 14px 6px 6px;
-    border: 1px solid #ffffff2e;
-    border-radius: 999px;
-    background: #12140e99;
-    color: #dbe2d0;
-    font-size: 13px;
-    letter-spacing: 0.04em;
-  }
-  .cy-kicker span {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #fff, #e2e8f0 48%, #f8fafc 76%, #cbd5e1);
-    color: #1e293b;
-    font: 500 11px/1.2 "Space Mono", monospace;
-    letter-spacing: 0.14em;
+  .cy-by {
+    margin: -14px 0 18px;
+    font: 500 15px/1 "Space Grotesk", sans-serif;
+    letter-spacing: 0.02em;
+    color: #b9c3d3;
   }
   .cy-signature {
     margin: -6px 0 22px;
