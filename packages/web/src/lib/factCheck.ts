@@ -47,10 +47,13 @@ export const factCheckLabel = (
 ): { text: string; state: FactCheckState } => {
   const ja = locale === "ja";
   if (!f) return { text: ja ? "AI の事実確認：まだ" : "AI fact-check: not yet", state: "none" };
-  const md = `${f.at.getUTCMonth() + 1}/${f.at.getUTCDate()}`;
+  const md = `${String(f.at.getUTCMonth() + 1)}/${String(f.at.getUTCDate())}`;
   const fresh = f.rev === factRevOf(title, body ?? "");
   return fresh
-    ? { text: ja ? `AI の事実確認 ✓ ${f.by}・${md}` : `AI fact-check ✓ ${f.by} · ${md}`, state: "ok" }
+    ? {
+        text: ja ? `AI の事実確認 ✓ ${f.by}・${md}` : `AI fact-check ✓ ${f.by} · ${md}`,
+        state: "ok",
+      }
     : {
         text: ja
           ? `AI の事実確認：${f.by}・${md}（確認のあと変更あり）`
