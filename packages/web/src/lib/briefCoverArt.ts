@@ -40,10 +40,10 @@ export function briefCoverArt(briefNo: number): CoverArt {
   const gy = H * (0.18 + r() * 0.4);
 
   let out =
-    `<defs><radialGradient id="g${seed}"><stop offset="0" stop-color="#a8e010" stop-opacity=".26"/><stop offset="1" stop-color="#a8e010" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="f${seed}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity="1"/></linearGradient>` +
-    `<mask id="m${seed}"><rect width="${W}" height="${H}" fill="url(#f${seed})"/></mask></defs>`;
-  out += `<circle cx="${gx}" cy="${gy}" r="260" fill="url(#g${seed})"/>`;
+    `<defs><radialGradient id="g${String(seed)}"><stop offset="0" stop-color="#a8e010" stop-opacity=".26"/><stop offset="1" stop-color="#a8e010" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="f${String(seed)}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity="1"/></linearGradient>` +
+    `<mask id="m${String(seed)}"><rect width="${String(W)}" height="${String(H)}" fill="url(#f${String(seed)})"/></mask></defs>`;
+  out += `<circle cx="${String(gx)}" cy="${String(gy)}" r="260" fill="url(#g${String(seed)})"/>`;
 
   let g = `<g mask="url(#m${seed})">`;
   const lit: Array<[number, number]> = [];
@@ -59,14 +59,11 @@ export function briefCoverArt(briefNo: number): CoverArt {
         continue;
       }
       const op = (0.1 + 0.22 * Math.max(0, 1 - d / 520)).toFixed(2);
-      g += `<circle cx="${x}" cy="${y}" r="1.1" fill="#cfd8c4" opacity="${op}"/>`;
+      g += `<circle cx="${String(x)}" cy="${String(y)}" r="1.1" fill="#cfd8c4" opacity="${op}"/>`;
     }
   }
 
-  lit.sort(
-    (a, b) =>
-      Math.hypot(a[0] - gx, a[1] - gy) - Math.hypot(b[0] - gx, b[1] - gy),
-  );
+  lit.sort((a, b) => Math.hypot(a[0] - gx, a[1] - gy) - Math.hypot(b[0] - gx, b[1] - gy));
   const hub = lit.slice(0, 5);
   let path = "";
   hub.forEach((p, k) => {
@@ -86,7 +83,7 @@ export function briefCoverArt(briefNo: number): CoverArt {
   g += "</g>";
 
   return {
-    viewBox: `0 0 ${W} ${H}`,
+    viewBox: `0 0 ${String(W)} ${String(H)}`,
     preserveAspectRatio: "xMaxYMid slice",
     inner: out + g,
   };
