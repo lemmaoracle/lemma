@@ -45,7 +45,7 @@ export function briefCoverArt(briefNo: number): CoverArt {
     `<mask id="m${String(seed)}"><rect width="${String(W)}" height="${String(H)}" fill="url(#f${String(seed)})"/></mask></defs>`;
   out += `<circle cx="${String(gx)}" cy="${String(gy)}" r="260" fill="url(#g${String(seed)})"/>`;
 
-  let g = `<g mask="url(#m${seed})">`;
+  let g = `<g mask="url(#m${String(seed)})">`;
   const lit: Array<[number, number]> = [];
   for (let i = 0; i < cols; i++) {
     for (let j = 0; j < rows; j++) {
@@ -68,17 +68,17 @@ export function briefCoverArt(briefNo: number): CoverArt {
   let path = "";
   hub.forEach((p, k) => {
     if (!k) {
-      path = `M${p[0]} ${p[1]}`;
+      path = `M${String(p[0])} ${String(p[1])}`;
       return;
     }
     const q = hub[k - 1];
-    path += ` L${p[0]} ${q[1]} L${p[0]} ${p[1]}`;
+    path += ` L${String(p[0])} ${String(q[1])} L${String(p[0])} ${String(p[1])}`;
   });
   if (path) {
     g += `<path d="${path}" fill="none" stroke="#a8e010" stroke-opacity=".35" stroke-width="1"/>`;
   }
   lit.forEach((p, k) => {
-    g += `<circle cx="${p[0]}" cy="${p[1]}" r="${k < 5 ? 2.6 : 1.6}" fill="#a8e010" opacity="${k < 5 ? 0.9 : 0.35}"/>`;
+    g += `<circle cx="${String(p[0])}" cy="${String(p[1])}" r="${k < 5 ? "2.6" : "1.6"}" fill="#a8e010" opacity="${k < 5 ? "0.9" : "0.35"}"/>`;
   });
   g += "</g>";
 
