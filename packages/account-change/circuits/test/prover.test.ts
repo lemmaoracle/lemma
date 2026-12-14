@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { groth16 } from "snarkjs";
 import { poseidon1 } from "poseidon-lite";
-import { oldAccountAtRestOf } from "../src/derivations.js";
+import { EMPTY_OLD_ACCOUNT_HASH, auditRefOf, oldAccountAtRestOf } from "../src/derivations.js";
 import {
   SIGNAL,
   SIGNALS_LENGTH,
@@ -43,7 +43,7 @@ const ISSUED_AT = 1795000100;
 const EXPIRES_AT = 1795100000;
 
 const gate = (over: Partial<GateCardView> = {}): GateCardView => ({
-  circuitId: "account-change-v1",
+  circuitId: "account-change-v1.1",
   registryRoot: bundle.registryRoot,
   vendorId: bundle.vendorId,
   requiredRoleHash: bundle.requiredRoleHash,
@@ -97,7 +97,7 @@ describe("gateViewOf", () => {
       card: {
         payeeName: "Demo Vendor K.K.",
         gate: {
-          circuitId: "account-change-v1",
+          circuitId: "account-change-v1.1",
           registryRoot: bundle.registryRoot,
           vendorId: bundle.vendorId,
           requiredRoleHash: bundle.requiredRoleHash,
@@ -115,7 +115,7 @@ describe("gateViewOf", () => {
       },
     });
     expect(view).toMatchObject({
-      circuitId: "account-change-v1",
+      circuitId: "account-change-v1.1",
       registryRoot: bundle.registryRoot,
       challengeId: "99",
       isFirst: 0,
@@ -171,6 +171,38 @@ describe("buildProverInput", () => {
     const out = build({ isFirst: 1 });
     expect(out.expectedPublicSignals[SIGNAL.isFirst]).toBe("1");
     expect(out.expectedPublicSignals[SIGNAL.oldAccountAtRest]).toBe("0");
+  });
+
+  it("first registration opens the all-zero old account, so the gate can recompute auditRef", () => {
+    const out = build({ isFirst: 1 });
+    /* The circuit folds Poseidon6(1101, old fields) into auditRef even when
+       isFirst = 1, so the prover supplies the agreed all-zero tuple … */
+    expect(out.input.oldBankCode).toBe("0");
+    expect(out.input.oldBranchCode).toBe("0");
+    expect(out.input.oldAccountType).toBe("0");
+    expect(out.input.oldAccountNumber).toBe("0");
+    expect(out.input.oldHolderNameHash).toBe("0");
+    /* … and auditRef is what a gate holding only (nonce, new account, evidence)
+       derives with EMPTY_OLD_ACCOUNT_HASH — no old-account plaintext needed. */
+    expect(out.derivation.oldAccountHash).toBe(EMPTY_OLD_ACCOUNT_HASH.toString());
+    expect(out.expectedPublicSignals[SIGNAL.auditRef]).toBe(
+      auditRefOf(
+        NONCE,
+        BigInt(out.derivation.newAccountHash),
+        EMPTY_OLD_ACCOUNT_HASH,
+        BigInt(out.derivation.bankEvidenceHash),
+      ).toString(),
+    );
+    /* An account change keeps opening the registered account. */
+    expect(build().derivation.oldAccountHash).toBe(bundle.oldAccountHash);
+  });
+
+  it("pins EMPTY_OLD_ACCOUNT_HASH (golden value shared with the gate implementation)", () => {
+    /* Poseidon6(1101, 0, 0, 0, 0, 0). The CLUBS gate pins the same number
+       (clubsx accountCommitment.ts) — both sides must change together. */
+    expect(EMPTY_OLD_ACCOUNT_HASH).toBe(
+      10456036893004192123574688073378212377952600104827404833558290761692709353659n,
+    );
   });
 
   it("照合番号を既定の証跡にする（ページと同じ対応）", () => {

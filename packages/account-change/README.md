@@ -3,7 +3,14 @@
 ZK circuit for Lemma **ProofGate**: a cryptographic proof for a
 bank-account change request (GENIAC design **v1.1**).
 
-Circuit ID: `account-change-v1` · Circom + Groth16 / BN254
+Circuit ID: `account-change-v1.1` · Circom + Groth16 / BN254
+
+> **Two registrations.** Circuits are insert-only in the Lemma registry, so
+> each interface has its own id. `account-change-v1.1` is this README (16
+> public signals, account fingerprints private, issue #1244).
+> `account-change-v1` is the earlier v1.0 interface (18 public signals,
+> account fingerprints public) and stays registered with its own artifacts;
+> new integrations must not use it.
 
 ## Statement
 
@@ -48,8 +55,23 @@ and reads as a very small timestamp.
 
 `isFirst` is not a free flag (v1.1): `oldAccountHash` is no longer public, so
 `isFirst` is tied to the gate-fixed `oldAccountAtRest` — `isFirst = 1` ⇒
-`oldAccountAtRest = 0` (first registration, old fields ignored), `isFirst = 0` ⇒
+`oldAccountAtRest = 0` (first registration, the old fields are not bound), `isFirst = 0` ⇒
 `oldAccountAtRest ≠ 0` and the binding opens in-circuit from the real old fields + the nonce.
+
+**What the prover must hold for the old account (normative):**
+
+- **Account change (`isFirst = 0`)** — the plaintext fields of the registered
+  (old) account: bank code, branch code, account type, account number and
+  holder name. The circuit opens `oldAccountHash` from them; a bundle that
+  carries only the hash cannot produce a witness (the constraint
+  `oldAccountAtRest = Poseidon3(1104, Poseidon6(1101, old fields), r)` fails).
+- **First registration (`isFirst = 1`)** — the all-zero old tuple
+  (`EMPTY_OLD_ACCOUNT` in `circuits/src/derivations.ts`). The circuit does
+  not bind the old fields here, but it still folds `Poseidon6(1101, old
+fields)` into `auditRef`, so there has to be one agreed value: both the
+  prover and the gate use `EMPTY_OLD_ACCOUNT_HASH = Poseidon6(1101, 0, 0, 0,
+0, 0)` as the old-account hash. Any other tuple yields an `auditRef` the
+  gate's recomputation rejects (fail-closed).
 
 ## Operational definitions (normative for gate/registry implementers)
 
@@ -166,8 +188,12 @@ salted secret:
   and **never** becomes a public signal, an D1 value, or verifier-side state.
 - The old account is bound in-circuit: the new public input
   `oldAccountAtRest = Poseidon3(1104, oldAccountHash, r)` opens from the
-  real old fields, and the registry leaf carries the same binding material
-  (stake the old account into the leaf and rebuild the tree).
+  real old fields. The gate fixes it per request (the nonce is per request,
+  so it is not a value stored in the tree). **The credential leaf layout is
+  unchanged from v1.0** (`credentialCommitment`, see above), so existing
+  registry roots and Merkle paths stay valid; what a v1.0-era registration
+  lacks is the old account's plaintext on the prover side (see "What the
+  prover must hold" above).
 - One audit output `auditRef = Poseidon5(1105, r, newAccountHash,
 oldAccountHash, bankEvidenceHash)` replaces the public hashes; only the
   gate (plaintext + r) can recompute it for a post-hoc check.
@@ -202,6 +228,18 @@ npm install
 npm run build   # requires circom; uses cauldron phase2 like sibling packages
 npm test        # skips with a notice when build artifacts are absent
 ```
+
+Trusted setup:
+
+- **Phase 1** is the public Hermez / Polygon zkEVM powers of tau
+  (`powersOfTau28_hez_final_15.ptau`). `build.sh` pins its blake2b-512
+  digest and stops when the download or the digest check fails. It never
+  generates a phase 1 locally: a single local contribution would leave the
+  toxic waste on the build machine, and the Nitro attestation does not
+  cover phase 1.
+- **Phase 2** (`zkey contribute`) runs in AWS Nitro Enclaves through
+  `cauldron phase2`; the final zkey is written only after the attestation
+  verifies against the approved PCRs (`packages/cauldron`).
 
 `scripts/*.ts` are type-checked with `pnpm type-check` from the package
 root (after a workspace `pnpm install` and building `@lemmaoracle/sdk` /
@@ -270,7 +308,7 @@ and never appears here.
       "expiresAt": "…",
       "issuerDomain": "…",
       "gate": {
-        "circuitId": "account-change-v1",
+        "circuitId": "account-change-v1.1",
         "registryRoot": "<decimal field element>",
         "vendorId": "<decimal field element>",
         "requiredRoleHash": "<decimal field element>",
@@ -311,7 +349,9 @@ and never appears here.
 2. **stage 2 — original-evidence + audit check (v1.1)**: recompute
    `auditRef = Poseidon5(1105, r, newAccountHash, oldAccountHash, bankEvidenceHash)`
    from the gate's own plaintext and the nonce `r`, and require it to equal
-   signal [2]; match the bank evidence against the bank-side record. Do this
+   signal [2]; match the bank evidence against the bank-side record. For a
+   first registration (`isFirst = 1`) `oldAccountHash` is
+   `EMPTY_OLD_ACCOUNT_HASH` — not `0`. Do this
    **before consuming the challenge**. This is the only place the plaintext
    account meets the proof — the gate's request record.
 3. Once both pass, atomically consume the challenge, record the
@@ -320,14 +360,19 @@ and never appears here.
 ### Operational order
 
 1. `cd circuits && npm install && npm run build` — produces wasm / zkey /
-   **`account-change_vkey.json`**
+   **`account-change_vkey.json`**, plus the Cauldron evidence
+   (`account-change_final.zkey.attestation.cbor` / `.pcrs.json`) next to
+   the zkey. Copy the two evidence files to
+   `attestations/account-change-v1.1/` and commit them
 2. `npx tsx scripts/register-circuit.ts` — uploads **all 3 artifacts
    including the vkey** (wasm, zkey, vkey) to Pinata and calls
-   `circuits.register`. Without the vkey, neither the workers
-   `POST /v1/proofs/verify` nor the `@lemmaoracle/verify` resolver can
-   obtain the verification key from `artifact.location.vkey`, and every
-   proof fails verification (the script refuses to register without a
-   vkey)
+   `circuits.register` as `account-change-v1.1`. Without the vkey, neither
+   the workers `POST /v1/proofs/verify` nor the `@lemmaoracle/verify`
+   resolver can obtain the verification key from `artifact.location.vkey`,
+   and every proof fails verification (the script refuses to register
+   without a vkey). It also refuses when the local vkey is not the
+   16-signal v1.1 build, when the Cauldron evidence is missing, or when
+   the id is already registered (a registration cannot be replaced)
 3. `pnpm seed:demo-vendor` → copy `registryRoot` / `vendorId` /
    `requiredRoleHash` / `oldAccountHash` from
    `demo-vendor.example.json` into the CLUBS-side environment variables
