@@ -7,7 +7,7 @@
  */
 export { create } from "./client.js";
 export { define } from "./schema.js";
-export { encrypt, decrypt, derivePublicKey } from "./crypto.js";
+export { encrypt, decrypt, digest, derivePublicKey } from "./crypto.js";
 export { commit, commitDeep, poseidon, toScalar } from "./commitments.js";
 export type { CommitResult, CommitDeepOptions } from "./commitments.js";
 export { canonicalSort, canonicalize } from "./canonical.js";
