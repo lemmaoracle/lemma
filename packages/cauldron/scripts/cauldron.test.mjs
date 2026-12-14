@@ -696,6 +696,16 @@ print(json.dumps(enclave_ids_from_describe({"EnclaveID": "d"})))
     expect(dockerfile).toMatch(/python3=3\.12\.16-r0/);
     expect(dockerfile).toMatch(/py3-pip=25\.1\.1-r0/);
     expect(dockerfile).toMatch(/socat=1\.8\.1\.3-r0/);
+    // Every package on the `apk add` line carries an exact version: an unpinned
+    // dependency follows Alpine's latest and moves PCR0/PCR2 on its own.
+    const apkAdd = dockerfile.match(/RUN apk add --no-cache \\\n((?: {6}\S+(?: \\)?\n)+)/);
+    expect(apkAdd).not.toBeNull();
+    const apkPackages = apkAdd[1].split("\n").map((line) => line.replace(/\\$/, "").trim()).filter(Boolean);
+    expect(apkPackages).toHaveLength(24);
+    for (const pkg of apkPackages) expect(pkg).toMatch(/^[a-z0-9][a-z0-9+._-]*=[0-9][A-Za-z0-9._-]*-r\d+$/);
+    // The installed package list (base image included) is pinned by digest, so a
+    // dependency that is missing from the list stops the build.
+    expect(dockerfile).toMatch(/apk info -v 2>\/dev\/null \| sort \| sha256sum \| cut -d' ' -f1\)" = "[0-9a-f]{64}"/);
     expect(dockerfile).toMatch(/npm ci --omit=dev/);
     expect(dockerfile).toMatch(/--require-hashes/);
     expect(dockerfile).not.toMatch(/npm install -g/);
