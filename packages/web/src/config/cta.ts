@@ -116,7 +116,7 @@ export const BRIEF_TLDR_CTA_URL: Readonly<Record<Locale, string>> = {
   en: "https://tally.so/r/rjvN2X?ref=brief_tldr&utm_source=brief_tldr&utm_medium=cta&utm_campaign=brief_to_weekly",
 } as const;
 
-export const DASHBOARD_URL = "https://dashboard.lemma.workers.dev" as const;
+export const DASHBOARD_URL = "https://dashboard.lemma.workers.dev/signin" as const;
 
 export const DISCOVERY_CALL: Readonly<
   Record<Locale, { readonly sectionHeading: string; readonly buttonLabel: string }>
