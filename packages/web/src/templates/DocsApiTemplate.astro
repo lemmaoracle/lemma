@@ -9,6 +9,7 @@
  *   API：workers リポジトリ packages/api/src/router.ts（どの呼び出しにキーが要るか）・routes/*（欄と状態）・
  *        middleware/auth.ts（x-api-key と Authorization: Bearer）。
  *   型：packages/spec/src/index.ts。SDK：packages/sdk/src/namespaces/*・client.ts（既定のベース URL）。
+ *   属性の照会（routes/verified-attributes.ts）と使えるチェーン（config/chains.ts）は 2026-12-14 に足した。
  *   変わったら、ここも合わせる。確かめられないことは書かない（PR の「Aggre さんに確かめたいこと」へ）。
  * - 説明の一部は、旧サイトの5つの証明のページ（6ed73a45）の API の囲み（送るのはハッシュだけ・
  *   未登録は 404・本文の欄は返らない・検証は無料でキー不要）から引いた。
@@ -258,6 +259,55 @@ ${T("# → {\"verificationId\":\"vrf_…\",\"circuitId\":\"…\",\"status\":\"ve
 ${T("# → {\"docHash\":\"0x…\",\"status\":\"anchored\",\"issuerId\":\"…\",\"registeredAt\":\"…\", …}", "# → {\"docHash\":\"0x…\",\"status\":\"anchored\",\"issuerId\":\"…\",\"registeredAt\":\"…\", …}")}`,
   },
   {
+    id: "attributes-query",
+    toc: T("属性で記録を探す", "Query records by attribute"),
+    title: T("属性で記録を探す", "Query records by attribute"),
+    method: "POST",
+    path: "/v1/verified-attributes/query",
+    key: "need",
+    sdk: "attributes.query(client, payload)",
+    what: T(
+      "登録のときに attributes で渡した項目の、名前と値で記録を探します。返るのは、登録の事実・渡してあった属性・証明の状態です。原本は返りません。",
+      "Finds records by the names and values of the fields passed as attributes at registration. It returns the facts of registration, the attributes that were passed, and the state of the proof. The original is not returned.",
+    ),
+    req: [
+      ["attributes", "object[]", true, T("探す条件の並び（name・operator・value）。すべてに合う記録だけが返ります。空の並びなら、属性では絞りません。", "The list of conditions (name, operator, value). Only records matching all of them are returned. An empty list applies no attribute filter.")],
+      ["attributes[].operator", "string", false, T("eq（等しい）・neq（等しくない）・gt（より大きい）・lt（より小さい）。省くと eq。ほかの値は 400。", "eq (equal), neq (not equal), gt (greater than) or lt (less than). Defaults to eq. Any other value returns 400.")],
+      ["docHash", "string", false, T("1件の指紋に絞るとき。", "To narrow to one fingerprint.")],
+      ["targets", "object", false, T("スキーマ（schemas）とチェーン（chainIds）で絞るとき。", "To narrow by schema (schemas) and chain (chainIds).")],
+      ["proof", "object", false, T("required を true にすると、確かめられた証明（verified）のある記録だけ。", "With required set to true, only records that have a verified proof.")],
+      ["disclosure", "object", false, T("開示の内容も受け取りたいときに渡す証明（proof・inputs）。渡さなければ、開示の内容は返りません。", "A proof (proof, inputs) to pass when you also want the disclosed content. Without it, no disclosed content is returned.")],
+      ["limit · offset", "number", false, T("1回に返す件数（1〜200・省くと 50）と、読み飛ばす件数。", "Results per page (1–200, default 50) and how many to skip.")],
+    ],
+    res: [
+      ["results", "object[]", true, T("合った記録の並び。", "The matching records.")],
+      ["results[].docHash", "string", true, T("記録の指紋。", "The record's fingerprint.")],
+      ["results[].schema · issuerId · subjectId", "string", true, T("スキーマの ID と、発行者・対象の識別子。", "Schema ID, and the issuer and subject identifiers.")],
+      ["results[].attributes", "object", true, T("登録のときに渡してあった属性の、名前と値。", "Names and values of the attributes passed at registration.")],
+      ["results[].proof", "object", true, T("証明の状態（status）と回路（circuitId）。証明が無い記録では空です。", "The proof's status and circuit (circuitId). Empty for records with no proof.")],
+      ["results[].anchor", "object", true, T("ブロックチェーンでの状態（status）。registered・anchored・pending。取引があれば onchainTxHash。", "The on-chain state (status): registered, anchored or pending, with onchainTxHash when a transaction exists.")],
+      ["results[].disclosure", "object | null", false, T("開示の内容。disclosure を渡したときだけ。条件に合わなければ null で、disclosureError が condition_not_met になります。", "The disclosed content, only when disclosure was passed. When the condition is not met it is null and disclosureError is condition_not_met.")],
+      ["hasMore", "boolean", true, T("続きがあるとき true。offset を進めて読みます。", "true when more results exist. Advance offset to read them.")],
+    ],
+    notes: [
+      T(
+        "探せるのは、登録のときに attributes で渡した項目だけです。渡していない項目の値は Lemma に無いので、条件にしても合いません。",
+        "Only fields passed as attributes at registration can be queried. Values that were not passed are not held by Lemma, so conditions on them match nothing.",
+      ),
+    ],
+    exLabel: "Node.js",
+    ex: `import { create, attributes } from "@lemmaoracle/sdk"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+const { results, hasMore } = await attributes.query(client, {
+  attributes: [{ name: "adult", operator: "eq", value: true }],
+  proof: { required: true },
+  limit: 50,
+})
+${T("// → { results: [{ docHash: \"0x…\", attributes: { adult: true }, proof: { status: \"verified\", … }, anchor: { status: \"anchored\", … } }], hasMore: false }", "// → { results: [{ docHash: \"0x…\", attributes: { adult: true }, proof: { status: \"verified\", … }, anchor: { status: \"anchored\", … } }], hasMore: false }")}`,
+  },
+  {
     id: "schemas-get",
     toc: T("スキーマを読む", "Read a schema"),
     title: T("スキーマを読む", "Read a schema"),
@@ -331,6 +381,15 @@ ${T("# → {\"verified\":{\"count\":…,\"bySource\":[…]},\"issued\":{\"count\
   },
 ];
 
+/* ブロックチェーンにも記録するときに chainId で渡せるチェーン。
+   workers の packages/api/src/config/chains.ts で、登録・証明・中継のコントラクトの住所がそろっているもの（2026-12-14 に確かめた）。 */
+const CHAINS: ReadonlyArray<readonly [id: number, name: string, kind: string]> = [
+  [8453, "Base", T("本番のチェーン", "Mainnet")],
+  [84532, "Base Sepolia", T("テスト用", "Testnet")],
+  [10143, "Monad Testnet", T("テスト用", "Testnet")],
+  [1301, "Unichain Sepolia", T("テスト用", "Testnet")],
+];
+
 const KEY_LABEL = {
   need: T("API キー：要る", "API key: required"),
   free: T("API キー：不要", "API key: not required"),
@@ -346,7 +405,7 @@ const C = isJa
   ? {
       title: "API リファレンス｜Lemma ドキュメント",
       description:
-        "Lemma API の呼び出しを1本ずつ説明します。記録の登録、証明の記録・確認・状態、記録の確認、スキーマ・回路の読み出し、検証と発行の数。API キーの要否と SDK の関数つき。",
+        "Lemma API の呼び出しを1本ずつ説明します。記録の登録、証明の記録・確認・状態、記録の確認、属性での照会、スキーマ・回路の読み出し、検証と発行の数。API キーの要否と SDK の関数つき。",
       crumbCur: "API リファレンス",
       h1: "API リファレンス",
       lead: "呼び出しを1本ずつ、同じ形で説明します。何をするか、API キーが要るか、SDK のどの関数か、主な欄と、短い例。",
@@ -354,11 +413,14 @@ const C = isJa
       baseH: "ベース URL",
       baseP: "SDK の create() の既定値と同じです。",
       authH: "API キー",
-      authP1: "書き込む呼び出し（記録の登録・証明の記録）には API キーが要ります。キーはダッシュボードで発行し、",
+      authP1: "書き込む呼び出し（記録の登録・証明の記録）と、属性での照会には API キーが要ります。キーはダッシュボードで発行し、",
       authP2: "ヘッダーで送ります。",
-      authP3: "でも受け付けます。読む・確かめる呼び出しは、キーなしで使えます。",
+      authP3: "でも受け付けます。そのほかの読む・確かめる呼び出しは、キーなしで使えます。",
       errH: "エラー",
       errP: "エラーは HTTP の状態コードと、{ \"error\": \"…\" } の形で返ります。キーが無い・無効なときは 401。キーなしで使える呼び出しには、1分あたりの回数の上限があり、超えると 429 です。",
+      chainsH: "使えるチェーン",
+      chainsP: "ブロックチェーンにも記録・確認するときは、chainId に次の ID を渡します。chainId を省くと、Lemma にだけ記録されます。",
+      chainsTh: ["chainId", "チェーン", "種類"],
       listH: "呼び出しの一覧",
       listTh: ["すること", "呼び出し", "SDK", "API キー"],
       fieldsReq: "リクエストの主な欄",
@@ -378,7 +440,7 @@ const C = isJa
   : {
       title: "API reference | Lemma Docs",
       description:
-        "Each Lemma API call, one by one: registering records; recording, verifying and reading proofs; looking up records; reading schemas and circuits; and the verification and issuance counters. With API key requirements and SDK functions.",
+        "Each Lemma API call, one by one: registering records; recording, verifying and reading proofs; looking up records; querying by attribute; reading schemas and circuits; and the verification and issuance counters. With API key requirements and SDK functions.",
       crumbCur: "API reference",
       h1: "API reference",
       lead: "Each call, explained one by one in the same shape: what it does, whether it needs an API key, which SDK function to use, the main fields, and a short example.",
@@ -386,11 +448,14 @@ const C = isJa
       baseH: "Base URL",
       baseP: "The same as the default of the SDK's create().",
       authH: "API key",
-      authP1: "Calls that write (registering a record, recording a proof) need an API key. Issue a key in the dashboard and send it in the ",
+      authP1: "Calls that write (registering a record, recording a proof) and the attribute query need an API key. Issue a key in the dashboard and send it in the ",
       authP2: " header.",
-      authP3: " is also accepted. Calls that read or verify can be used without a key.",
+      authP3: " is also accepted. The other calls that read or verify can be used without a key.",
       errH: "Errors",
       errP: "Errors come back with an HTTP status code in the form { \"error\": \"…\" }. A missing or invalid key returns 401. Calls usable without a key have a per-minute limit; going over it returns 429.",
+      chainsH: "Supported chains",
+      chainsP: "To also record or verify on-chain, pass one of these IDs as chainId. Without chainId, the record is kept in Lemma only.",
+      chainsTh: ["chainId", "Chain", "Kind"],
       listH: "All calls",
       listTh: ["What it does", "Call", "SDK", "API key"],
       fieldsReq: "Main request fields",
@@ -448,6 +513,19 @@ const TOC: ReadonlyArray<readonly [string, string]> = [["basics", C.basicsH], ..
         </div>
         <h3>{C.errH}</h3>
         <p>{C.errP}</p>
+
+        <h3 id="chains">{C.chainsH}</h3>
+        <p>{C.chainsP}</p>
+        <table class="dpar">
+          <tr>{C.chainsTh.map((h) => <th>{h}</th>)}</tr>
+          {CHAINS.map(([id, name, kind]) => (
+            <tr>
+              <td class="mono"><b>{id}</b></td>
+              <td>{name}</td>
+              <td>{kind}</td>
+            </tr>
+          ))}
+        </table>
 
         <h3>{C.listH}</h3>
         <table class="dpar">
