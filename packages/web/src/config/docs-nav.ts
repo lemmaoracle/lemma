@@ -114,7 +114,7 @@ const JA = {
   compare: "ほかの方法との違い",
   try: "試す・確かめる",
   verify: "検証センター",
-  dashboard: "ダッシュボード",
+  dashboard: "Lemma Dashboard",
 };
 
 /* ユースケースの英語名は config/usecases-v48/meta.en.json の name に合わせる。 */
@@ -141,7 +141,7 @@ const EN: typeof JA = {
   compare: "How it compares",
   try: "Try and verify",
   verify: "Verification Center",
-  dashboard: "Dashboard",
+  dashboard: "Lemma Dashboard",
 };
 
 export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<DocsNavGroup> => {
