@@ -54,6 +54,15 @@ export type DecryptOutput = Readonly<{
   payload: unknown;
 }>;
 
+export type DigestInput = Readonly<{
+  bytes: Uint8Array;
+}>;
+
+export type DigestOutput = Readonly<{
+  docHash: string;
+  cid: string;
+}>;
+
 // Base32 alphabet (RFC 4648, lowercased, no padding)
 const BASE32_CHARS = "abcdefghijklmnopqrstuvwxyz234567";
 
@@ -268,6 +277,23 @@ export const encrypt = (_client: LemmaClient, input: EncryptInput): Promise<Encr
     algorithm,
   });
 };
+
+/**
+ * Derive the docHash and CID of a document from its bytes.
+ *
+ * The plaintext counterpart of {@link encrypt}: `docHash` is SHA3-256 and
+ * `cid` is CIDv1-raw (sha2-256), the same derivation `encrypt` applies to its
+ * ciphertext bytes. Unlike `encrypt` it uses no key and no randomness, so the
+ * same bytes always yield the same output. This function performs no network
+ * I/O. The `_client` parameter is accepted for forward-compatibility of the
+ * public signature and is not read; it is retained so future versions may add
+ * client-bound behavior without a breaking change.
+ */
+export const digest = (_client: LemmaClient, input: DigestInput): Promise<DigestOutput> =>
+  Promise.resolve({
+    docHash: `0x${bytesToHex(sha3_256(input.bytes))}`,
+    cid: computeCidV1Raw(input.bytes),
+  });
 
 export const decrypt = (input: DecryptInput): Promise<DecryptOutput> => {
   const encryptedDoc = base64ToBytes(input.ciphertext);

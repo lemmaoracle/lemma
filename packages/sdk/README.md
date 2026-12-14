@@ -100,6 +100,29 @@ console.log("Proof status:", proofResult.status);
 
 ## 🛠️ Advanced Usage
 
+### Plaintext Documents
+
+`digest` is the plaintext counterpart of `encrypt`. It derives `docHash` and `cid` from the document bytes exactly as `encrypt` derives them from its ciphertext, with no key, no randomness and no network I/O — the same bytes always yield the same values.
+
+```typescript
+import { canonicalSort, digest, documents } from "@lemmaoracle/sdk";
+
+// Any bytes work. For JSON, serialize deterministically first.
+const { bytes } = canonicalSort({ weather: "rain", temperature: 12, city: "Tokyo" });
+
+const { docHash, cid } = await digest(client, { bytes });
+// docHash: "0x" + SHA3-256(bytes), cid: CIDv1-raw (sha2-256) of bytes
+
+await documents.register(client, {
+  docHash,
+  cid,
+  issuerId: "weather-issuer",
+  subjectId: "tokyo-weather",
+  commitments: prep.commitments,
+  revocation: { scheme: "none", root: "0x" + "0".repeat(64) },
+});
+```
+
 ### Custom ZK Circuits
 
 ```typescript
