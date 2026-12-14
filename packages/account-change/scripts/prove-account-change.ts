@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generate a REAL Groth16 proof for `account-change-v1` (ProofGate).
+ * Generate a REAL Groth16 proof for `account-change-v1.1` (ProofGate).
  *
  * This is the first-path prover: a local script that takes the demo
  * vendor bundle, the CLUBS-issued proof card (`GET /api/gate-card/{ref}`),

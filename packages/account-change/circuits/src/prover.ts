@@ -23,6 +23,8 @@
 import { createHash } from "node:crypto";
 import { poseidon1, poseidon2, poseidon3, poseidon4 } from "poseidon-lite";
 import {
+  EMPTY_OLD_ACCOUNT,
+  EMPTY_OLD_ACCOUNT_HASH,
   accountHashOf,
   auditRefOf,
   credentialCommitmentOf,
@@ -31,7 +33,7 @@ import {
   type CredentialSpec,
 } from "./derivations.js";
 
-export const CIRCUIT_ID = "account-change-v1";
+export const CIRCUIT_ID = "account-change-v1.1";
 
 /** Public-signal positions (README「Public signal order (16 signals, v1.1)」). */
 export const SIGNAL = {
@@ -150,6 +152,7 @@ export interface ProverBuildResult {
   derivation: {
     credentialCommitment: string;
     newAccountHash: string;
+    /** The old-account hash folded into `auditRef` (EMPTY_OLD_ACCOUNT_HASH when `isFirst = 1`). */
     oldAccountHash: string;
     bankEvidenceHash: string;
     oldAccountAtRest: string;
@@ -311,7 +314,8 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
       "requiredRoleHash mismatch: the bundle and the gate card disagree",
     ) &&
     check(
-      gate.oldAccountHash === undefined ||
+      gate.isFirst === 1 ||
+        gate.oldAccountHash === undefined ||
         BigInt(gate.oldAccountHash) === BigInt(bundle.oldAccountHash),
       "oldAccountHash mismatch: the gate card was issued for a different " +
         "registered account than this bundle carries",
@@ -432,7 +436,24 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
       "for this request (re-request the card, or check the registered account)",
   );
 
-  const auditRef = auditRefOf(bindingSalt, newAccountHash, oldAccountHash, bankEvidenceHash);
+  /* What the circuit opens as the old account. An account change opens the
+     registered account from its real fields. A first registration has none: the
+     circuit leaves those fields unbound but still folds their hash into auditRef,
+     so the agreed all-zero tuple is supplied (EMPTY_OLD_ACCOUNT) and the gate
+     recomputes auditRef with EMPTY_OLD_ACCOUNT_HASH. */
+  const first = gate.isFirst === 1;
+  const openedOldAccount = first
+    ? EMPTY_OLD_ACCOUNT
+    : {
+        bankCode: BigInt(bundle.oldAccount.bankCode),
+        branchCode: BigInt(bundle.oldAccount.branchCode),
+        accountType: BigInt(bundle.oldAccount.accountType),
+        accountNumber: BigInt(bundle.oldAccount.accountNumber),
+        holderNameHash,
+      };
+  const openedOldAccountHash = first ? EMPTY_OLD_ACCOUNT_HASH : oldAccountHash;
+
+  const auditRef = auditRefOf(bindingSalt, newAccountHash, openedOldAccountHash, bankEvidenceHash);
 
   const ctxA = poseidon4([
     CONTEXT_DOMAIN_A,
@@ -462,11 +483,11 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
     merklePath: [...cred.merklePath],
     merkleIndices: [...cred.merkleIndices],
     bindingSalt: bindingSalt.toString(),
-    oldBankCode: BigInt(bundle.oldAccount.bankCode).toString(),
-    oldBranchCode: BigInt(bundle.oldAccount.branchCode).toString(),
-    oldAccountType: BigInt(bundle.oldAccount.accountType).toString(),
-    oldAccountNumber: BigInt(bundle.oldAccount.accountNumber).toString(),
-    oldHolderNameHash: holderNameHash.toString(),
+    oldBankCode: openedOldAccount.bankCode.toString(),
+    oldBranchCode: openedOldAccount.branchCode.toString(),
+    oldAccountType: openedOldAccount.accountType.toString(),
+    oldAccountNumber: openedOldAccount.accountNumber.toString(),
+    oldHolderNameHash: openedOldAccount.holderNameHash.toString(),
     bankCode: BigInt(args.account.bankCode).toString(),
     branchCode: BigInt(args.account.branchCode).toString(),
     accountType: BigInt(args.account.accountType).toString(),
@@ -524,7 +545,7 @@ export const buildProverInput = (args: BuildProverInputArgs): ProverBuildResult 
     derivation: {
       credentialCommitment: credentialCommitment.toString(),
       newAccountHash: newAccountHash.toString(),
-      oldAccountHash: oldAccountHash.toString(),
+      oldAccountHash: openedOldAccountHash.toString(),
       bankEvidenceHash: bankEvidenceHash.toString(),
       oldAccountAtRest: oldAccountAtRest.toString(),
       auditRef: auditRef.toString(),

@@ -24,7 +24,8 @@ export const ACCOUNT_DOMAIN = 1101n;
 /**
  * Domain tag for the old-account-at-rest binding (v1.1, issue #1244):
  * `oldAccountAtRest = Poseidon3(1104, oldAccountHash, bindingSalt)`.
- * The gate fixes this as a public input and the registry leaf carries it.
+ * The gate fixes this as a public input for every request (the nonce is
+ * per request, so the value is never stored in the registry tree).
  */
 export const OLD_AT_REST_DOMAIN = 1104n;
 
@@ -139,11 +140,34 @@ export function accountHashOf(a: AccountTuple): bigint {
 }
 
 /**
+ * The old-account tuple of a first registration (v1.1): every field is 0.
+ *
+ * With `isFirst = 1` the circuit does not bind the old-account fields to
+ * anything, but it still folds `Poseidon6(1101, old fields)` into
+ * `auditRef`. The gate has to recompute `auditRef` from its own records, so
+ * the value needs one agreed form: the prover supplies this all-zero tuple
+ * and both sides use {@link EMPTY_OLD_ACCOUNT_HASH} as the old-account hash.
+ * A prover that supplies anything else produces an `auditRef` the gate
+ * rejects (fail-closed).
+ */
+export const EMPTY_OLD_ACCOUNT: AccountTuple = {
+  bankCode: 0n,
+  branchCode: 0n,
+  accountType: 0n,
+  accountNumber: 0n,
+  holderNameHash: 0n,
+};
+
+/** `Poseidon6(1101, 0, 0, 0, 0, 0)` — the old-account hash inside `auditRef` when `isFirst = 1`. */
+export const EMPTY_OLD_ACCOUNT_HASH: bigint = accountHashOf(EMPTY_OLD_ACCOUNT);
+
+/**
  * `oldAccountAtRest` — the gate-fixed binding of the old account (v1.1).
  * Hash of the old account tuple, salted with the per-request nonce so the
- * raw fingerprint never appears as a public input. `oldAccountHash === 0n`
- * (first registration) is carried through unchanged (Poseidon3(1104, 0, r))
- * so the gate can still fix a stable value; the circuit ties isFirst to it.
+ * raw fingerprint never appears as a public input. Only an account change
+ * (`isFirst = 0`) uses it; for a first registration the gate fixes the
+ * public input to 0 and this function is not called (the circuit requires
+ * `isFirst = 1` ⇔ `oldAccountAtRest = 0`).
  */
 export function oldAccountAtRestOf(oldAccountHash: bigint, bindingSalt: bigint): bigint {
   return poseidon3([OLD_AT_REST_DOMAIN, oldAccountHash, bindingSalt]);
