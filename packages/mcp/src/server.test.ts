@@ -54,7 +54,7 @@ describe("createLemmaMcpServer", () => {
 
     expect(client.getServerVersion()).toEqual({
       name: "@lemmaoracle/mcp",
-      version: "0.0.23",
+      version: "0.0.24",
     });
 
     const { tools } = await client.listTools();
