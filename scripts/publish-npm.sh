@@ -168,18 +168,6 @@ publish_mcp() {
     cd packages/mcp
 
     npm version $VERSION --no-git-tag-version
-    cp package.json package.json.backup
-    _BACKUP_FILES+=("$(pwd)/package.json.backup")
-
-    local sdk_version=$(node -p "require('../sdk/package.json').version")
-    local spec_version=$(node -p "require('../spec/package.json').version")
-    node -e "
-const pkg = require('./package.json');
-pkg.dependencies['@lemmaoracle/sdk'] = '^${sdk_version}';
-pkg.dependencies['@lemmaoracle/spec'] = '^${spec_version}';
-require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
-"
-
     local mcp_version=$(node -p "require('./package.json').version")
 
     # Sync version to server.json (top-level + packages[].version)
@@ -195,6 +183,23 @@ fs.writeFileSync('./server.json', JSON.stringify(server, null, 2) + '\n');
 
     # Sync PACKAGE_VERSION in server.ts
     sed -i "s/^const PACKAGE_VERSION = \".*\";/const PACKAGE_VERSION = \"${mcp_version}\";/" src/server.ts
+
+    # Rebuild: the build at the top ran before the bump, so dist still reports the
+    # old version. Keep this above the workspace: rewrite below — once the ranges
+    # are rewritten, pnpm sees changed dependencies and reinstalls.
+    pnpm build
+
+    cp package.json package.json.backup
+    _BACKUP_FILES+=("$(pwd)/package.json.backup")
+
+    local sdk_version=$(node -p "require('../sdk/package.json').version")
+    local spec_version=$(node -p "require('../spec/package.json').version")
+    node -e "
+const pkg = require('./package.json');
+pkg.dependencies['@lemmaoracle/sdk'] = '^${sdk_version}';
+pkg.dependencies['@lemmaoracle/spec'] = '^${spec_version}';
+require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
+"
 
     echo "📝 Updated @lemmaoracle/mcp version: $mcp_version"
     echo "🚀 Publishing @lemmaoracle/mcp..."
