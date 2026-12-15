@@ -14,3 +14,13 @@
 | attribute-check.jpg | /ja/solutions/attribute-check/ |
 | origin-check.jpg | /ja/solutions/origin-check/ |
 | record-proof.jpg | /ja/solutions/record-proof/ |
+
+## 2026-12-15 に足したもの
+
+| ファイル | ページ |
+|---|---|
+| home-en.jpg | /（英語のトップ） |
+| docs-en.jpg | /docs/ とその下のページ |
+| docs-ja.jpg | /ja/docs/ とその下のページ |
+
+同じ作りで、HTML をブラウザで描いて撮ったものです。見出しは各ページの h1 と同じ文です。
