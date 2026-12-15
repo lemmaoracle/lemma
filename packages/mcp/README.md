@@ -57,7 +57,8 @@ Add this to your Claude Desktop MCP config:
 }
 ```
 
-Get an API key at https://lemma.frame00.com/services. `LEMMA_API_BASE` can
+Get an API key in the [Lemma Dashboard](https://dashboard.lemma.workers.dev/signin)
+([5-minute quickstart](https://lemma.frame00.com/docs/quickstart/)). `LEMMA_API_BASE` can
 be omitted (defaults to production endpoint).
 
 ## Try it in Glama Inspector

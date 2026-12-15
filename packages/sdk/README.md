@@ -37,6 +37,8 @@ The Lemma SDK provides a functional, immutable API for:
 
 Here's a summary of the most common workflow for using Lemma SDK:
 
+You need an API key first. Create one in the [Lemma Dashboard](https://dashboard.lemma.workers.dev/signin); the [5-minute quickstart](https://lemma.frame00.com/docs/quickstart/) walks through it.
+
 ```typescript
 import {
   create,
