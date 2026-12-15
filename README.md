@@ -14,7 +14,9 @@ verification record is anchored.
 ## Learn more
 
 - 🌐 **Website**: https://lemma.frame00.com
-- 📄 **Services**: https://lemma.frame00.com/services
+- 🔑 **[Lemma Dashboard](https://dashboard.lemma.workers.dev/signin)**: create an API key and try the sandbox ([5-minute quickstart](https://lemma.frame00.com/docs/quickstart/))
+- 📘 **Docs**: https://lemma.frame00.com/docs/
+- 📄 **Solutions**: https://lemma.frame00.com/solutions/
 - ✍️ **Blog & essays**: https://lemma.frame00.com/blog
 - ❓ **FAQ**: https://lemma.frame00.com/blog/faq
 
