@@ -9,7 +9,7 @@
  *   API：workers リポジトリ packages/api/src/router.ts（どの呼び出しにキーが要るか）・routes/*（欄と状態）・
  *        middleware/auth.ts（x-api-key と Authorization: Bearer）。
  *   型：packages/spec/src/index.ts。SDK：packages/sdk/src/namespaces/*・client.ts（既定のベース URL）。
- *   属性の照会（routes/verified-attributes.ts）と使えるチェーン（config/chains.ts）は 2026-12-14 に足した。
+ *   属性の照会（routes/verified-attributes.ts）は 2026-12-14 に足した。
  *   変わったら、ここも合わせる。確かめられないことは書かない（PR の「Aggre さんに確かめたいこと」へ）。
  * - 説明の一部は、旧サイトの5つの証明のページ（6ed73a45）の API の囲み（送るのはハッシュだけ・
  *   未登録は 404・本文の欄は返らない・検証は無料でキー不要）から引いた。
@@ -381,15 +381,6 @@ ${T("# → {\"verified\":{\"count\":…,\"bySource\":[…]},\"issued\":{\"count\
   },
 ];
 
-/* ブロックチェーンにも記録するときに chainId で渡せるチェーン。
-   workers の packages/api/src/config/chains.ts で、登録・証明・中継のコントラクトの住所がそろっているもの（2026-12-14 に確かめた）。 */
-const CHAINS: ReadonlyArray<readonly [id: number, name: string, kind: string]> = [
-  [8453, "Base", T("本番のチェーン", "Mainnet")],
-  [84532, "Base Sepolia", T("テスト用", "Testnet")],
-  [10143, "Monad Testnet", T("テスト用", "Testnet")],
-  [1301, "Unichain Sepolia", T("テスト用", "Testnet")],
-];
-
 const KEY_LABEL = {
   need: T("API キー：要る", "API key: required"),
   free: T("API キー：不要", "API key: not required"),
@@ -418,9 +409,6 @@ const C = isJa
       authP3: "でも受け付けます。そのほかの読む・確かめる呼び出しは、キーなしで使えます。",
       errH: "エラー",
       errP: "エラーは HTTP の状態コードと、{ \"error\": \"…\" } の形で返ります。キーが無い・無効なときは 401。キーなしで使える呼び出しには、1分あたりの回数の上限があり、超えると 429 です。",
-      chainsH: "使えるチェーン",
-      chainsP: "ブロックチェーンにも記録・確認するときは、chainId に次の ID を渡します。chainId を省くと、Lemma にだけ記録されます。",
-      chainsTh: ["chainId", "チェーン", "種類"],
       listH: "呼び出しの一覧",
       listTh: ["すること", "呼び出し", "SDK", "API キー"],
       fieldsReq: "リクエストの主な欄",
@@ -453,9 +441,6 @@ const C = isJa
       authP3: " is also accepted. The other calls that read or verify can be used without a key.",
       errH: "Errors",
       errP: "Errors come back with an HTTP status code in the form { \"error\": \"…\" }. A missing or invalid key returns 401. Calls usable without a key have a per-minute limit; going over it returns 429.",
-      chainsH: "Supported chains",
-      chainsP: "To also record or verify on-chain, pass one of these IDs as chainId. Without chainId, the record is kept in Lemma only.",
-      chainsTh: ["chainId", "Chain", "Kind"],
       listH: "All calls",
       listTh: ["What it does", "Call", "SDK", "API key"],
       fieldsReq: "Main request fields",
@@ -513,19 +498,6 @@ const TOC: ReadonlyArray<readonly [string, string]> = [["basics", C.basicsH], ..
         </div>
         <h3>{C.errH}</h3>
         <p>{C.errP}</p>
-
-        <h3 id="chains">{C.chainsH}</h3>
-        <p>{C.chainsP}</p>
-        <table class="dpar">
-          <tr>{C.chainsTh.map((h) => <th>{h}</th>)}</tr>
-          {CHAINS.map(([id, name, kind]) => (
-            <tr>
-              <td class="mono"><b>{id}</b></td>
-              <td>{name}</td>
-              <td>{kind}</td>
-            </tr>
-          ))}
-        </table>
 
         <h3>{C.listH}</h3>
         <table class="dpar">
