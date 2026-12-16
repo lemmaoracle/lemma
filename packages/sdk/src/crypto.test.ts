@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { create } from "./client.js";
-import { encrypt, decrypt, derivePublicKey } from "./crypto.js";
+import { encrypt, decrypt, digest, derivePublicKey } from "./crypto.js";
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { bytesToHex } from "@noble/hashes/utils";
 
@@ -75,6 +75,44 @@ describe("encrypt", () => {
 
     expect(result.docHash).toMatch(/^0x[a-f0-9]{64}$/);
     expect(result.cid).toMatch(/^bafkrei/);
+  });
+});
+
+describe("digest", () => {
+  const client = create({ apiBase: "http://localhost:8787" });
+
+  // Known answers: SHA3-256 (FIPS 202) and CIDv1-raw (sha2-256) of the bytes.
+  it.each([
+    {
+      name: "empty bytes",
+      bytes: new Uint8Array(),
+      docHash: "0xa7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a",
+      cid: "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",
+    },
+    {
+      name: '"hello world"',
+      bytes: new TextEncoder().encode("hello world"),
+      docHash: "0x644bcc7e564373040999aac89e7622f3ca71fba1d972fd94a31c3bfbf24e3938",
+      cid: "bafkreifzjut3te2nhyekklss27nh3k72ysco7y32koao5eei66wof36n5e",
+    },
+  ])("returns the known docHash and cid for $name", async ({ bytes, docHash, cid }) => {
+    expect(await digest(client, { bytes })).toEqual({ docHash, cid });
+  });
+
+  it("returns the same output for the same bytes, whatever the client", async () => {
+    const bytes = new TextEncoder().encode("hello world");
+    const other = create({ apiBase: "http://localhost:9999", apiKey: "key" });
+
+    expect(await digest(other, { bytes })).toEqual(await digest(client, { bytes }));
+  });
+
+  it("matches the docHash and cid encrypt derives from its ciphertext bytes", async () => {
+    const holderKey = bytesToHex(secp256k1.getPublicKey(secp256k1.utils.randomPrivateKey(), true));
+    const enc = await encrypt(client, { payload: { age: 25, country: "JP" }, holderKey });
+
+    const bytes = Uint8Array.from(Buffer.from(enc.ciphertext, "base64"));
+
+    expect(await digest(client, { bytes })).toEqual({ docHash: enc.docHash, cid: enc.cid });
   });
 });
 

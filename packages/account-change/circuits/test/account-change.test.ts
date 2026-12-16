@@ -27,6 +27,7 @@ import { createHash } from "node:crypto";
 import { groth16 } from "snarkjs";
 import { poseidon1, poseidon2, poseidon3, poseidon4 } from "poseidon-lite";
 import {
+  EMPTY_OLD_ACCOUNT_HASH,
   accountHashOf,
   auditRefOf,
   credentialCommitmentOf,
@@ -81,6 +82,8 @@ interface Fixture {
   auditRef: bigint;
   nullifier: bigint;
   oldAccountHash: bigint;
+  newAccountHash: bigint;
+  bankEvidenceHash: bigint;
   bindingSalt: bigint;
 }
 
@@ -233,6 +236,8 @@ function buildFixture(overrides: FixtureOverrides = {}): Fixture {
     auditRef,
     nullifier,
     oldAccountHash,
+    newAccountHash,
+    bankEvidenceHash,
     bindingSalt,
   };
 }
@@ -291,6 +296,36 @@ describe.runIf(circuitBuilt)("AccountChangeV1 circuit (v1.1)", () => {
     const { proof, publicSignals } = await groth16.fullProve(f.input, WASM_PATH, ZKEY_PATH);
     expect(await groth16.verify(vkey, publicSignals, proof)).toBe(true);
   }, 60000);
+
+  it("first registration: the all-zero old account gives the auditRef a gate can recompute", async () => {
+    // With isFirst = 1 the old-account fields are unbound, but their
+    // Poseidon6 still enters auditRef. The agreed form is the all-zero
+    // tuple, so a gate that holds only (nonce, new account, evidence)
+    // derives the same auditRef with EMPTY_OLD_ACCOUNT_HASH.
+    const f = buildFixture({ isFirst: 1n });
+    const input = {
+      ...f.input,
+      oldBankCode: "0",
+      oldBranchCode: "0",
+      oldAccountType: "0",
+      oldAccountNumber: "0",
+      oldHolderNameHash: "0",
+    };
+    const { proof, publicSignals } = await groth16.fullProve(input, WASM_PATH, ZKEY_PATH);
+    expect(await groth16.verify(vkey, publicSignals, proof)).toBe(true);
+    expect(publicSignals[SIG.auditRef]).toBe(
+      auditRefOf(
+        f.bindingSalt,
+        f.newAccountHash,
+        EMPTY_OLD_ACCOUNT_HASH,
+        f.bankEvidenceHash,
+      ).toString(),
+    );
+    // Any other old tuple (here: the fixture's real-looking one) yields a
+    // different auditRef — the gate's recomputation rejects it.
+    const other = await groth16.fullProve(f.input, WASM_PATH, ZKEY_PATH);
+    expect(other.publicSignals[SIG.auditRef]).not.toBe(publicSignals[SIG.auditRef]);
+  }, 120000);
 
   it("proves a credential at a non-zero Merkle index (right-branch mux)", async () => {
     const f = buildFixture({ leafIndex: 5 });

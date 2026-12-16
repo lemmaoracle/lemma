@@ -64,5 +64,5 @@
     "holderName": "テスト取引先B"
   },
   "oldAccountHash": "6727344254255388913778584361583660384366919413583048464734161677674642574027",
-  "circuitId": "account-change-v1"
+  "circuitId": "account-change-v1.1"
 }

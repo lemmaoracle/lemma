@@ -112,6 +112,7 @@ const jsonLd = {
   description={post.abstract}
   metaType="page"
   pagePath={start ? "/docs/quickstart/" : `/docs/guides/${post.slug}/`}
+  ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Navigation locale={locale} t={t.nav} base={base} />

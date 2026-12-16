@@ -574,7 +574,7 @@ const jsonLd = {
 const TOC: ReadonlyArray<readonly [string, string]> = [["basics", C.basicsH], ...EPS.map((e) => [e.id, e.toc] as const)];
 ---
 
-<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/api/">
+<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/api/" ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Navigation locale={locale} t={t.nav} base={base} />
 

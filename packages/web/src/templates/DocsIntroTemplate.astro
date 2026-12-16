@@ -202,7 +202,7 @@ const jsonLd = {
 };
 ---
 
-<Layout locale={locale} title={title} description={description} metaType="page" pagePath="/docs/">
+<Layout locale={locale} title={title} description={description} metaType="page" pagePath="/docs/" ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Navigation locale={locale} t={t.nav} base={base} />
 

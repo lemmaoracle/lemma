@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Seed the TEST-ONLY demo vendor bundle for account-change-v1 (Proof Card).
+ * Seed the TEST-ONLY demo vendor bundle for account-change-v1.1 (Proof Card).
  *
  * ⚠ TEST-ONLY — never use in production. Every key below is a fixed demo
  * default (or an env override intended for tests). The demo secret is
@@ -124,7 +124,7 @@ const DEMO_NOW_MS = Number(env("DEMO_NOW", String(Date.now())));
 
 // ── circuit constants ──────────────────────────────────────────────────────
 
-const CIRCUIT_ID = "account-change-v1";
+const CIRCUIT_ID = "account-change-v1.1";
 const CREDENTIAL_STATUS = 1;
 
 /** Golden value pinned by circuits/test/account-change.test.ts. */

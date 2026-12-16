@@ -75,7 +75,7 @@ const jsonLd = [
   description={m.description}
   ogTitle={isJa ? `${m.ogTitle}｜Lemma` : `${m.ogTitle} | Lemma`}
   ogDescription={m.ogDescription}
-  ogImage={isJa ? `${SITE}/assets/og-v48/${slug}.jpg` : `${SITE}/og/home/en.png`}
+  ogImage={`${SITE}/assets/og-v48/${slug}${isJa ? "" : "-en"}.jpg`}
   jsonLd={jsonLd}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
