@@ -14,7 +14,9 @@ Lemma を通して AI が読み取るすべての属性には、恒久的なプ�
 ## 詳細
 
 - 🌐 **ウェブサイト**: https://lemma.frame00.com/ja
-- 📄 **サービス**: https://lemma.frame00.com/ja/services
+- 🔑 **[Lemma Dashboard](https://dashboard.lemma.workers.dev/signin?lang=ja)**: API キーを作って、Sandbox で試せます（[5分クイックスタート](https://lemma.frame00.com/ja/docs/quickstart/)）
+- 📘 **ドキュメント**: https://lemma.frame00.com/ja/docs/
+- 📄 **ユースケース**: https://lemma.frame00.com/ja/solutions/
 - ✍️ **ブログ・エッセイ**: https://lemma.frame00.com/ja/blog
 - ❓ **FAQ**: https://lemma.frame00.com/ja/blog/faq
 

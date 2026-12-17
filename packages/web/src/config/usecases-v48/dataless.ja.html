@@ -24,8 +24,18 @@
 <div class="p3">
 <div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M4 22s7-11 18-11 18 11 18 11-7 11-18 11S4 22 4 22z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="22" r="5" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 38 38 6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>01</small><b>条件を満たしている</b><em>「20歳以上である」「資格がある」だけを示します。値そのものは渡しません。</em></span></div>
 <div><i><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="20" cy="15" r="7" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 40c0-8 6-13 13-13 3 0 5 .7 7 2" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>02</small><b>本人のものである</b><em>登録された鍵の持ち主であることを、鍵を送らずに示します。</em></span></div>
-<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>登録のあと、変わっていない</b><em>記録の指紋が、登録したときのままであることを確かめられます。</em></span></div>
+<div><i><svg viewBox="0 0 48 48" width="48" height="48"><path d="M10 5h15l9 9v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5v9h9M13 21h13M13 27h8" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="33" r="9" fill="#a8e010" stroke="#12140e" stroke-width="2"/><path d="m31 33 3 3 5-6" fill="none" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><small>03</small><b>登録のあと、改ざんされていない</b><em>記録の指紋が、登録したものと同じであることを確かめられます。</em></span></div>
 </div>
+</div></section>
+
+<section class="sec usew"><div class="wrap">
+<span class="slab" role="heading" aria-level="2">使える場面</span>
+<div class="uwr">
+<a href="/ja/solutions/use-cases/ai-document-isolation/"><b>社内文書を AI に使わせる</b><em>原本は渡さず、AI に必要な事実だけを証明つきで渡す。</em><i aria-hidden="true">→</i></a>
+<a href="/ja/solutions/use-cases/counterparty-screening/"><b>取引先審査の結果の共有</b><em>与信・反社の照合は、結果だけを受け取る。</em><i aria-hidden="true">→</i></a>
+<a href="/ja/solutions/use-cases/customer-flag-need-to-know/"><b>注意が必要な顧客の申し送り</b><em>現場には印だけを渡し、理由は権限のある人に留める。</em><i aria-hidden="true">→</i></a>
+</div>
+<p class="uwn">ほかに、年齢・資格の確認、取引先への実績の提示、住民や会員の活動記録などにも。<span><b>公共インフラの現場に導入</b></span></p>
 </div></section>
 
 <section class="sec apis" id="api"><div class="wrap">
@@ -42,7 +52,6 @@
 <div><small>Lemma に届かないもの</small><span>原本、値そのもの、個人情報</span></div>
 </div>
 
-<p class="stt"><span class="sttl">使える場面：</span>年齢・資格の確認 ・ 取引先への実績の提示 ・ 住民や会員の活動記録 など　｜　<b>公共インフラの現場に導入</b></p>
 </div>
 <div>
 <div class="flowx"><div><b>持ち主・御社</b>原本は置いたまま</div><span>→</span><div class="lm"><b>Lemma</b>指紋・コミットメント・証明・識別子。中身は届かない</div><span>→</span><div><b>確かめる相手</b>条件だけを検証</div></div>
@@ -65,8 +74,8 @@
 <a href="/ja/solutions/impersonation/"><small>USE CASE 01</small><b>なりすまし対策</b><em>依頼を、実行の直前に検証する。証明が無ければ、実行しない。</em><i><u>詳しく見る</u><s>→</s></i></a>
 <a href="/ja/solutions/agent-authority/"><small>USE CASE 03</small><b>AI エージェントの権限</b><em>AI が支払う・操作する前に、任された上限の内かを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
 <a href="/ja/solutions/attribute-check/"><small>USE CASE 04</small><b>本人・年齢・資格の確認</b><em>年齢や資格を、値を見せずに確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
-<a href="/ja/solutions/origin-check/"><small>USE CASE 05</small><b>公式発信の発信元の確認</b><em>お知らせや記事が、出したときのままかを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
-<a href="/ja/solutions/record-proof/"><small>USE CASE 06</small><b>記録・書類の証明</b><em>報告書や書類に証明を付け、受け取った相手が自分で確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/origin-check/"><small>USE CASE 05</small><b>公式発信の発信元の確認</b><em>お知らせや記事が、改ざんされていないかを確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
+<a href="/ja/solutions/record-proof/"><small>USE CASE 06</small><b>記録・書類の証明</b><em>報告書や書類に証明を付け、取引先や監査の担当者が自分で確かめる。</em><i><u>詳しく見る</u><s>→</s></i></a>
 </div>
 <p class="ucm"><span><b>ここに無いユースケースも、ご相談ください。</b>業務を伺って、証明の組み合わせからご提案します。</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9" target="_blank" rel="noopener">相談する →</a></p>
 </div></section>

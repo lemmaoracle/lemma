@@ -1,7 +1,7 @@
 {
   "name": "@lemmaoracle/content",
-  "version": "0.1.0",
-  "description": "Content \u2014 ZK circuit for file content commitment proof.",
+  "version": "0.1.1",
+  "description": "Content — ZK circuit for file content commitment proof.",
   "type": "module",
   "main": "dist/normalizer.js",
   "types": "dist/normalizer.d.ts",

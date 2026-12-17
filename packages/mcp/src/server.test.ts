@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -5,6 +6,11 @@ import { createLemmaMcpServer } from "./server.js";
 
 const API_BASE = "https://workers.lemma.test";
 const API_KEY = "lemma-test-api-key";
+
+// The server must report the version in package.json; publish-npm.sh bumps both.
+const { version: PACKAGE_VERSION } = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+) as { version: string };
 
 type Pair = Readonly<{ client: Client; close: () => Promise<void> }>;
 
@@ -54,7 +60,7 @@ describe("createLemmaMcpServer", () => {
 
     expect(client.getServerVersion()).toEqual({
       name: "@lemmaoracle/mcp",
-      version: "0.0.23",
+      version: PACKAGE_VERSION,
     });
 
     const { tools } = await client.listTools();

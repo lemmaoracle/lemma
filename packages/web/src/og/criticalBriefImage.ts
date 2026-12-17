@@ -56,18 +56,12 @@ const threatLabel = (brief: BriefEntry, locale: Locale): string =>
   CATEGORY_LABELS[brief.data.primary_category][locale === "ja" ? "ja" : "en"];
 
 /** 絶対配置のテキスト1つ（satori は position:absolute を解釈する）。 */
-const text = (
-  content: string,
-  style: Record<string, unknown>,
-): Record<string, unknown> => ({
+const text = (content: string, style: Record<string, unknown>): Record<string, unknown> => ({
   type: "div",
   props: { style: { position: "absolute", ...style }, children: content },
 });
 
-export async function renderCriticalBriefOg(
-  brief: BriefEntry,
-  locale: Locale,
-): Promise<Buffer> {
+export async function renderCriticalBriefOg(brief: BriefEntry, locale: Locale): Promise<Buffer> {
   if (brief.data.layout === "report") return renderReportOg(brief, locale);
   const no = String(brief.data.brief_no).padStart(3, "0");
   const threat = threatLabel(brief, locale);
@@ -123,7 +117,7 @@ export async function renderCriticalBriefOg(
     },
   };
 
-  const textSvg = await satori(node, {
+  const textSvg = await satori(node as Parameters<typeof satori>[0], {
     width: BRIEF_COVER_WIDTH,
     height: BRIEF_COVER_HEIGHT,
     fonts: FONTS,
@@ -154,7 +148,13 @@ const parseHeadline = (raw: string): { lines: string[]; accent: string | null } 
   const m = /<accent>([\s\S]*?)<\/accent>/.exec(raw);
   const accent = m ? m[1].trim() : null;
   const main = raw.replace(/<accent>[\s\S]*?<\/accent>/, "").trim();
-  return { lines: main.split(/\n/).map((l) => l.trim()).filter(Boolean), accent };
+  return {
+    lines: main
+      .split(/\n/)
+      .map((l) => l.trim())
+      .filter(Boolean),
+    accent,
+  };
 };
 
 /** 長い見出しは一段小さく。英語は語で折れるので字数の閾値を大きく取る。
@@ -173,7 +173,10 @@ const accentSize = (accent: string, size: number, ja: boolean): number => {
 
 /** 上段の札（Space Mono 700）。和文は Noto Sans JP Bold に落とす。 */
 const spaceMonoBold = readFileSync(
-  resolve(process.cwd(), "node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff"),
+  resolve(
+    process.cwd(),
+    "node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff",
+  ),
 );
 const REPORT_FONTS = [
   ...FONTS,
@@ -264,7 +267,11 @@ async function renderReportOg(brief: BriefEntry, locale: Locale): Promise<Buffer
     },
   };
 
-  const textSvg = await satori(node, { width: REPORT_W, height: REPORT_H, fonts: REPORT_FONTS });
+  const textSvg = await satori(node as Parameters<typeof satori>[0], {
+    width: REPORT_W,
+    height: REPORT_H,
+    fonts: REPORT_FONTS,
+  });
   const art = briefCoverArt(brief.data.brief_no);
   const ground =
     `<defs><linearGradient id="rog${no}" x1="0.4" y1="0" x2="0.6" y2="1">` +

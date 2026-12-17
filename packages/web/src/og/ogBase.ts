@@ -95,7 +95,7 @@ export function pickTitleFont(text: string): {
   maxWidth: number;
 } {
   const lines = text.split(/\n/);
-  const maxLine = Math.max(...lines.map((l) => [...l].length));
+  const maxLine = Math.max(...lines.map((l) => Array.from(l).length));
   if (lines.length <= 2 && maxLine <= 14) return { size: 100, lineHeight: 1.08, maxWidth: 1010 };
   if (lines.length <= 3 && maxLine <= 22) return { size: 84, lineHeight: 1.08, maxWidth: 1040 };
   return { size: 68, lineHeight: 1.12, maxWidth: 1040 };
@@ -292,7 +292,12 @@ export function layoutBalancedTitle(raw: string): {
       else lo = mid + 1;
     }
     const lines = packAtLimit(tokens, tokenWidths, sep, sepWidth, lo);
-    return { text: lines.join("\n"), size: tier.size, lineHeight: tier.lineHeight, maxWidth: tier.maxWidth };
+    return {
+      text: lines.join("\n"),
+      size: tier.size,
+      lineHeight: tier.lineHeight,
+      maxWidth: tier.maxWidth,
+    };
   }
 
   // Fallback: pathologically long title — pack greedily at the smallest
@@ -301,7 +306,12 @@ export function layoutBalancedTitle(raw: string): {
   const tier = TITLE_TIERS[TITLE_TIERS.length - 1];
   const tokenWidths = tokens.map((t) => textWidth(t, tier.size));
   const lines = packAtLimit(tokens, tokenWidths, sep, sepWidth, tier.maxWidth);
-  return { text: lines.join("\n"), size: tier.size, lineHeight: tier.lineHeight, maxWidth: tier.maxWidth };
+  return {
+    text: lines.join("\n"),
+    size: tier.size,
+    lineHeight: tier.lineHeight,
+    maxWidth: tier.maxWidth,
+  };
 }
 
 /** "2026-05-28" or Date → "2026.05.28". */
@@ -313,16 +323,15 @@ export function formatDate(raw: string | Date): string {
 /** Inline a remote cover image at build time as a base64 data URI. */
 export async function fetchCoverAsDataUri(url: string | undefined): Promise<string | null> {
   if (!url) return null;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    const ct =
-      res.headers.get("content-type") ?? (url.endsWith(".png") ? "image/png" : "image/jpeg");
-    return `data:${ct};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
-  }
+  return fetch(url)
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const buf = Buffer.from(await res.arrayBuffer());
+      const ct =
+        res.headers.get("content-type") ?? (url.endsWith(".png") ? "image/png" : "image/jpeg");
+      return `data:${ct};base64,${buf.toString("base64")}`;
+    })
+    .catch(() => null);
 }
 
 /**
@@ -443,7 +452,12 @@ function resolveBackground(bg: OgBackground): ResolvedBackground {
     return { isDark: bg.isDark ?? false, underlayColor: "transparent", hasCover: false };
   }
   if (bg.kind === "gradient") {
-    return { isDark: bg.isDark ?? false, underlayColor: bg.from, hasCover: false, gradient: { from: bg.from, to: bg.to } };
+    return {
+      isDark: bg.isDark ?? false,
+      underlayColor: bg.from,
+      hasCover: false,
+      gradient: { from: bg.from, to: bg.to },
+    };
   }
   if (bg.coverDataUri) {
     return {
@@ -726,14 +740,17 @@ export const MARKETING_BG: OgBackground = { kind: "transparent", isDark: true };
  * `<text>` を置くとラスタライズで消える——文字は必ず satori に描かせる。
  */
 export async function renderOgPng(node: unknown, backdropSvg?: string): Promise<Buffer> {
-  const textSvg = await satori(node, { width: OG_WIDTH, height: OG_HEIGHT, fonts: SATORI_FONTS });
+  const textSvg = await satori(node as Parameters<typeof satori>[0], {
+    width: OG_WIDTH,
+    height: OG_HEIGHT,
+    fonts: SATORI_FONTS,
+  });
   const svg =
     backdropSvg === undefined
       ? textSvg
       : textSvg.replace(/<svg[^>]*>/, (open) => open + backdropSvg);
   return new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH } }).render().asPng();
 }
-
 
 /* ── スレート面の組み（マーケ面＋詳細ページの OG が共有）───────────── */
 
@@ -794,11 +811,7 @@ function fitAuthoredTitle(title: string): {
  * の語はなく、ライムは線・点・ボタンに限って使っている。左下のアクセントの帯は、
  * 線と競合するので出さない。
  */
-export function slateArtboard(input: {
-  title: string;
-  label?: string;
-  tagline?: string;
-}): unknown {
+export function slateArtboard(input: { title: string; label?: string; tagline?: string }): unknown {
   /* 改行の決め方が面によって違う。
        - 確定コピー（トップの h1 など）は `\n` を書き手が置いているので、
          その改行を守ったまま号数だけ決める（`fitAuthoredTitle`）。

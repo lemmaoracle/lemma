@@ -5,12 +5,16 @@
 #   ./scripts/publish-npm.sh <package> [version]    # Publish single package
 #
 #   version: patch (default) | minor | major | specific version
-#   package: @lemmaoracle/spec | @lemmaoracle/parser | @lemmaoracle/sdk | @lemmaoracle/seal | @lemmaoracle/agent | @lemmaoracle/x402 | @lemmaoracle/mcp
+#   package: @lemmaoracle/spec | @lemmaoracle/parser | @lemmaoracle/sdk | @lemmaoracle/seal | @lemmaoracle/agent | @trust402/sdk | @lemmaoracle/content | @lemmaoracle/transform | @lemmaoracle/x402 | @lemmaoracle/mcp
 
 set -e
 
 # All available packages
-ALL_PACKAGES=("@lemmaoracle/spec" "@lemmaoracle/parser" "@lemmaoracle/sdk" "@lemmaoracle/seal" "@lemmaoracle/agent" "@lemmaoracle/x402" "@lemmaoracle/mcp" "@trust402/sdk")
+# Every package published to npm that depends on @lemmaoracle/sdk belongs here,
+# so one run moves the SDK and its dependents together.
+# Not listed: @lemmaoracle/verify — its npm publishing is on hold
+# (openspec/changes/policy-sharing, task 6.3).
+ALL_PACKAGES=("@lemmaoracle/spec" "@lemmaoracle/parser" "@lemmaoracle/sdk" "@lemmaoracle/seal" "@lemmaoracle/agent" "@lemmaoracle/content" "@lemmaoracle/transform" "@lemmaoracle/x402" "@lemmaoracle/mcp" "@trust402/sdk")
 
 # Track backup files for cleanup on exit
 _BACKUP_FILES=()
@@ -72,7 +76,7 @@ fi
 
 # Build filter
 if [[ "$TARGET" == "all" ]]; then
-    BUILD_FILTER="-F @lemmaoracle/spec -F @lemmaoracle/parser -F @lemmaoracle/sdk -F @lemmaoracle/seal -F @lemmaoracle/agent -F @lemmaoracle/x402 -F @lemmaoracle/mcp -F @trust402/sdk"
+    BUILD_FILTER="-F @lemmaoracle/spec -F @lemmaoracle/parser -F @lemmaoracle/sdk -F @lemmaoracle/seal -F @lemmaoracle/agent -F @lemmaoracle/content -F @lemmaoracle/transform -F @lemmaoracle/x402 -F @lemmaoracle/mcp -F @trust402/sdk"
 else
     BUILD_FILTER="-F ${TARGET}"
 fi
@@ -159,21 +163,11 @@ require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n
     echo "🔄 Restored x402 package.json for development"
 }
 
-# Publish MCP with SDK dependency update
+# Publish MCP with SDK and spec dependency update
 publish_mcp() {
     cd packages/mcp
 
     npm version $VERSION --no-git-tag-version
-    cp package.json package.json.backup
-    _BACKUP_FILES+=("$(pwd)/package.json.backup")
-
-    local sdk_version=$(node -p "require('../sdk/package.json').version")
-    node -e "
-const pkg = require('./package.json');
-pkg.dependencies['@lemmaoracle/sdk'] = '^${sdk_version}';
-require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
-"
-
     local mcp_version=$(node -p "require('./package.json').version")
 
     # Sync version to server.json (top-level + packages[].version)
@@ -189,6 +183,23 @@ fs.writeFileSync('./server.json', JSON.stringify(server, null, 2) + '\n');
 
     # Sync PACKAGE_VERSION in server.ts
     sed -i "s/^const PACKAGE_VERSION = \".*\";/const PACKAGE_VERSION = \"${mcp_version}\";/" src/server.ts
+
+    # Rebuild: the build at the top ran before the bump, so dist still reports the
+    # old version. Keep this above the workspace: rewrite below — once the ranges
+    # are rewritten, pnpm sees changed dependencies and reinstalls.
+    pnpm build
+
+    cp package.json package.json.backup
+    _BACKUP_FILES+=("$(pwd)/package.json.backup")
+
+    local sdk_version=$(node -p "require('../sdk/package.json').version")
+    local spec_version=$(node -p "require('../spec/package.json').version")
+    node -e "
+const pkg = require('./package.json');
+pkg.dependencies['@lemmaoracle/sdk'] = '^${sdk_version}';
+pkg.dependencies['@lemmaoracle/spec'] = '^${spec_version}';
+require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
+"
 
     echo "📝 Updated @lemmaoracle/mcp version: $mcp_version"
     echo "🚀 Publishing @lemmaoracle/mcp..."
@@ -296,6 +307,68 @@ require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n
     echo "🔄 Restored seal package.json for development"
 }
 
+# Publish content with SDK and spec dependency update
+publish_content() {
+    cd packages/content
+
+    npm version $VERSION --no-git-tag-version
+    cp package.json package.json.backup
+    _BACKUP_FILES+=("$(pwd)/package.json.backup")
+
+    local sdk_version=$(node -p "require('../sdk/package.json').version")
+    local spec_version=$(node -p "require('../spec/package.json').version")
+    node -e "
+const pkg = require('./package.json');
+pkg.dependencies['@lemmaoracle/sdk'] = '^${sdk_version}';
+pkg.dependencies['@lemmaoracle/spec'] = '^${spec_version}';
+require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
+"
+
+    local content_version=$(node -p "require('./package.json').version")
+    echo "📝 Updated @lemmaoracle/content version: $content_version"
+    echo "🚀 Publishing @lemmaoracle/content..."
+    npm publish --access public
+
+    cd ../..
+    echo "✅ Published @lemmaoracle/content@$content_version"
+
+    # Restore
+    cd packages/content && mv package.json.backup package.json && cd ../..
+    _BACKUP_FILES=("${_BACKUP_FILES[@]/$(pwd)/packages/content/package.json.backup}")
+    echo "🔄 Restored content package.json for development"
+}
+
+# Publish transform with SDK and content dependency update
+publish_transform() {
+    cd packages/transform
+
+    npm version $VERSION --no-git-tag-version
+    cp package.json package.json.backup
+    _BACKUP_FILES+=("$(pwd)/package.json.backup")
+
+    local sdk_version=$(node -p "require('../sdk/package.json').version")
+    local content_version=$(node -p "require('../content/package.json').version")
+    node -e "
+const pkg = require('./package.json');
+pkg.dependencies['@lemmaoracle/sdk'] = '^${sdk_version}';
+pkg.dependencies['@lemmaoracle/content'] = '^${content_version}';
+require('fs').writeFileSync('./package.json', JSON.stringify(pkg, null, 2) + '\n');
+"
+
+    local transform_version=$(node -p "require('./package.json').version")
+    echo "📝 Updated @lemmaoracle/transform version: $transform_version"
+    echo "🚀 Publishing @lemmaoracle/transform..."
+    npm publish --access public
+
+    cd ../..
+    echo "✅ Published @lemmaoracle/transform@$transform_version"
+
+    # Restore
+    cd packages/transform && mv package.json.backup package.json && cd ../..
+    _BACKUP_FILES=("${_BACKUP_FILES[@]/$(pwd)/packages/transform/package.json.backup}")
+    echo "🔄 Restored transform package.json for development"
+}
+
 if [[ "$TARGET" == "all" ]]; then
     # Publish all packages in dependency order
     publish_simple "@lemmaoracle/spec" "spec"
@@ -304,6 +377,8 @@ if [[ "$TARGET" == "all" ]]; then
     publish_seal
     publish_agent
     publish_trust402
+    publish_content
+    publish_transform
     publish_x402
     publish_mcp
 
@@ -315,10 +390,12 @@ if [[ "$TARGET" == "all" ]]; then
     echo "  - @lemmaoracle/seal@$(node -p "require('./packages/seal/package.json').version")"
     echo "  - @lemmaoracle/agent@$(node -p "require('./packages/agent/package.json').version")"
     echo "  - @trust402/sdk@$(node -p "require('./packages/trust402/package.json').version")"
+    echo "  - @lemmaoracle/content@$(node -p "require('./packages/content/package.json').version")"
+    echo "  - @lemmaoracle/transform@$(node -p "require('./packages/transform/package.json').version")"
     echo "  - @lemmaoracle/x402@$(node -p "require('./packages/x402/package.json').version")"
     echo "  - @lemmaoracle/mcp@$(node -p "require('./packages/mcp/package.json').version")"
     echo ""
-    echo "⚠️  Don't forget to commit the version changes in packages/spec/package.json, packages/parser/package.json, packages/trust402/package.json, packages/x402/package.json, and packages/mcp/package.json"
+    echo "⚠️  Don't forget to commit the version changes (every package above; see git status)"
 else
     # Publish single package
     case "$TARGET" in
@@ -328,6 +405,8 @@ else
         "@lemmaoracle/seal")    publish_seal ;;
         "@lemmaoracle/agent")   publish_agent ;;
         "@trust402/sdk")       publish_trust402 ;;
+        "@lemmaoracle/content") publish_content ;;
+        "@lemmaoracle/transform") publish_transform ;;
         "@lemmaoracle/x402")    publish_x402 ;;
         "@lemmaoracle/mcp")     publish_mcp ;;
     esac

@@ -8,7 +8,10 @@ include "circomlib/circuits/bitify.circom";
  * AccountChangeV1 — proof for a bank-account change request
  * (ProofGate / GENIAC design v1.1, review #1244: challenge-bound audit).
  *
- * Circuit ID: account-change-v1 (interface version v1.1)
+ * Circuit ID: account-change-v1.1
+ *   (`account-change-v1` stays registered with the v1.0 artifacts — 18
+ *   public signals, account fingerprints public. Circuits are immutable in
+ *   the Lemma registry, so v1.1 is a separate registration.)
  *
  * Statement proven (one sentence):
  *   A representative who (a) is registered in the verifier's vendor
@@ -31,8 +34,8 @@ include "circomlib/circuits/bitify.circom";
  *     (oldAccountAtRest = Poseidon3(1104, oldAccountHash, bindingSalt)),
  *     and the gate fixes oldAccountAtRest as a public input, so the
  *     proof cannot be re-pointed at a different old account. The
- *     registry leaf carries the same binding material (stake old account
- *     into the leaf and rebuild the tree).
+ *     credential leaf layout is unchanged from v1.0; the prover must hold
+ *     the old account's plaintext fields (see the package README).
  *   - One audit value is published as an output:
  *       auditRef = Poseidon(1105, bindingSalt, newAccountHash,
  *                           oldAccountHash, bankEvidenceHash)

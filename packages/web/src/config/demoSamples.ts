@@ -3,7 +3,7 @@
  * (spec §3g). Updating this file is the only edit needed when the demo
  * adds or retires a sample.
  *
- * Pillar 01 (verifiable-origin) and Use Case `defi-bridge-verification`
+ * Pillar 01 (verifiable-origin)
  * are intentionally absent — their target samples are deferred per the
  * spec roadmap.
  */
@@ -31,8 +31,6 @@ const USE_CASE_SAMPLES: Readonly<Record<string, DemoSampleId | undefined>> = {
   "kyc-aml-selective-disclosure": "financial_valid_approval",
   "ai-audit-log-proof": "financial_tampered_output",
   "supply-chain-esg": "manufacturing_valid_process",
-  "defi-bridge-verification": undefined,
-  "x402-commerce": "agent_valid_chain_with_x402",
 };
 
 /**

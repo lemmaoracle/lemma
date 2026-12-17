@@ -32,6 +32,11 @@ export interface UseCaseSection {
   readonly headings: ReadonlyArray<Heading>;
 }
 
+export interface UseCaseScene {
+  readonly title: string;
+  readonly text: string;
+}
+
 export interface UseCase {
   readonly slug: string;
   readonly locale: BlogLocale;
@@ -45,6 +50,8 @@ export interface UseCase {
   readonly relatedUseCases: ReadonlyArray<string>;
   readonly cover?: string;
   readonly tags?: ReadonlyArray<string>;
+  /** 同じ形で使える、ほかの場面。無ければ空。 */
+  readonly scenes: ReadonlyArray<UseCaseScene>;
   readonly sections: ReadonlyArray<UseCaseSection>;
   readonly readingTime: number;
   /** ISO 8601 (YYYY-MM-DD)。posts 側 README の frontmatter 由来。 */
@@ -100,6 +107,7 @@ interface UseCaseFrontmatter {
   readonly relatedUseCases?: ReadonlyArray<string>;
   readonly cover?: string;
   readonly tags?: ReadonlyArray<string>;
+  readonly scenes?: ReadonlyArray<UseCaseScene>;
   // YAML の裸の日付は gray-matter が Date にして返す。文字列で書かれる
   // こともあるので両方受ける。
   readonly published?: string | Date;
@@ -282,6 +290,7 @@ function parseUseCaseForLocale(dir: UseCaseDir, locale: BlogLocale): UseCase | u
     relatedUseCases: fm.relatedUseCases ?? [],
     cover: fm.cover,
     tags: fm.tags && fm.tags.length > 0 ? fm.tags : undefined,
+    scenes: fm.scenes ?? [],
     sections,
     readingTime: calculateReadingTime(totalContent, locale),
     published: normalizeDate(fm.published),

@@ -166,14 +166,14 @@ const COMPANY: Item[] = isJa
 
 /* ── 日本語のメニュー（2026-12-03・トップ v48 に合わせた作り直し）─────────────
  * 新しい情報から組む：ユースケース（6つ）→ 製品 → 導入事例 → リソース。
- * 前のメニューにあったもの（Critical Brief・業界別・料金・用語集・FAQ）は消さずに、
+ * 前のメニューにあったもの（Critical Brief・料金・用語集・FAQ）は消さずに、
  * リソースの2列目「これまでのコンテンツ」へ下げた。英語は前の並びのまま。 */
 const UC48_JA: Item[] = [
   { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.3v6c0 4.5 3 8.6 7.5 10.2 4.500-1.6 7.5-5.700 7.5-10.200v-6L12 2.500z"/><path d="m8.700 12 2.300 2.300 4.300-4.600"/></svg>`, label: "なりすまし対策", sub: "本物そっくりの依頼を、実行の直前で止める", href: "/ja/solutions/impersonation/" },
   { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/></svg>`, label: "持たないデータ基盤", sub: "預からずに、条件だけを確かめる", href: "/ja/solutions/dataless/" },
   { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="2.500"/><path d="M12 8V4.500M9 13h.01M15 13h.01M9.500 16h5M2.500 12v3M21.500 12v3"/><circle cx="12" cy="3.500" r="1"/></svg>`, label: "AI エージェントの権限", sub: "任せる前に、任せた範囲を確かめる", href: "/ja/solutions/agent-authority/" },
   { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="9" cy="11" r="2.200"/><path d="M5.500 16c.6-1.700 2-2.500 3.500-2.500s2.900.8 3.500 2.500M14.500 10h4M14.500 13.500h3"/></svg>`, label: "本人・年齢・資格の確認", sub: "値を見せずに確かめる", href: "/ja/solutions/attribute-check/" },
-  { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h2.500l6 4V5l-6 4H5a1 1 0 0 0-1 1z"/><path d="M17 9.500a3.500 3.500 0 0 1 0 5M19.500 7a7 7 0 0 1 0 10"/></svg>`, label: "公式発信の発信元の確認", sub: "出したときのままかを確かめる", href: "/ja/solutions/origin-check/" },
+  { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h2.500l6 4V5l-6 4H5a1 1 0 0 0-1 1z"/><path d="M17 9.500a3.500 3.500 0 0 1 0 5M19.500 7a7 7 0 0 1 0 10"/></svg>`, label: "公式発信の発信元の確認", sub: "改ざんされていないかを確かめる", href: "/ja/solutions/origin-check/" },
   { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M8.500 13h7M8.500 16.500h4.500"/></svg>`, label: "記録・書類の証明", sub: "記録に、証明を付けて渡す", href: "/ja/solutions/record-proof/" },
 ];
 const UC48_FOOT_JA = { label: "▸ ここに無いユースケースも、ご相談ください", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9", note: "業務を伺って、証明の組み合わせからご提案します。" };
@@ -188,12 +188,12 @@ const READS48_JA: Item[] = [
   { icon: ICONS.verify, label: "検証センター", sub: "検証・登録の実数", href: "/ja/verify/" },
   { icon: ICONS.docs, label: "ドキュメント", sub: "API と仕様書", href: "/ja/docs/" },
   { icon: ICONS.blog, label: "ブログ", sub: "考え方と実装の記録", href: "/ja/blog/" },
+  { icon: ICONS.mfg, label: "業界・業務から探す", sub: "9つの業界と、業務の例", href: "/ja/solutions/use-cases/" },
   { icon: ICONS.corp, label: "運営会社", sub: "FRAME00, Inc.", href: "https://corp.frame00.com/", ext: true },
   { icon: ICONS.contact, label: "お問い合わせ", sub: "導入のご相談", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B", ext: true },
 ];
 const OLDER48_JA: Item[] = [
   { icon: ICONS.brief, label: "Critical Brief", sub: "事案の分析", href: "/ja/critical/briefs/" },
-  { icon: ICONS.mfg, label: "業界別のページ", sub: "9つの業界", href: "/ja/solutions/use-cases/" },
   { icon: ICONS.news, label: "料金", sub: "プランと単価", href: "/ja/pricing/" },
   { icon: ICONS.gloss, label: "用語集", sub: "言葉の定義", href: "/ja/glossary/" },
   { icon: ICONS.faq, label: "FAQ", sub: "よくある質問", href: "/ja/faq/" },
@@ -212,9 +212,9 @@ const EN48: Record<string, string> = {
   "本人・年齢・資格の確認": "Identity, age and credential checks",
   "値を見せずに確かめる": "Check without showing the values",
   "公式発信の発信元の確認": "Verifiable official announcements",
-  "出したときのままかを確かめる": "Check it is exactly as issued",
+  "改ざんされていないかを確かめる": "Check it has not been altered",
   "記録・書類の証明": "Verifiable records and documents",
-  "記録に、証明を付けて渡す": "Records the recipient can check",
+  "記録に、証明を付けて渡す": "Records clients can check",
   "5つの証明：来歴・認証・権限・推論・属性": "Five proofs: provenance, authentication, authority, inference, attribute",
   "エージェントに任せ、取引する": "Let agents act and transact",
   "鍵を渡さない、証明でのサインイン": "Sign in with a proof, without handing over a key",
@@ -228,8 +228,8 @@ const EN48: Record<string, string> = {
   "お問い合わせ": "Contact",
   "導入のご相談": "Talk to us about getting started",
   "事案の分析": "Incident analysis",
-  "業界別のページ": "By industry",
-  "9つの業界": "Nine industries",
+  "業界・業務から探す": "By industry or task",
+  "9つの業界と、業務の例": "Nine industries, with examples by task",
   "料金": "Pricing",
   "プランと単価": "Plans and unit prices",
   "用語集": "Glossary",

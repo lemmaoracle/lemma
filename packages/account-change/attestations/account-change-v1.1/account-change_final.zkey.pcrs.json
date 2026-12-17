@@ -1,0 +1,19 @@
+{
+  "0": "a507e1b983d7484308d14c52e4dd96abbbcc5a8f6cc643603400062edf72ac4b558af52e2443c93299bdba26bc54ca9d",
+  "1": "4b4d5b3661b3efc12920900c80e126e4ce783c522de6c02a2a5bf7af3a2b9327b86776f188e4be1c1c404a129dbda493",
+  "2": "0e76b73eaf49dd76dbf800fffc7591a2212d116165859fc776b67fa3b1c60adb058aeb1730664948e87e8363ca558ff8",
+  "build": {
+    "schema": "lemma-cauldron.build.v1",
+    "inputs": {
+      "Dockerfile": "1cbff71ac9a40037a5610db72df01bf33f89d13653f26a63ea6e1ab78fb94919",
+      "package.json": "ab6a8f05c571263cfa749fd7397d8b1f7cc5788f28d65e14edc9d98a1bd71b27",
+      "package-lock.json": "eb9e68134f28038b84161638b8f2fe53e2048b697ac52a0d3b7b604cfb3192fe",
+      "requirements.txt": "6120a64554909d9383d13833487572ef1856bfaa1008a08370ad5de76c8c37c2",
+      ".dockerignore": "16d30e4462189fb14dd611bdb708c510630c576a1f35b9383e89a4352da36c97",
+      "serve.mjs": "e55bc7f51b1f3609911689b9c3b541eb952ca9b72e7d928b2acbee45ac6b81e6",
+      "attest.py": "04fa269c5c8fbcaa265deafbe922c268c561c6e0bf03ec4be20ae2072b08ccce",
+      "frame.mjs": "444f525abac3c642dcdd1da5f5338ab3b1dc5a89a3d51c4af085fe6697c56184",
+      "entry.sh": "f57c26716f415fced6aa28d97a09ef53c508ada40e715530788c5f39ae9ff398"
+    }
+  }
+}

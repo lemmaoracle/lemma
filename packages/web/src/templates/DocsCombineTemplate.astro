@@ -51,8 +51,8 @@ type Pair = readonly [Lines, Lines];
 /* [日本語3行, 英語3行] */
 const COMBOS_SRC: Record<string, Pair> = {
   prov: [
-    ["送った請求書が、途中で書き換えられていないことを確かめる", "公式の発表が、出したときのままかを確かめる", "契約書の版の取り違えに気づく"],
-    ["Confirm a sent invoice was not altered on the way", "Check an official announcement is as it was issued", "Catch a mix-up between contract versions"],
+    ["送った請求書が、途中で書き換えられていないことを確かめる", "公式の発表が、改ざんされていないかを確かめる", "契約書の版の取り違えに気づく"],
+    ["Confirm a sent invoice was not altered on the way", "Check an official announcement has not been altered", "Catch a mix-up between contract versions"],
   ],
   auth: [
     ["パスワードを送らずに、ログインする", "社長を名乗るメールが、本人の鍵から出たかを確かめる", "取引先の担当者が、登録した本人かを確かめる"],
@@ -75,7 +75,7 @@ const COMBOS_SRC: Record<string, Pair> = {
     ["Check a file sent in the CEO's name came from them, unchanged", "Check an official post by both its sender and its content", "Show a signed contract has not changed since it was signed"],
   ],
   "prov+role": [
-    ["承認された範囲の発注書が、そのまま届いたことを確かめる", "決裁の記録を、決裁した権限ごと残す", "経費の申請が、上限の内で、出したときのままかを確かめる"],
+    ["承認された範囲の発注書が、そのまま届いたことを確かめる", "決裁の記録を、決裁した権限ごと残す", "経費の申請が、上限の内で、書き換えられていないかを確かめる"],
     ["Check an approved purchase order arrived unchanged", "Keep approval records together with the authority behind them", "Check an expense claim is within its limit and unchanged"],
   ],
   "prov+infer": [
@@ -83,8 +83,8 @@ const COMBOS_SRC: Record<string, Pair> = {
     ["Keep an AI-written quote with its model and its content as sent", "Show an AI summary was made from the original minutes", "Keep AI answers in a form that cannot be rewritten later"],
   ],
   "prov+attr": [
-    ["会員だけが、出したときのままの報告を読める", "資格を持つ人だけが、正しい版の手順書を開ける", "年齢の条件を満たす人だけに、公式の資料を見せる"],
-    ["Only members can read a report, exactly as it was issued", "Only qualified people can open the right version of a manual", "Show official material only to people who meet an age condition"],
+    ["会員だけが、改ざんされていない報告を読める", "資格を持つ人だけが、正しい版の手順書を開ける", "年齢の条件を満たす人だけに、公式の資料を見せる"],
+    ["Only members can read a report, and check it has not been altered", "Only qualified people can open the right version of a manual", "Show official material only to people who meet an age condition"],
   ],
   "auth+role": [
     ["AI の支払いの指示を、本人の鍵と、任された上限の両方で確かめる", "代理の人の操作を、誰が・どの範囲でしたかで確かめる", "管理画面の大事な操作を、権限のある本人だけに通す"],
@@ -115,8 +115,8 @@ const COMBOS_SRC: Record<string, Pair> = {
     ["Check a payment instruction in the CEO's name by person, limit and content", "Let a payee change through with the holder's approval and an unchanged request", "Record a proxy order down to who, within what scope, and what was sent"],
   ],
   "prov+role+infer": [
-    ["AI が任された範囲で作った書類を、モデルと内容ごと残す", "AI の発注案を、上限の内で、作ったままの形で承認に回す", "AI の判断の記録を、権限とモデルつきで監査に出す"],
-    ["Keep documents an AI made within its scope, with model and content", "Send an AI's order draft for approval within the limit, as it was made", "Hand AI decision records to an audit with authority and model attached"],
+    ["AI が任された範囲で作った書類を、モデルと内容ごと残す", "AI の発注案を、上限の内で、書き換えのない形で承認に回す", "AI の判断の記録を、権限とモデルつきで監査に出す"],
+    ["Keep documents an AI made within its scope, with model and content", "Send an AI's order draft for approval within the limit, unaltered", "Hand AI decision records to an audit with authority and model attached"],
   ],
 };
 const COMBOS: Record<string, Lines> = Object.fromEntries(
@@ -134,7 +134,7 @@ const C = isJa
       exH: "組み合わせの例",
       ex: [
         { ids: ["role", "auth"] as ProofId[], b: "AI の支払いの指示", d: "任された上限の内か（権限）と、登録した鍵の持ち主からの指示か（認証）を、実行の前に確かめる。" },
-        { ids: ["attr", "prov"] as ProofId[], b: "会員だけが読める報告", d: "会員であること（属性）を示した人だけが、出したときのままの報告（来歴）を読める。" },
+        { ids: ["attr", "prov"] as ProofId[], b: "会員だけが読める報告", d: "会員であること（属性）を示した人だけが、改ざんされていない報告（来歴）を読める。" },
         { ids: ["infer", "prov"] as ProofId[], b: "AI が書いた見積もり", d: "どのモデルが書いたか（推論）と、出したあと書き換えられていないこと（来歴）を、一緒に残す。" },
       ],
       toolH: "組み合わせを試す",
@@ -167,7 +167,7 @@ const C = isJa
       exH: "Examples",
       ex: [
         { ids: ["role", "auth"] as ProofId[], b: "An AI's payment instruction", d: "Before running it, check that it is within the delegated limit (Authority) and that it came from the holder of the registered key (Authentication)." },
-        { ids: ["attr", "prov"] as ProofId[], b: "A members-only report", d: "Only people who have shown they are members (Attribute) can read the report, exactly as it was issued (Provenance)." },
+        { ids: ["attr", "prov"] as ProofId[], b: "A members-only report", d: "Only people who have shown they are members (Attribute) can read the report, which has not been altered (Provenance)." },
         { ids: ["infer", "prov"] as ProofId[], b: "A quote written by AI", d: "Keep which model wrote it (Inference) together with the fact that it has not been rewritten since it was sent (Provenance)." },
       ],
       toolH: "Try a combination",
@@ -214,7 +214,7 @@ const jsonLd = {
 const initial = COMBOS[DEFAULT_PICK.join("+")] ?? null;
 ---
 
-<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/combine/">
+<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/combine/" ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Navigation locale={locale} t={t.nav} base={base} />
 
