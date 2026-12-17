@@ -28,8 +28,6 @@ import SolutionsBridge from "../components/SolutionsBridge.astro";
 import UseCaseV3Body from "../components/usecase/UseCaseV3Body.astro";
 import { getUseCaseHideProve } from "../config/useCaseHideProve";
 import { getUseCaseV3 } from "../config/useCaseV3";
-import { getUseCaseBeforeAfter } from "../config/useCaseBeforeAfter";
-import { getUseCaseCompareRow } from "../config/useCaseCompareRow";
 import { DISCOVERY_CALL, DISCOVERY_CALL_URL } from "../config/cta";
 import { getDemoSampleForUseCase, getUseCasePairSample } from "../config/demoSamples";
 import { USE_CASE_PLAN } from "../data/useCasePlanMap";
@@ -121,11 +119,6 @@ const hideProve = getUseCaseHideProve(useCase.slug, locale);
 // get the authored §1 personas + §2 Before/After (now bilingual); everything
 // else derives §1/§2 from the audience/approach markdown.
 const v3 = getUseCaseV3(useCase.slug);
-// Derived UCs (no v3 config) still get a §2 key:value Before/After table from
-// this data-only map; ignored when v3 is present.
-const beforeAfter = v3 ? undefined : getUseCaseBeforeAfter(useCase.slug);
-// §3 table gains a "detection / monitoring only" row for cyber-relevant UCs.
-const compareRow = getUseCaseCompareRow(useCase.slug, locale);
 const useV3 = true;
 const demoSampleId = getDemoSampleForUseCase(useCase.slug);
 const demoPairSampleId = getUseCasePairSample(useCase.slug);
@@ -205,15 +198,9 @@ const breadcrumbSchema = {
       base={base}
       useCase={useCase}
       pillar={pillar}
-      useCaseTitle={useCaseT.title}
       relatedUseCases={relatedUseCases}
       hideProve={hideProve}
       v3={v3}
-      beforeAfter={beforeAfter}
-      compareRow={compareRow}
-      ucBridgeHref={ucBridgeHref}
-      ucBridgeCta={ucBridgeCta}
-      taskGroup={taskGroup}
       taskGroupMembers={taskGroupMembers}
     />
   ) : (

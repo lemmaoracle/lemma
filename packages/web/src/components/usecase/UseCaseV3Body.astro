@@ -1,229 +1,69 @@
 ---
 /**
- * Use Case detail — v3 body (JA only).
+ * 業務の例（/solutions/use-cases/<slug>/）の本体。日英・全36本で共通。
  *
- * Renders the compressed 5-section v3 page (see config/useCaseV3.ts and the
- * v3 PR spec). Only invoked when the slug has a v3 config entry AND the
- * locale is JA; every other surface keeps the long-form template.
- *
- * Structure:
- *   Hero            breadcrumb · pillar tag · H1 · HIDE→PROVE · lead · meta
- *   Credibility     ink-dark full-bleed strip (common across all UCs)
- *   §1 推進担当の声  cream-deep · 3 persona cards (from v3 config)
- *   §2 変化         cream · emphasized · Before/After + approach callout
- *   §3 選定基準      cream-deep · common 4-row comparison table
- *   §4 進め方        cream · existing "next" markdown (ORIGINAL numbered list)
- *   §5 関連          cream-deep · related cards → Solutions bridge → final CTA
- *
- * Crypto scheme names stay out of the body; the §2 callout links to /docs/how-it-works/
- * for the technical reader. The final CTA drops the Critical Brief link.
+ * 並び：頭（何が確かめられて、何を渡さないか）→ 使い方の3手順 → しくみ → 相談 → 近い例。
+ * 同じ説明を節を変えて繰り返さない。作った発言・仮のプラン・根拠の無い数字は置かない。
+ * 他の方法との違いは /compare/ に任せる。
  */
 import type { Locale } from "../../i18n/translations";
 import type { UseCase } from "../../data/useCases";
 import type { Pillar } from "../../data/pillars";
 import type { HideProvePair } from "../../config/useCaseHideProve";
 import type { UseCaseV3 } from "../../config/useCaseV3";
-import type { UseCaseBeforeAfter } from "../../config/useCaseBeforeAfter";
-import { USE_CASE_PLAN } from "../../data/useCasePlanMap";
-import { getUseCaseCopyOverride } from "../../config/useCaseCopyOverride";
 import { getUseCaseFlow } from "../../config/useCaseFlow";
-import { SEGMENT_URLS } from "../../config/navigation";
-import { useCaseIndexPath } from "../../lib/urls";
-import { localePath } from "../../lib/urls";
+import { getUseCaseSteps } from "../../config/useCaseSteps";
+import { localePath, useCaseIndexPath } from "../../lib/urls";
 
 export interface UseCaseV3BodyProps {
-  taskGroup?: { readonly id: string; readonly heading: string } | undefined;
-  taskGroupMembers?: ReadonlyArray<{ readonly slug: string; readonly title: string }>;
   locale: Locale;
   base: string;
   useCase: UseCase;
   pillar: Pillar;
-  useCaseTitle: string;
   relatedUseCases: ReadonlyArray<UseCase>;
+  taskGroupMembers?: ReadonlyArray<{ readonly slug: string; readonly title: string }>;
   hideProve: HideProvePair | undefined;
-  /** Authored hooks (§1 personas + §2 Before/After). Undefined for UCs that
-   * are rendered in derived mode — §1 falls back to the audience section and
-   * §2 to the approach section, with no Before/After cards. */
+  /** しくみの文。無いページは原稿の approach 節を使う。 */
   v3: UseCaseV3 | undefined;
-  /** §2 Before/After data for derived UCs (no personas) — renders the same
-   * key:value table the authored path uses. Ignored when `v3` is present. */
-  beforeAfter: UseCaseBeforeAfter | undefined;
-  /** §3 table extra "detection / monitoring only" row label for
-   * cyber-relevant UCs; undefined keeps the common 3-row table. */
-  compareRow: string | undefined;
-  ucBridgeHref: string;
-  ucBridgeCta: string;
 }
 
-const {
-  locale,
-  base,
-  useCase,
-  pillar,
-  useCaseTitle,
-  relatedUseCases,
-  hideProve,
-  v3,
-  beforeAfter,
-  compareRow,
-  ucBridgeHref,
-  ucBridgeCta, taskGroup, taskGroupMembers = [] } = Astro.props as UseCaseV3BodyProps;
+const { locale, base, useCase, pillar, relatedUseCases, hideProve, v3, taskGroupMembers = [] } =
+  Astro.props as UseCaseV3BodyProps;
 
 const isJa = locale === "ja";
-const sealHref = `${base}/seal/`;
-const trust402Href = `${base}/trust402/`;
-
-// Locale-resolved chrome. Authored §1/§2 strings stay hardcoded JA — the
-// authored path only renders for JA (v3 config is JA-gated). EN UCs all
-// render in derived mode, so only the common + derived strings are localized.
-const BASE_C = isJa
+const C = isJa
   ? {
-      bcHome: "ホーム", bcUC: "ユースケース", readUnit: "分",
-      credMid: "公共インフラ PoC 稼働中",
-      hpAria: "HIDE と PROVE の対比", hpHide: "Hide ── 隠す", hpProve: "Prove ── 証明する",
-      ariaReaders: "課題認識", ariaApproach: "変化", ariaCriteria: "選定基準",
-      ariaSteps: "進め方", ariaRelated: "関連ユースケース",
-      s1Eye: "01 · 想定読者", s1H2: "このページは、こんな方のために。",
-      s1AuthEye: "01 · 課題認識", s1AuthH2: "推進担当の、3 つの声。",
-      s2EyeShift: "02 · 変化", s2EyeApproach: "02 · アプローチ",
-      s2H2: "原本を渡すか、事実だけを渡すか。",
-      s2Lead: "AI に渡すものが変われば、漏洩のリスクごと消える。",
-      s2Catch: "現場の手は増えない。相手の確認が変わる。",
-      s2AfterFact: "証明された事実",
-      s2OpBar: "自社・現場の記録画面（既存システムのまま）",
-      s2OpRow1: "いつもの操作", s2OpRow1v: "記録を入力して、保存",
-      s2OpRow2: "保存と同時に", s2OpRow2v: "証明が付く（裏で API 連携）",
-      s2OpRow3: "記録の本文", s2OpRow3v: "送信されない",
-      s2OpCap: "現場は、保存するだけ。",
-      s2Link: "証明リンク",
-      s2VfBar: "相手のブラウザ — 検証画面",
-      s2VfHidden: "表示されない",
-      s2VfKey: "ログイン・キー", s2VfKeyVal: "不要",
-      s2VfCap: "相手は、リンクを開くだけ。",
-      flowWasTag: "従来", flowNowTag: "Lemma",
-      payHead: "渡すもの — 中身の落差", mechEye: "仕組み", mechH: "Lemma の核心メカニズム", mechMore: "詳しい仕組みを読む",
-      baBeforeTitle: "原本・中身をそのまま渡す", baAfterTitle: "事実だけを証明付きで渡す",
-      baFlowBefore: "↓ すべて外部・AI へ渡る", baFlowAfter: "↓ 必要な事実だけ",
-      baDataBeforeTitle: "原本をそのまま渡す", baDataAfterTitle: "事実だけを渡す",
-      baDataFlowBefore: "↓ すべて AI・外部へ渡る", baDataFlowAfter: "↓ 必要な事実だけ AI へ渡る",
-      approachLink: "技術詳細を見る ↗",
-      s3Eye: "03 · 選定基準", s3H2: "なぜ、いままでのやり方では足りないのか。",
-      s3Lead: "「中身を出さず渡す」「独立検証」「書き換えの検知」の 3 つが同時に要る業務こそが Lemma の領域です。",
-      thMethod: "手段", thPass: "中身を出さず渡す", thVerify: "独立検証", thTamper: "書き換えを検知",
-      rowAccess: "アクセス制御・権限管理", rowMask: "マスキング / 黒塗りで提出", rowEnc: "暗号化して保管・送付",
-      thWhy: "そのままだと",
-      rowAccessWhy: "社内の誰かが直せた、という疑いが残る",
-      rowMaskWhy: "黒塗りの手間が増え、元の記録の真正性は示せない",
-      rowEncWhy: "相手が確かめるには、結局開示が要る",
-      rowExtraWhy: "検知・記録止まりで、相手が独立に確かめられない",
-      rowLemmaWhy: "相手がリンクを開くだけで確かめられる",
-      lemmaName: "Lemma（ZK 証明）", onlyTag: "唯一 3 つ揃う",
-      s4Eye: "04 · 進め方", s4Title: "実装イメージと、導入の流れ。",
-      ctaCardH: "まずは、30分のヒアリングから。",
-      s4Steps: [
-        { a: "自社", t: "証明する記録を決める", d: "提出のたびに説明や照会が生まれている記録・フローを、まず1つ選びます。" },
-        { a: "自社 → 相手", t: "発行を組み込む", d: "記録が確定した時点で API を1回呼びます。記録の本文は送りません。" },
-        { a: "相手・第三者", t: "相手が確かめる", d: "受け取った側はリンクを開くだけ。アカウントもキーも要りません。" },
-      ],
-      s4Note: "開示範囲・保存期間の設計から PoC、本番運用まで伴走します。",
-      hiw1Bar: "何を証明するか", hiwProveLab: "示すこと", hiwHideLab: "出さないもの",
-      hiw2Bar: "証明の発行", hiwSentLab: "送るもの", hiwSentVal: "指紋・コミットメント・証明・識別子",
-      hiwDocLab: "記録の本文", hiwDocVal: "送信されません", hiwIssued: "発行しました　0x68d4…9f01",
-      hiw3Bar: "受け取った側の画面", hiwVerdict: "改ざんされていません",
-      hiwChk1: "署名の一致", hiwChk2: "改ざんの有無", hiwChk3: "発行者",
-      s5H2: "関連ユースケース",
+      home: "ホーム", index: "ユースケース", label: "業務の例",
+      ask: "この業務について相談する", verify: "証明を1件、検証してみる",
+      can: "確かめられること", keep: "渡さないもの",
+      how: "使い方", verdict: "条件を満たしています",
+      mech: "しくみ", tech: "技術の詳細を見る →", compare: "電子署名やタイムスタンプとの違い →",
+      start: "30分の相談から始められます", near: "近い業務の例", all: "業務の例をすべて見る →",
     }
   : {
-      bcHome: "Home", bcUC: "Use Cases", readUnit: "min read",
-      credMid: "Public-infrastructure PoC in production",
-      hpAria: "HIDE versus PROVE", hpHide: "Hide", hpProve: "Prove",
-      ariaReaders: "The problem", ariaApproach: "The shift", ariaCriteria: "How to choose",
-      ariaSteps: "How it works", ariaRelated: "Related use cases",
-      s1Eye: "01 · WHO IT'S FOR", s1H2: "Who this is for.",
-      s1AuthEye: "01 · THE PROBLEM", s1AuthH2: "Three voices from the front line.",
-      s2EyeShift: "02 · THE SHIFT", s2EyeApproach: "02 · APPROACH",
-      s2H2: "Hand over the source, or just the facts?",
-      s2Lead: "Change what reaches the AI, and the leakage risk goes with it.",
-      s2Catch: "Nothing changes on the floor. Everything changes for the receiver.",
-      s2AfterFact: "Proven fact",
-      s2OpBar: "Your team's existing screen",
-      s2OpRow1: "The usual step", s2OpRow1v: "Fill in the record and save",
-      s2OpRow2: "On save", s2OpRow2v: "A proof is attached (API, behind the scenes)",
-      s2OpRow3: "The document itself", s2OpRow3v: "never sent",
-      s2OpCap: "Your team just saves, as always.",
-      s2Link: "proof link",
-      s2VfBar: "Their browser — verification",
-      s2VfHidden: "not shown",
-      s2VfKey: "Login / keys", s2VfKeyVal: "not needed",
-      s2VfCap: "They just open a link.",
-      flowWasTag: "Until now", flowNowTag: "With Lemma",
-      payHead: "What travels — the gap in substance", mechEye: "How it works", mechH: "The mechanism, in three points", mechMore: "Read the full mechanism",
-      baBeforeTitle: "Hand over the raw source", baAfterTitle: "Share only the proven facts",
-      baFlowBefore: "↓ all of it reaches the AI / outside", baFlowAfter: "↓ only the necessary facts",
-      baDataBeforeTitle: "Hand over the original", baDataAfterTitle: "Hand over just the facts",
-      baDataFlowBefore: "↓ all of it goes to the AI / outside", baDataFlowAfter: "↓ only the necessary facts to the AI",
-      approachLink: "See the technical details ↗",
-      s3Eye: "03 · HOW TO CHOOSE", s3H2: "Why the usual methods fall short.",
-      s3Lead: "Only work that needs all three at once — pass without exposing, independent verification, tamper-evidence — is Lemma's domain.",
-      thMethod: "Method", thPass: "Pass without exposing", thVerify: "Independent verification", thTamper: "Tamper-evident",
-      rowAccess: "Access control / permissions", rowMask: "Masking / redacted copies", rowEnc: "Encrypt and store / send",
-      thWhy: "What happens",
-      rowAccessWhy: "\u201CSomeone inside could have edited it\u201D remains possible",
-      rowMaskWhy: "Redaction work grows; the original is still unproven",
-      rowEncWhy: "To verify, the receiver needs it disclosed after all",
-      rowExtraWhy: "Detection only — the receiver still cannot verify independently",
-      rowLemmaWhy: "The receiver just opens a link",
-      lemmaName: "Lemma (ZK proof)", onlyTag: "the only one with all 3",
-      s4Eye: "04 · HOW IT WORKS", s4Title: "How it works — and how to start.",
-      ctaCardH: "Start with a 30-minute call.",
-      s4Steps: [
-        { a: "you", t: "Choose the record to prove", d: "Start with the one flow where hand-offs cost you the most explaining." },
-        { a: "you → them", t: "Add issuance", d: "Call the API once when the record is finalized. The document itself is never sent." },
-        { a: "them", t: "Let the receiver verify", d: "They open a link — no account, no keys." },
-      ],
-      s4Note: "We help design disclosure scope and retention, run the PoC, and support production.",
-      hiw1Bar: "What you prove", hiwProveLab: "Prove", hiwHideLab: "Keep hidden",
-      hiw2Bar: "Issue the proof", hiwSentLab: "Sent", hiwSentVal: "fingerprints, commitments, proofs and identifiers",
-      hiwDocLab: "The document", hiwDocVal: "never sent", hiwIssued: "Issued 0x68d4…9f01",
-      hiw3Bar: "The verifier's screen", hiwVerdict: "Not tampered",
-      hiwChk1: "Signature", hiwChk2: "Integrity", hiwChk3: "Issuer",
-      s5H2: "Related use cases",
+      home: "Home", index: "Use Cases", label: "Example",
+      ask: "Talk to us about this use case", verify: "Verify a proof",
+      can: "What can be checked", keep: "What is not shared",
+      how: "How it is used", verdict: "The condition is met",
+      mech: "How it works", tech: "See the technical details →", compare: "Compared with e-signatures and timestamps →",
+      start: "Start with a 30-minute call", near: "Related examples", all: "See all examples →",
     };
 
-// スラッグ単位のコピー上書き（config/useCaseCopyOverride.ts）。登録の無い UC は
-// 空オブジェクトが返るので、共有コピーがそのまま出る。
-const C = { ...BASE_C, ...getUseCaseCopyOverride(useCase.slug, locale) } as typeof BASE_C;
-
-// §2「変化」— 新デザインは config/useCaseFlow.ts に登録のある UC だけ。
-// 未登録の UC は従来の §2（操作画面 → 検証画面のカード列＋「なぜ Lemma か」）
-// のまま。「照合」の語が合わない業務や、スラッグ固有の値（hideProve）を
-// 一般形で薄めてしまう事故を避けるため、opt-in にしている。
+const steps = getUseCaseSteps(useCase.slug, locale);
+// 照合の図は、登録のある業務（日本語）だけ。
 const flow = getUseCaseFlow(useCase.slug, locale);
 
 const useCasesPath = `${base}/solutions/use-cases`;
-const pillarsPath = `${base}/pillars`;
-// 柱の配下ページは /pillars のタブへ統合 (製品ページ移行 v2.7 §5.4)
 const PILLAR_ANCHOR: Record<string, string> = {
   "verifiable-origin": "#provenance",
   "agent-authority-proof": "#authority",
   "verifiable-ai": "#inference",
   "regulatory-attribute-proof": "#attribute",
 };
+const techHref = `${base}/pillars/${PILLAR_ANCHOR[pillar.slug] ?? ""}`;
+const askHref = `https://tally.so/r/${isJa ? "EkBqDX" : "Pd2Rl5"}?uc=${useCase.slug}`;
 
-
-// 対応プラン — links to the matching plan page. DRAFT map in useCasePlanMap.ts.
-const planKey = USE_CASE_PLAN[useCase.slug];
-const planName: Readonly<Record<string, string>> = {
-  civic: "Lemma Civic",
-  critical: "Lemma Critical",
-  compliance: "Lemma Compliance",
-};
-const faqHref = `${base}/faq/`;
-
-// §4 / §5 reuse the existing markdown sections by key.
-// The 進め方 section is "next" on ai-document-isolation (a 5-step list) but
-// "cta" on the other 7 UCs (a Discovery-led prose section). Fall back so §4
-// renders on all of them.
+// 相談の一行は原稿から。cta 節は先頭の段落、next 節は末尾の段落を使う。
 const nextSection =
   useCase.sections.find((s) => s.key === "next") ??
   useCase.sections.find((s) => s.key === "cta");
@@ -240,18 +80,8 @@ const invite = (() => {
   if (paras.length === 0) return "";
   return nextSection.key === "cta" ? paras[0] : paras[paras.length - 1];
 })();
-const relatedSection = useCase.sections.find((s) => s.key === "related");
 
-// ── Authored vs derived mode ──────────────────────────────────────────
-// UCs with a v3 config entry render authored §1 persona quotes + §2
-// Before/After cards. The rest derive §1 from the audience section and §2
-// from the approach section (no fabricated Before/After data).
-const authored = !!v3;
-const audienceSection = useCase.sections.find((s) => s.key === "audience");
-const approachSection = useCase.sections.find((s) => s.key === "approach");
-
-// Derived §2 approach text: strip crypto scheme names so the body stays
-// jargon-light (the v3 surface hides scheme names; spec link covers depth).
+// 方式の名前は本文に出さない（技術の詳細はリンク先で読める）。
 function stripSchemes(html: string): string {
   return html
     .replace(
@@ -265,496 +95,160 @@ function stripSchemes(html: string): string {
     .replace(/、\s*、/g, "、")
     .replace(/\s{2,}/g, " ");
 }
+const approachSection = useCase.sections.find((s) => s.key === "approach");
 const approachBody = approachSection ? stripSchemes(approachSection.body) : "";
 
-// Derived §1: the audience section is an intro paragraph + a short bullet
-// list. Render the bullets as persona-style cards for visual parity with the
-// authored persona quotes.
-const audienceHtml = audienceSection?.body ?? "";
-const audienceIntro = audienceHtml.match(/<p>([\s\S]*?)<\/p>/)?.[1]?.trim() ?? "";
-const audienceBullets = [...audienceHtml.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) =>
-  m[1].trim(),
-);
-
-/** Trim an abstract to its first sentence for related cards. */
-function firstSentence(text: string): string {
-  const m = text.match(/^([^。.!?！？]+[。.!?！？])/);
-  return (m?.[1] ?? text).trim();
-}
-// 「業務から探す」— §5 関連カードに出した slug は除外して重複を避ける。
-const bytaskMembers = taskGroupMembers.filter(
-  (m) => !relatedUseCases.some((r) => r.slug === m.slug),
-);
+// 近い例：原稿の関連 → 同じ課題の順に、重ならないように4件まで。
+const near = [...relatedUseCases, ...taskGroupMembers]
+  .filter((u, i, all) => u.slug !== useCase.slug && all.findIndex((o) => o.slug === u.slug) === i)
+  .slice(0, 4);
 ---
 
 <main class="ucv-page">
   <div class="ucv-container">
     <nav class="ucv-breadcrumb" aria-label="breadcrumb">
-      <a href={localePath(base)}>{C.bcHome}</a>
+      <a href={localePath(base)}>{C.home}</a>
       <span class="ucv-bc-sep">/</span>
-      <a href={useCaseIndexPath(base)}>{C.bcUC}</a>
+      <a href={useCaseIndexPath(base)}>{C.index}</a>
       <span class="ucv-bc-sep">/</span>
       <span>{useCase.title}</span>
     </nav>
 
     <header class="ucv-hero">
       <div class="ucv-hero-tx">
-        <div class="ucv-uc-label">{isJa ? "業務ユースケース" : "Use case"}{pillar && ` — ${pillar.title[locale]}`}</div>
+        <div class="ucv-uc-label">{C.label}</div>
         <h1 class="ucv-h1">{useCase.title}</h1>
         <p class="ucv-lead">{useCase.abstract}</p>
-
-        <div class="ucv-meta">
-          {useCase.targetVerticals.length > 0 && (
-            <span class="ucv-verticals">{useCase.targetVerticals.join(" · ")}</span>
-          )}
-          {planKey && (
-            <a class="ucv-plan" href={SEGMENT_URLS[planKey][locale]}>{isJa ? "対応プラン" : "Plan"} <b>{planName[planKey]}</b></a>
-          )}
-        </div>
         <div class="ucv-hero-ctas">
-          <a class="ucv-btn ucv-btn--primary" href={isJa ? `https://tally.so/r/EkBqDX?uc=${useCase.slug}` : `https://tally.so/r/Pd2Rl5?uc=${useCase.slug}`} target="_blank" rel="noopener">{isJa ? "このユースケースについて、問い合わせる" : "Talk to us about this use case"}</a>
-          <a class="ucv-btn ucv-btn--ghost" href={`${base}/verify/`}>{isJa ? "証明を1件、検証してみる" : "Verify a proof"}</a>
+          <a class="ucv-btn ucv-btn--primary" href={askHref} target="_blank" rel="noopener">{C.ask}</a>
+          <a class="ucv-btn ucv-btn--ghost" href={`${base}/verify/`}>{C.verify}</a>
         </div>
       </div>
 
-      {/* 受け取った側の見え方 — 汎用の検証画面カード（データはラベルのみ。
-          開示された事実は HIDE→PROVE の prove 文をそのまま使う）。 */}
-      <div class="ucv-ui" aria-hidden="true">
-        <div class="ucv-ui-bar">
-          <span class="ucv-ui-url">{isJa ? "受け取った側の検証画面" : "The verifier's screen"}</span></div>
-        <div class="ucv-ui-body">
-          <div class="ucv-uv-head">
-            <span class="ucv-uv-seal">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      {hideProve && (
+        <dl class="ucv-sum">
+          <div class="ucv-sum-can">
+            <dt>{C.can}</dt>
+            <dd>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#a8e010" />
+                <path d="M7.5 12.3l3 3L16.7 9" stroke="#12140e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>{hideProve.prove}</span>
+            </dd>
+          </div>
+          <div class="ucv-sum-keep">
+            <dt>{C.keep}</dt>
+            <dd>{hideProve.hide}</dd>
+          </div>
+        </dl>
+      )}
+    </header>
+  </div>
+
+  <section class="ucv-band ucv-band--deep" aria-label={C.how}>
+    <div class="ucv-container">
+      <h2 class="ucv-h2">{steps.heading}</h2>
+      {flow && (
+      <div class="ucv-cf">
+        <div class="ucv-cf-zone ucv-cf-zone--in">
+          <div class="ucv-cf-zk">{flow.insideLabel}</div>
+          <div class="ucv-cf-srcs">
+            <div class="ucv-cf-src">
+              <b>{flow.aLabel}</b>
+              <ul>{flow.aItems.map((i) => <li>{i}</li>)}</ul>
+            </div>
+            <div class="ucv-cf-src">
+              <b>{flow.bLabel}</b>
+              <ul>{flow.bItems.map((i) => <li>{i}</li>)}</ul>
+            </div>
+          </div>
+          <div class="ucv-cf-merge"><span>{flow.opLabel}</span></div>
+          <ul class="ucv-cf-res">
+            {flow.results.map((r) => <li>{r}</li>)}
+          </ul>
+        </div>
+
+        <div class="ucv-cf-cross">
+          <span class="chip">{flow.crossLabel}</span>
+          <span class="arw" aria-hidden="true"><i></i><s></s></span>
+          <span class="note">{flow.boundaryNote}</span>
+        </div>
+
+        <div class="ucv-cf-zone ucv-cf-zone--out">
+          <div class="ucv-cf-zk">{flow.outsideLabel}</div>
+          <div class="ucv-cf-verdict">
+            <div class="seal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <circle cx="12" cy="12" r="11" stroke-width="1.1" />
                 <circle cx="12" cy="12" r="8.2" stroke-width=".7" opacity=".45" />
                 <path d="M8 12.2l2.7 2.7L16.2 9.3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-            </span>
-            <div><div class="ucv-uv-t">{isJa ? "改ざんされていません" : "Not tampered"}</div></div>
+            </div>
+            <div class="t">{C.verdict}</div>
+            
           </div>
-          {hideProve && (
-            <div class="ucv-uv-row"><span class="l">{C.s2AfterFact}</span><span class="r">{hideProve.prove}</span></div>
-          )}
-          <div class="ucv-uv-row"><span class="l">{isJa ? "発行元への照会" : "Issuer round-trip"}</span><span class="r">{isJa ? "不要" : "Not needed"}</span></div>
-          <div class="ucv-uv-row"><span class="l">{isJa ? "証明のサイズ" : "Proof size"}</span><span class="r">{isJa ? "約200バイト" : "~200 bytes"}</span></div>
-          <div class="ucv-uv-chk">
-            <span>{isJa ? "署名の一致" : "Signature"}</span>
-            <span>{isJa ? "改ざんの有無" : "Integrity"}</span>
-            <span>{isJa ? "発行者の確認" : "Issuer"}</span>
-          </div>
+          <b class="ucv-cf-to">{flow.toLabel}</b>
+          <p class="ucv-cf-tonote">{flow.toNote}</p>
         </div>
       </div>
-    </header>
-  </div>
-
-  <!-- §1 — authored persona quotes, or derived from the audience section. -->
-  {(v3 || audienceSection) && (
-    <section class="ucv-band ucv-band--deep" aria-label={C.ariaReaders}>
-      <div class="ucv-container">
-        {v3 ? (
-          <Fragment>
-            <div class="ucv-eye">{C.s1AuthEye}</div>
-            <h2 class="ucv-h2">{C.s1AuthH2}</h2>
-            <ul class="ucv-personas">
-              {v3.personas.map((p) => (
-                <li class="ucv-persona">
-                  <div class="ucv-persona-avatar" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="8" r="4" fill="currentColor" />
-                      <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <div class="ucv-persona-role">{p.role[locale]}</div>
-                  <p class="ucv-persona-quote">{isJa ? `「${p.quote.ja}」` : `“${p.quote.en}”`}</p>
-                </li>
-              ))}
-            </ul>
-          </Fragment>
-        ) : audienceSection && (
-          <Fragment>
-            <div class="ucv-eye">{C.s1Eye}</div>
-            <h2 class="ucv-h2">{audienceSection.title || C.s1H2}</h2>
-            {audienceIntro && <p class="ucv-band-lead" set:html={audienceIntro} />}
-            {audienceBullets.length > 0 ? (
-              <ul class="ucv-personas">
-                {audienceBullets.slice(0, 3).map((b) => (
-                  <li class="ucv-persona">
-                    <div class="ucv-persona-avatar" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <circle cx="12" cy="8" r="4" fill="currentColor" />
-                        <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" fill="currentColor" />
-                      </svg>
-                    </div>
-                    <p class="ucv-persona-quote" set:html={b} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div class="ucv-audience ucv-steps-body" set:html={audienceSection.body} />
-            )}
-          </Fragment>
-        )}
-      </div>
-    </section>
-  )}
-
-  <!-- §2 — authored Before/After cards, or derived approach. -->
-  {(v3 || approachSection) && (
-    <section class="ucv-band" aria-label={C.ariaApproach}>
-      <div class="ucv-container">
-        <div class="ucv-emph">
-          <div class="ucv-eye">{C.s2EyeShift}</div>
-          <h2 class="ucv-h2">{C.s2H2}</h2>
-
-          <p class="ucv-band-lead">{C.s2Catch}</p>
-          {flow ? (
-            <>
-            {/* §2 は 3 段。①照合そのものの図（境界線を引き、原本は内側に
-                留まり証明だけが越えることを線で見せる。語数は最小限）→
-                ②「渡すもの」だけの新旧比較 → ③仕組みの節。文章で読ませる形は
-                分かりにくいという判断で、この順に組み直した。
-                中身は config/useCaseFlow.ts（未登録の UC は C.flow の一般形）。 */}
-            <div class="ucv-cf">
-              <div class="ucv-cf-zone ucv-cf-zone--in">
-                <div class="ucv-cf-zk">{flow.insideLabel}</div>
-                <div class="ucv-cf-srcs">
-                  <div class="ucv-cf-src">
-                    <b>{flow.aLabel}</b>
-                    <ul>{flow.aItems.map((i) => <li>{i}</li>)}</ul>
-                  </div>
-                  <div class="ucv-cf-src">
-                    <b>{flow.bLabel}</b>
-                    <ul>{flow.bItems.map((i) => <li>{i}</li>)}</ul>
-                  </div>
-                </div>
-                <div class="ucv-cf-merge"><span>{flow.opLabel}</span></div>
-                <ul class="ucv-cf-res">
-                  {flow.results.map((r) => <li>{r}</li>)}
-                </ul>
-              </div>
-
-              <div class="ucv-cf-cross">
-                <span class="chip">{flow.crossLabel}</span>
-                <span class="arw" aria-hidden="true"><i></i><s></s></span>
-                <span class="note">{flow.boundaryNote}</span>
-              </div>
-
-              <div class="ucv-cf-zone ucv-cf-zone--out">
-                <div class="ucv-cf-zk">{flow.outsideLabel}</div>
-                <div class="ucv-cf-verdict">
-                  <div class="seal">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <circle cx="12" cy="12" r="11" stroke-width="1.1" />
-                      <circle cx="12" cy="12" r="8.2" stroke-width=".7" opacity=".45" />
-                      <path d="M8 12.2l2.7 2.7L16.2 9.3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </div>
-                  <div class="t">{C.hiwVerdict}</div>
-                  
-                </div>
-                <b class="ucv-cf-to">{flow.toLabel}</b>
-                <p class="ucv-cf-tonote">{flow.toNote}</p>
-              </div>
-            </div>
-
-            {/* 比較はここ 1 点だけ。チップを並べると新旧が対等に見えてしまい、
-                データの重さの差が出ない。帯の長さで落差そのものを見せる。 */}
-            <div class="ucv-pay">
-              <div class="ucv-pay-h">{C.payHead}</div>
-              <p class="ucv-pay-lead">{flow.payLead}</p>
-              <div class="ucv-pay-row ucv-pay-row--was">
-                <div class="hd"><span class="mk" aria-hidden="true">✕</span>{C.flowWasTag}：{flow.wasTitle}</div>
-                <p class="dt">{flow.wasDetail}</p>
-                <div class="bar"><span style="width:100%"></span><em>{flow.wasVolume}</em></div>
-              </div>
-              <div class="ucv-pay-row ucv-pay-row--now">
-                <div class="hd"><span class="mk" aria-hidden="true">✓</span>{C.flowNowTag}：{flow.nowTitle}</div>
-                <p class="dt">{flow.nowDetail}</p>
-                <div class="bar"><span style="width:2.5%"></span><em>{flow.nowVolume}</em></div>
-              </div>
-            </div>
-
-            <section class="ucv-mech">
-              <div class="ucv-mech-eye">{C.mechEye}</div>
-              <h3 class="ucv-mech-h">{C.mechH}</h3>
-              {/* 散文の羅列だと読まれないので、要点 3 つを先に立てる。
-                  しるしは順に 鍵（原本を出さない）→ 証明（渡るもの）→ 検証。 */}
-              <ol class="ucv-mech-pts">
-                {flow.mechPoints.map((m, i) => (
-                  <li>
-                    <span class="ic" aria-hidden="true">
-                      {i === 0 && (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                          <rect x="4.5" y="10.5" width="15" height="10" rx="2" stroke-width="1.4" />
-                          <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke-width="1.4" stroke-linecap="round" />
-                        </svg>
-                      )}
-                      {i === 1 && (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                          <path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5Z" stroke-width="1.4" stroke-linejoin="round" />
-                          <path d="M14 3.5V8h4" stroke-width="1.4" stroke-linejoin="round" />
-                          <path d="M9 14.5l2 2 4-4.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      )}
-                      {i === 2 && (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                          <path d="M13 3 5.5 13.5H11L10.5 21 18.5 10H13z" stroke-width="1.4" stroke-linejoin="round" />
-                        </svg>
-                      )}
-                    </span>
-                    <b>{m.t}</b>
-                    <p>{m.d}</p>
-                  </li>
-                ))}
-              </ol>
-              <details class="ucv-mech-more">
-                <summary>{C.mechMore}</summary>
-                {v3 ? (
-                  <p class="ucv-mech-body">{v3.approach[locale]}</p>
-                ) : (
-                  <div class="ucv-mech-body" set:html={approachBody} />
-                )}
-                {/* 柱ページへの導線は開いた中に置く。畳んだ状態で
-                    「詳しい仕組みを読む」と 2 つ並ぶと役割が重なるため。 */}
-                <a class="ucv-info-link" href={`${pillarsPath}/${PILLAR_ANCHOR[pillar.slug] ?? ""}`}>{C.approachLink}</a>
-              </details>
-            </section>
-            </>
-          ) : (
-            <>
-            <div class="ucv-ba">
-              <div class="ucv-ba-col">
-                <p class="ucv-ba-cap">① {C.s2OpCap}</p>
-                <div class="ucv-ba-card">
-                  <div class="ucv-ba-bar">{C.s2OpBar}</div>
-                  <dl class="ucv-ba-rows">
-                    <div class="ucv-ba-row"><dt>{C.s2OpRow1}</dt><dd>{C.s2OpRow1v}</dd></div>
-                    <div class="ucv-ba-row"><dt>{C.s2OpRow2}</dt><dd><span class="ucv-ba-strong">{C.s2OpRow2v}</span></dd></div>
-                    <div class="ucv-ba-row"><dt>{C.s2OpRow3}</dt><dd>{C.s2OpRow3v}</dd></div>
-                  </dl>
-                </div>
-              </div>
-
-              <div class="ucv-ba-arrow" aria-hidden="true"><span class="lab">{C.s2Link}</span><span>→</span></div>
-
-              <div class="ucv-ba-col">
-                <p class="ucv-ba-cap">② {C.s2VfCap}</p>
-                <div class="ucv-ba-card ucv-ba-card--after">
-                  <div class="ucv-ba-bar">{C.s2VfBar}</div>
-                  <div class="ucv-mini-verdict">
-                    <div class="seal">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <circle cx="12" cy="12" r="11" stroke-width="1.1" />
-                        <circle cx="12" cy="12" r="8.2" stroke-width=".7" opacity=".45" />
-                        <path d="M8 12.2l2.7 2.7L16.2 9.3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </div>
-                    <div class="t">{C.hiwVerdict}</div>
-                    
-                  </div>
-                  <dl class="ucv-ba-rows">
-                    {hideProve && (
-                      <div class="ucv-ba-row"><dt>{C.s2AfterFact}</dt><dd><span class="ucv-ba-strong">{hideProve.prove}</span></dd></div>
-                    )}
-                    {hideProve && (
-                      <div class="ucv-ba-row"><dt>{hideProve.hide}</dt><dd>{C.s2VfHidden}</dd></div>
-                    )}
-                    <div class="ucv-ba-row"><dt>{C.s2VfKey}</dt><dd>{C.s2VfKeyVal}</dd></div>
-                  </dl>
-                </div>
-              </div>
-            </div>
-
-            <div class="ucv-approach">
-              <div class="ucv-approach-h">{isJa ? "なぜ Lemma か" : "Why Lemma"}</div>
-              <ul class="ucv-why">
-                <li><b>{isJa ? "本文は出さない" : "The document stays private"}</b>{isJa ? " — 記録の本文（個人情報・機微データ）は送信も開示もしません。" : " — the record itself is never sent or disclosed."}</li>
-                <li><b>{isJa ? "相手が独立に検証" : "Independent verification"}</b>{isJa ? " — 受け取った側はリンクを開くだけ。アカウントもキーも不要です。" : " — the receiver just opens a link. No account, no keys."}</li>
-                <li><b>{isJa ? "書き換えは検知" : "Edits are detected"}</b>{isJa ? " — 1文字の書き換えも、検証の時点で一致しなくなります。" : " — even a one-character edit fails verification."}</li>
-              </ul>
-              {v3 ? (
-                <p>{v3.approach[locale]}</p>
-              ) : (
-                <div class="ucv-approach-body" set:html={approachBody} />
-              )}
-              <a class="ucv-approach-link" href={`${pillarsPath}/${PILLAR_ANCHOR[pillar.slug] ?? ""}`}>{C.approachLink}</a>
-            </div>
-            </>
-          )}
-
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- §3 選定基準 — common comparison table -->
-  <section class="ucv-band ucv-band--deep" aria-label={C.ariaCriteria}>
-    <div class="ucv-container">
-      <div class="ucv-eye">{C.s3Eye}</div>
-      <h2 class="ucv-h2">{C.s3H2}</h2>
-      <p class="ucv-band-lead" set:html={C.s3Lead} />
-      <div class="ucv-table-wrap">
-        <table class="ucv-table">
-          <thead>
-            <tr>
-              <th>{C.thMethod}</th>
-              <th>{C.thPass}</th>
-              <th>{C.thVerify}</th>
-              <th>{C.thTamper}</th>
-              <th class="why">{C.thWhy}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>{C.rowAccess}</td><td data-l={C.thPass}>△</td><td class="no" data-l={C.thVerify}>✗</td><td class="no" data-l={C.thTamper}>✗</td><td class="why">{C.rowAccessWhy}</td></tr>
-            <tr><td>{C.rowMask}</td><td data-l={C.thPass}>△</td><td class="no" data-l={C.thVerify}>✗</td><td class="no" data-l={C.thTamper}>✗</td><td class="why">{C.rowMaskWhy}</td></tr>
-            <tr><td>{C.rowEnc}</td><td class="ok" data-l={C.thPass}>✓</td><td class="no" data-l={C.thVerify}>✗</td><td class="no" data-l={C.thTamper}>✗</td><td class="why">{C.rowEncWhy}</td></tr>
-            {compareRow && (
-              <tr><td>{compareRow}</td><td data-l={C.thPass}>△</td><td class="no" data-l={C.thVerify}>✗</td><td class="no" data-l={C.thTamper}>✗</td><td class="why">{C.rowExtraWhy}</td></tr>
-            )}
-            <tr class="is-lemma">
-              <td><span class="ucv-lemma-name">{C.lemmaName}</span><span class="ucv-only">{C.onlyTag}</span></td>
-              <td data-l={C.thPass}><span class="ucv-check">✓</span></td>
-              <td data-l={C.thVerify}><span class="ucv-check">✓</span></td>
-              <td data-l={C.thTamper}><span class="ucv-check">✓</span></td>
-              <td class="why">{C.rowLemmaWhy}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- §4 進め方 — 業界ページ HIW と同型のスレート帯・3カラム -->
-  <section class="ucv-band ucv-band--slate" aria-label={C.ariaSteps}>
-    <div class="ucv-container">
-      <div class="ucv-eye">{C.s4Eye}</div>
-      <h2 class="ucv-h2">{C.s4Title}</h2>
-      <div class="ucv-hiw">
-
-        <div class="ucv-hiw-step">
-          <div class="ucv-hiw-shot">
-            <div class="ucv-mini">
-              <div class="ucv-mini-bar">{C.hiw1Bar}</div>
-              <div class="ucv-mini-body">
-                <div class="ucv-mini-row"><span>{C.hiwProveLab}</span><b>{hideProve ? hideProve.prove : useCase.title}</b></div>
-                {hideProve && <div class="ucv-mini-row"><span>{C.hiwHideLab}</span><b>{hideProve.hide}</b></div>}
-              </div>
-            </div>
-          </div>
-          <span class="ucv-hiw-n">01 — {C.s4Steps[0].a}</span><span class="ucv-hiw-t">{C.s4Steps[0].t}</span>
-          <span class="ucv-hiw-d">{C.s4Steps[0].d}</span>
-        </div>
-
-        <div class="ucv-hiw-step">
-          <div class="ucv-hiw-shot">
-            <div class="ucv-mini">
-              <div class="ucv-mini-bar">{C.hiw2Bar}</div>
-              <div class="ucv-mini-body">
-                <div class="ucv-mini-row"><span>{C.hiwSentLab}</span><b>{C.hiwSentVal}</b></div>
-                <div class="ucv-mini-row"><span>{C.hiwDocLab}</span><b>{C.hiwDocVal}</b></div>
-                <div class="ucv-mini-ok">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="11" stroke-width="1.4" />
-                    <path d="M8 12.2l2.7 2.7L16.2 9.3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                  {C.hiwIssued}
-                </div>
-              </div>
-            </div>
-          </div>
-          <span class="ucv-hiw-n">02 — {C.s4Steps[1].a}</span><span class="ucv-hiw-t">{C.s4Steps[1].t}</span>
-          <span class="ucv-hiw-d">{C.s4Steps[1].d}</span>
-        </div>
-
-        <div class="ucv-hiw-step">
-          <div class="ucv-hiw-shot">
-            <div class="ucv-mini">
-              <div class="ucv-mini-bar">{C.hiw3Bar}</div>
-              <div class="ucv-mini-verdict">
-                <div class="seal">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="11" stroke-width="1.1" />
-                    <circle cx="12" cy="12" r="8.2" stroke-width=".7" opacity=".45" />
-                    <path d="M8 12.2l2.7 2.7L16.2 9.3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
-                <div class="t">{C.hiwVerdict}</div>
-                
-                <div class="chk"><span>{C.hiwChk1}</span><span>{C.hiwChk2}</span><span>{C.hiwChk3}</span></div>
-              </div>
-            </div>
-          </div>
-          <span class="ucv-hiw-n">03 — {C.s4Steps[2].a}</span><span class="ucv-hiw-t">{C.s4Steps[2].t}</span>
-          <span class="ucv-hiw-d">{C.s4Steps[2].d}</span>
-        </div>
-
-      </div>
-      <p class="ucv-steps-note">{C.s4Note}</p>
-      <div class="ucv-cta-card">
-        <p class="ucv-cta-card-h">{C.ctaCardH}</p>
-        {invite && <div class="ucv-steps-invite" set:html={invite} />}
-        <a class="ucv-uc-cta-btn" href={isJa ? `https://tally.so/r/EkBqDX?uc=${useCase.slug}` : `https://tally.so/r/Pd2Rl5?uc=${useCase.slug}`} target="_blank" rel="noopener">
-          {isJa ? "このユースケースについて、問い合わせる →" : "Talk to us about this use case →"}
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- §5 関連 + §6 業務から探す — 1帯2カラム -->
-  <section class="ucv-band ucv-band--deep" aria-label={C.ariaRelated}>
-    <div class="ucv-container ucv-crossnav">
-      <div>
-        <h2 class="ucv-h3">{relatedSection?.title ?? C.s5H2}</h2>
-        {relatedUseCases.length > 0 && (
-          <div class="ucv-bytask-list">
-            {relatedUseCases.map((r) => (
-              <a class="ucv-bytask-row" href={`${useCasesPath}/${r.slug}/`}>{r.title}</a>
-            ))}
-          </div>
-        )}
-      </div>
-      {taskGroup && bytaskMembers.length > 0 && (
-        <div>
-          <h2 class="ucv-h3" id="ucv-bytask-h">業務から探す</h2>
-          <p class="ucv-bytask-sub">同じ課題｜{taskGroup.heading}</p>
-          <div class="ucv-bytask-list">
-            {bytaskMembers.map((m) => (
-              <a class="ucv-bytask-row" href={`${useCasesPath}/${m.slug}/`}>{m.title}</a>
-            ))}
-          </div>
-        </div>
       )}
-    </div>
-    <div class="ucv-container ucv-ucnav">
-      <p class="ucv-ucnav-lead">{isJa ? "お探しの業界・課題に合わせた事例が見つかります" : "Find the case that matches your industry and problem"}</p>
-      <a class="ucv-btn ucv-btn--ghost" href={`${useCasesPath}/`}>{isJa ? "課題や業種から業務ユースケースを探す（全36件） →" : "Browse all 36 use cases →"}</a>
+      <ol class="ucv-steps">
+        {steps.steps.map((s) => (
+          <li>
+            <b>{s.t}</b>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  {/* EN のみ製品クロージングを残す（§4 の主CTAが JA 限定のため）。
-      JA の Discovery Call 帯は §4 の問い合わせと同一行動につき統合・撤去。 */}
-  {!isJa && (
-    <section class="ucv-closing" aria-label="Try Lemma">
-      <div class="ucv-closing-inner">
-        <p class="ucv-closing-eyebrow">TRY LEMMA</p>
-        <h2 class="ucv-closing-h">Run it <span class="accent">yourself</span>.</h2>
-        <p class="ucv-closing-sub">No sales call needed — start hands-on with Lemma's products.</p>
-        <div class="ucv-closing-ctas">
-          <a href={sealHref} class="ucv-closing-pill">Try Seal →</a>
-          <a href={trust402Href} class="ucv-closing-link">Trust402 reference implementation →</a>
+  {(v3 || approachBody) && (
+    <section class="ucv-band">
+      <div class="ucv-container ucv-mech">
+        <h2 class="ucv-h2">{C.mech}</h2>
+        <div>
+          {v3 ? (
+            <p class="ucv-mech-body">{v3.approach[locale]}</p>
+          ) : (
+            <div class="ucv-mech-body" set:html={approachBody} />
+          )}
+          <p class="ucv-mech-links">
+            <a href={techHref}>{C.tech}</a>
+            <a href={`${base}/compare/`}>{C.compare}</a>
+          </p>
         </div>
       </div>
     </section>
   )}
+
+  <section class="ucv-band ucv-band--deep">
+    <div class="ucv-container ucv-ask">
+      <div>
+        <h2 class="ucv-h3">{C.start}</h2>
+        {invite && <div class="ucv-steps-invite" set:html={invite} />}
+      </div>
+      <a class="ucv-btn ucv-btn--primary" href={askHref} target="_blank" rel="noopener">{C.ask}</a>
+    </div>
+  </section>
+
+  <section class="ucv-band">
+    <div class="ucv-container">
+      <h2 class="ucv-h3">{C.near}</h2>
+      <div class="ucv-near">
+        {near.map((u) => (
+          <a href={`${useCasesPath}/${u.slug}/`}><span>{u.title}</span><i aria-hidden="true">→</i></a>
+        ))}
+      </div>
+      <a class="ucv-near-all" href={`${useCasesPath}/`}>{C.all}</a>
+    </div>
+  </section>
 </main>
 
 <style>
-  /* ============================================================
-     UC 詳細 v4 — 読むためのページ。白い地・墨の字・ゴシックで、
-     ライムは「確かめられた」印だけに使う（光る帯と影は使わない）。
-     上書きは .ucv-page 内に限定。
-     ============================================================ */
+  /* 読むためのページ。白い地・墨の字・ゴシック。ライムは「確かめられた」印とリンクの線だけ。
+     光る帯と影は使わない。上書きは .ucv-page の中だけ。 */
   .ucv-page {
     --font-serif-jp: "Space Grotesk", "Noto Sans JP", sans-serif;
     --font-body: "Noto Sans JP", "Hiragino Sans", sans-serif;
@@ -785,107 +279,31 @@ const bytaskMembers = taskGroupMembers.filter(
   }
   .ucv-container { max-width: 1096px; margin: 0 auto; padding: 0 24px; }
   a { text-decoration: none; color: inherit; }
-
-  /* ---------- breadcrumb ---------- */
   .ucv-breadcrumb { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; padding: 34px 0 0; font-size: 14px; color: var(--muted); }
   .ucv-breadcrumb a { color: var(--muted); }
   .ucv-breadcrumb a:hover { color: var(--ok-light); }
   .ucv-bc-sep { color: var(--dline-2); margin: 0 2px; }
-
-  /* ---------- hero ---------- */
   .ucv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 56px; align-items: center; padding: 20px 0 60px; }
   .ucv-uc-label { font-size: 14px; font-weight: 700; color: var(--muted); margin: 16px 0 10px; }
   .ucv-h1 { font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(28px, 3.1vw, 40px); line-height: 1.4; color: var(--tx); margin: 0 0 18px; overflow-wrap: anywhere; }
   .ucv-lead { font-size: 16px; line-height: 2; color: var(--tx-soft); margin: 0 0 18px; max-width: 52ch; }
-  .ucv-meta { display: flex; gap: 4px 18px; flex-wrap: wrap; margin: 0 0 24px; font-size: 14px; color: var(--muted); }
-  .ucv-plan { color: var(--muted); }
-  .ucv-plan b { color: var(--ok-light); font-weight: 400; }
-  .ucv-plan:hover b { text-decoration: underline; }
   .ucv-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .ucv-btn { display: inline-block; text-decoration: none; font-weight: 500; font-size: 15px; border-radius: 4px; padding: 13px 22px; cursor: pointer; border: 1px solid transparent; transition: 0.18s; font-family: var(--font-body); }
   .ucv-btn--primary { background: var(--tx); color: #fff; font-weight: 700; }
   .ucv-btn--primary:hover { background: #2f332b; }
   .ucv-btn--ghost { color: var(--tx); border-color: #c4c9c0; background: #fff; }
   .ucv-btn--ghost:hover { border-color: var(--tx); }
-
-  /* hero 右 — 検証画面カード（スレート） */
-  .ucv-ui { overflow: hidden; border-radius: 10px; background: #fff; border: 1px solid #c4c9c0; }
-  .ucv-ui-bar { display: flex; align-items: center; padding: 12px 20px; background: var(--lite-2); border-bottom: 1px solid var(--line); }
-  .ucv-ui-url { font-size: 13px; color: var(--muted); }
-  .ucv-ui-body { padding: 20px 20px 18px; }
-  .ucv-uv-head { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
-  .ucv-uv-seal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ok); color: var(--tx); }
-  .ucv-uv-t { font-family: var(--font-serif-jp); font-weight: 700; font-size: 19px; line-height: 1.45; color: var(--tx); }
-  .ucv-uv-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); }
-  .ucv-uv-row .l { font-size: 13px; color: var(--muted); flex: none; }
-  .ucv-uv-row .r { font-size: 14px; line-height: 1.6; color: var(--tx); text-align: right; }
-  .ucv-uv-chk { display: flex; gap: 4px 14px; flex-wrap: wrap; padding-top: 11px; border-top: 1px solid var(--line); font-size: 13px; color: var(--tx-soft); }
-  .ucv-uv-chk span::before { content: "✓ "; color: var(--ok-light); font-weight: 700; }
-
-  /* ---------- section chrome ---------- */
   .ucv-band { padding: 64px 0 68px; }
   .ucv-band--deep { background: var(--lite-2); }
-  .ucv-eye { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
   .ucv-h2 { display: block; font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(24px, 2.5vw, 32px); line-height: 1.5; color: var(--tx); margin: 0 0 16px; word-break: auto-phrase; }
-  .ucv-band-lead { font-size: 16px; line-height: 1.9; color: var(--tx-soft); max-width: 62ch; margin: 0 0 22px; }
-  .ucv-band-lead strong { color: var(--tx); font-weight: 700; }
-
-  /* ---------- §1 personas ---------- */
-  .ucv-personas { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0 0; padding: 0; }
-  .ucv-persona { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--sh-s); padding: 20px 20px 18px; margin: 0; }
-  .ucv-persona-avatar { display: none; }
-  .ucv-persona-role { font-size: 14px; font-weight: 700; color: var(--tx); margin-bottom: 6px; }
-  .ucv-persona-quote { font-size: 15px; line-height: 1.85; color: var(--tx-soft); margin: 0; }
-  .ucv-audience { font-size: 16px; line-height: 1.9; color: var(--tx-soft); max-width: 62ch; }
-
-  /* ---------- §2 before/after ---------- */
-  .ucv-emph { padding: 0; }
-  /* §2 図解 — 枠1枚を細罫で 2〜3 面に割る。以前は照合バンド＋操作画面＋
-     検証画面で箱が6つ並び、読む順番が立たなかった。番号で順路を示す。 */
-  .ucv-ba { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: stretch; margin: 26px 0 0; }
-  .ucv-ba-arrow { display: grid; place-items: center; align-content: center; gap: 4px; color: var(--ok-light); font-size: 17px; }
-  .ucv-ba-arrow .lab { font-family: var(--font-body); font-size: 13px; }
-  .ucv-ba-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--sh-s); overflow: hidden; display: flex; flex-direction: column; flex: 1; }
-  .ucv-ba-card--after { border-color: rgba(124, 175, 0, 0.45); }
-  .ucv-ba-col { display: flex; flex-direction: column; }
-  .ucv-ba-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-body); font-size: 13px; color: var(--muted); }
-  .ucv-ba-card--after .ucv-ba-bar { color: var(--ok-light); }
-  .ucv-ba-cap { margin: 0 0 12px; font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; color: var(--tx); text-align: center; }
-  .ucv-ba-rows { margin: 4px 0 0; padding: 6px 18px 14px; flex: 1; }
-  .ucv-ba-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
-  .ucv-ba-row:first-child { border-top: none; }
-  .ucv-ba-row dt { font-family: var(--font-body); font-size: 14px; color: var(--muted); margin: 0; flex: none; }
-  .ucv-ba-row dd { font-size: 15px; color: var(--tx); margin: 0; text-align: right; }
-  .ucv-ba-strong { color: var(--ok-light); font-weight: 700; }
-  .ucv-ba-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: 13px; color: var(--ok-light); border: 1px solid rgba(124, 175, 0, 0.45); background: rgba(168, 224, 16, 0.1); border-radius: 999px; padding: 2px 10px; }
-  .ucv-ba-card .ucv-mini-verdict { padding: 16px 18px 4px; }
-
-  .ucv-approach { margin: 30px 0 0; background: var(--lite-2); border-radius: 10px; padding: 24px 28px; }
-  .ucv-band--deep .ucv-approach { background: var(--card); border: 1px solid var(--line); }
-  .ucv-approach-h { font-family: var(--font-serif-jp); font-weight: 700; font-size: 17px; color: var(--tx); margin: 0 0 8px; }
-  .ucv-why { list-style: none; margin: 0 0 14px; padding: 0; }
-  .ucv-why li { position: relative; padding: 5px 0 5px 20px; font-size: 15px; line-height: 1.8; color: var(--tx-soft); }
-  .ucv-why li::before { content: "✓"; position: absolute; left: 0; color: var(--ok-light); font-weight: 700; }
-  .ucv-why b { color: var(--tx); font-weight: 700; }
-  .ucv-approach p, .ucv-approach-body { font-size: 15px; line-height: 1.9; color: var(--tx-soft); margin: 0; }
-  .ucv-approach-body :global(p) { margin: 0 0 10px; }
-  .ucv-approach-body :global(p:last-child) { margin-bottom: 0; }
-  .ucv-approach-link { display: inline-block; margin-top: 12px; font-family: var(--font-body); font-size: 14px; color: var(--ok-light); border-bottom: 1px solid rgba(124, 175, 0, 0.35); }
-  .ucv-approach-link:hover { border-bottom-color: var(--ok-light); }
-
-  /* §2 ①照合の図 — 破線の境界で「自社のなか / 相手のところ」を割り、
-     原本は内側に留まり、証明だけが境界を越えることを線で見せる。 */
   .ucv-cf { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(150px, 0.7fr) minmax(0, 0.95fr); align-items: center; gap: 0; margin: 26px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--sh-s); padding: 22px; }
   .ucv-cf-zone { min-width: 0; }
   .ucv-cf-zk { font-family: var(--font-body); font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-
-  /* 2 つの源 → 合流 → 結果 */
   .ucv-cf-srcs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .ucv-cf-src { border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px 12px; background: var(--lite-2); }
   .ucv-cf-src b { display: block; font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; line-height: 1.5; color: var(--tx); margin-bottom: 6px; }
   .ucv-cf-src ul { list-style: none; margin: 0; padding: 0; }
   .ucv-cf-src li { font-size: 14px; line-height: 1.75; color: var(--tx-soft); }
-  /* 合流点。上に細い横罫を渡し、中央から下へ落とす。 */
   .ucv-cf-merge { position: relative; height: 46px; display: grid; place-items: center; }
   .ucv-cf-merge::before { content: ""; position: absolute; left: 25%; right: 25%; top: 11px; height: 1px; background: var(--line); }
   .ucv-cf-merge::after { content: ""; position: absolute; left: 50%; top: 11px; width: 1px; height: 34px; background: var(--line); }
@@ -893,8 +311,6 @@ const bytaskMembers = taskGroupMembers.filter(
   .ucv-cf-res { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .ucv-cf-res li { position: relative; padding: 8px 12px 8px 32px; border-radius: 8px; background: rgba(168, 224, 16, 0.12); font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; line-height: 1.6; color: var(--ok-ink); }
   .ucv-cf-res li::before { content: ""; position: absolute; left: 13px; top: 12px; width: 5px; height: 10px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(42deg); box-sizing: border-box; }
-
-  /* 境界と、そこを越えるもの */
   .ucv-cf-cross { position: relative; display: grid; place-items: center; gap: 7px; padding: 0 14px; align-self: stretch; }
   .ucv-cf-cross::before { content: ""; position: absolute; left: 50%; top: -22px; bottom: -22px; border-left: 1px dashed #b9bfb4; }
   .ucv-cf-cross .chip { position: relative; z-index: 2; font-size: 13px; font-weight: 700; color: #fff; background: var(--tx); border-radius: 4px; padding: 5px 10px; text-align: center; }
@@ -902,140 +318,41 @@ const bytaskMembers = taskGroupMembers.filter(
   .ucv-cf-cross .arw i { position: absolute; left: 0; right: 9px; top: 5px; height: 2px; background: var(--tx); }
   .ucv-cf-cross .arw s { position: absolute; right: 0; top: 0; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 10px solid var(--tx); }
   .ucv-cf-cross .note { position: relative; z-index: 2; background: var(--card); padding: 3px 6px; font-size: 13px; line-height: 1.6; color: var(--muted); text-align: center; }
-
-  /* 相手のところ */
   .ucv-cf-zone--out { padding-left: 4px; }
   .ucv-cf-verdict { text-align: center; border: 1px solid rgba(124, 175, 0, 0.45); border-radius: 10px; padding: 14px 12px 12px; }
   .ucv-cf-verdict .seal { width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; border: 1.4px solid rgba(124, 175, 0, 0.5); background: rgba(168, 224, 16, 0.09); color: var(--ok-ink); }
   .ucv-cf-verdict .t { font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; color: var(--tx); }
   .ucv-cf-to { display: block; margin-top: 12px; font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; line-height: 1.55; color: var(--tx); }
   .ucv-cf-tonote { margin: 4px 0 0; font-size: 14px; line-height: 1.75; color: var(--tx-soft); }
-
-  /* §2 ②「渡すもの」— チップを並べると新旧が対等に見えるので、帯の長さで
-     データの重さの落差そのものを見せる。 */
-  .ucv-pay { margin: 20px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
-  .ucv-pay-h { font-family: var(--font-body); font-size: 13px; color: var(--muted); padding: 11px 18px; background: var(--lite-2); border-bottom: 1px solid var(--line); }
-  .ucv-pay-lead { margin: 0; padding: 16px 18px 4px; font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(15px, 1.6vw, 17.5px); line-height: 1.7; color: var(--tx); }
-  .ucv-pay-row { padding: 14px 18px 16px; }
-  .ucv-pay-row--now { border-top: 1px solid var(--line); }
-  .ucv-pay-row .hd { display: flex; align-items: center; gap: 8px; font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; line-height: 1.5; }
-  .ucv-pay-row .mk { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; font-size: 13px; line-height: 1; flex: none; }
-  .ucv-pay-row--was .hd { color: var(--muted); }
-  .ucv-pay-row--was .mk { background: #dfe3dc; color: #6b7166; }
-  .ucv-pay-row--now .hd { color: var(--tx); }
-  .ucv-pay-row--now .mk { background: var(--ok); color: #1d2a00; }
-  .ucv-pay-row .dt { margin: 6px 0 0; font-size: 14px; line-height: 1.8; }
-  .ucv-pay-row--was .dt { color: var(--muted); }
-  .ucv-pay-row--now .dt { color: var(--tx-soft); }
-  /* 量の帯。従来は目一杯、Lemma はごく短く。 */
-  .ucv-pay-row .bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-  .ucv-pay-row .bar span { display: block; height: 10px; border-radius: 3px; min-width: 9px; flex: none; }
-  .ucv-pay-row .bar em { font-style: normal; font-family: var(--font-body); font-size: 13px; white-space: nowrap; }
-  .ucv-pay-row--was .bar span { flex: 1; }
-  .ucv-pay-row--was .bar span { background: repeating-linear-gradient(90deg, #c3c9bf 0 4px, #d4d9cf 4px 7px); }
-  .ucv-pay-row--was .bar em { color: var(--muted); }
-  .ucv-pay-row--now .bar span { background: var(--ok); }
-  .ucv-pay-row--now .bar em { color: var(--ok-ink); }
-
-  /* §2 ③仕組み — 散文の羅列をやめ、要点 3 つを先に立てる。散文は
-     details に畳んで、読みたい人だけが開く。 */
-  .ucv-mech { margin: 30px 0 0; }
-  .ucv-mech-eye { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-  .ucv-mech-h { font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(18px, 2vw, 22px); line-height: 1.6; color: var(--tx); margin: 0 0 20px; }
-  .ucv-mech-pts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; }
-  .ucv-mech-pts li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--sh-s); padding: 18px 18px 20px; }
-  .ucv-mech-pts .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--lite-2); color: var(--tx); margin-bottom: 12px; }
-  .ucv-mech-pts .ic svg { width: 19px; height: 19px; }
-  .ucv-mech-pts b { display: block; font-family: var(--font-serif-jp); font-weight: 700; font-size: 17px; line-height: 1.55; color: var(--tx); margin-bottom: 8px; }
-  .ucv-mech-pts p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--tx-soft); }
-
-  .ucv-mech-more { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
-  .ucv-mech-more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--tx); }
-  .ucv-mech-more > summary::-webkit-details-marker { display: none; }
-  .ucv-mech-more > summary::before { content: "+"; width: 15px; height: 15px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-family: var(--font-body); font-size: 14px; line-height: 1; color: var(--ok-light); }
-  .ucv-mech-more[open] > summary::before { content: "−"; }
-  .ucv-mech-more > summary:hover { color: var(--tx); }
   .ucv-mech-body { margin: 14px 0 0; font-size: 15px; line-height: 1.95; color: var(--tx-soft); max-width: 68ch; }
   .ucv-mech-body :global(p) { margin: 0 0 10px; }
   .ucv-mech-body :global(p:last-child) { margin-bottom: 0; }
-  .ucv-info-link { display: inline-block; margin-top: 14px; font-family: var(--font-body); font-size: 14px; color: var(--ok-light); border-bottom: 1px solid rgba(124, 175, 0, 0.35); }
-  .ucv-info-link:hover { border-bottom-color: var(--ok-light); }
-
-
-  /* ---------- §3 table ---------- */
-  .ucv-table-wrap { overflow-x: auto; margin: 22px 0 0; }
-  .ucv-table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--sh-s); }
-  .ucv-table th { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--muted); text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--dline-2); background: var(--card); }
-  .ucv-table th:not(:first-child), .ucv-table td:not(:first-child) { text-align: center; }
-  .ucv-table th.why, .ucv-table td.why { text-align: left; font-size: 14px; color: var(--muted); }
-  .ucv-table td { padding: 13px 14px; border-bottom: 1px solid var(--line); color: var(--tx-soft); line-height: 1.6; }
-  .ucv-table tr:last-child td { border-bottom: none; }
-  .ucv-table td.no { color: var(--muted); }
-  .ucv-table td.ok, .ucv-check { color: var(--ok-light); font-weight: 700; }
-  .ucv-table .is-lemma td { background: #f1f9d4; color: var(--tx); }
-  .ucv-table .is-lemma td:first-child { font-weight: 700; }
-  .ucv-lemma-name { font-weight: 700; color: var(--tx); }
-  .ucv-only { display: inline-block; margin-left: 8px; font-family: var(--font-body); font-size: 13px; color: #fff; background: var(--tx); border-radius: 4px; padding: 2px 8px; vertical-align: middle; }
-
-  /* ---------- §4 HIW（業界ページと同型・スレート帯） ---------- */
-  .ucv-band--slate { background: #fff; }
-  .ucv-hiw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
-  .ucv-hiw-step { display: flex; flex-direction: column; gap: 6px; }
-  .ucv-hiw-shot { border-radius: 10px; background: var(--lite-2); margin-bottom: 14px; min-height: 250px; display: grid; place-items: center; padding: 18px; }
-  .ucv-hiw-n { font-size: 14px; font-weight: 700; color: var(--muted); }
-  .ucv-hiw-t { font-family: var(--font-serif-jp); font-weight: 700; font-size: 18px; color: var(--tx); }
-  .ucv-hiw-d { font-size: 15px; line-height: 1.85; color: var(--tx-soft); }
-  .ucv-mini { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
-  .ucv-mini-bar { padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-body); font-size: 13px; color: var(--muted); }
-  .ucv-mini-body { padding: 12px; }
-  .ucv-mini-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.7; }
-  .ucv-mini-row:first-child { border-top: none; }
-  .ucv-mini-row span { color: var(--muted); flex: none; }
-  .ucv-mini-row b { font-weight: 400; color: var(--tx); text-align: right; }
-  .ucv-mini-ok { margin-top: 9px; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: 13px; color: var(--ok-ink); background: rgba(168, 224, 16, 0.1); border: 1px solid rgba(124, 175, 0, 0.4); border-radius: 99px; padding: 4px 9px; }
-  .ucv-mini-verdict { padding: 14px; text-align: center; }
-  .ucv-mini-verdict .seal { width: 34px; height: 34px; border-radius: 50%; margin: 2px auto 9px; display: grid; place-items: center; border: 1.4px solid rgba(124, 175, 0, 0.5); background: rgba(168, 224, 16, 0.09); color: var(--ok-ink); }
-  .ucv-mini-verdict .t { font-family: var(--font-serif-jp); font-weight: 700; font-size: 15px; color: var(--tx); }
-  .ucv-mini-verdict .chk { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-
-  /* ---------- §4 steps ---------- */
-  .ucv-steps-body { max-width: 76ch; }
-  .ucv-steps-body :global(p) { font-size: 16px; line-height: 1.9; color: var(--tx-soft); margin: 0 0 14px; }
-  .ucv-steps-body :global(ol) { list-style: none; counter-reset: ucstep; margin: 8px 0 0; padding: 0; }
-  .ucv-steps-body :global(ol > li) { counter-increment: ucstep; position: relative; padding: 14px 0 14px 46px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.8; color: var(--tx-soft); }
-  .ucv-steps-body :global(ol > li)::before { content: counter(ucstep, decimal-leading-zero); position: absolute; left: 0; top: 17px; font-family: var(--font-body); font-size: 14px; color: var(--ok-light); }
-  .ucv-steps-body :global(li strong) { color: var(--tx); font-weight: 700; }
-  .ucv-steps-body :global(a) { color: var(--ok-light); border-bottom: 1px solid rgba(124, 175, 0, 0.35); }
-  .ucv-steps-note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
   .ucv-steps-invite { margin-top: 0; }
   .ucv-steps-invite :global(p) { font-size: 16px; line-height: 1.9; color: var(--tx-soft); margin: 0; }
-  .ucv-cta-card { margin-top: 32px; background: var(--lite-2); border-radius: 10px; padding: 28px 32px 30px; }
-  .ucv-cta-card-h { font-family: var(--font-serif-jp); font-weight: 700; font-size: 17px; color: var(--tx); margin: 0 0 8px; }
-  .ucv-cta-card .ucv-steps-invite :global(p) { color: var(--tx-soft); font-size: 15px; }
-  .ucv-cta-card .ucv-uc-cta-btn { margin-top: 18px; }
-  .ucv-uc-cta-btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 4px; padding: 13px 22px; border: 1px solid transparent; transition: 0.18s; background: var(--tx); color: #fff; }
-  .ucv-uc-cta-btn:hover { background: #2f332b; }
-
-  /* ---------- §5 related — 行リスト（業務から探すと同一） ---------- */
-
-  /* ---------- closing ---------- */
-  .ucv-closing { background: var(--lite-2); padding: 64px 0; text-align: center; }
-  .ucv-closing-inner { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; padding: 0 6vw; }
-  .ucv-closing-eyebrow { font-family: var(--font-body); font-size: 13px; color: var(--muted); margin: 0 0 14px; }
-  .ucv-closing-h { font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(24px, 3vw, 34px); line-height: 1.5; color: var(--tx); margin: 0 0 14px; word-break: keep-all; }
-  .ucv-closing-h .accent { color: inherit; }
-  .ucv-closing-sub { font-size: 15px; line-height: 2; color: var(--tx-soft); margin: 0 0 26px; }
-  .ucv-closing-ctas { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; }
-  .ucv-closing-pill { display: inline-block; text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 4px; padding: 13px 22px; background: var(--tx); color: #fff; transition: 0.18s; }
-  .ucv-closing-pill:hover { background: #2f332b; }
-  .ucv-closing-link { background: none; border: none; cursor: pointer; font-family: var(--font-body); font-size: 15px; color: var(--tx-soft); border-bottom: 1px solid rgba(168, 224, 16, 0.35); padding: 0 0 2px; transition: 0.18s; }
-  .ucv-closing-link:hover { color: var(--tx); }
-
-
-  /* ---------- responsive ---------- */
+  .ucv-h3 { font-family: var(--font-serif-jp); font-weight: 700; font-size: 21px; line-height: 1.5; color: var(--tx); margin: 0 0 10px; }
+  .ucv-sum { margin: 0; border: 1px solid #c4c9c0; border-radius: 10px; overflow: hidden; background: #fff; }
+  .ucv-sum dt { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .ucv-sum dd { margin: 0; color: var(--tx); }
+  .ucv-sum-can { padding: 24px 24px 26px; }
+  .ucv-sum-can dd { display: flex; gap: 12px; align-items: flex-start; font-size: 19px; font-weight: 700; line-height: 1.55; }
+  .ucv-sum-can svg { flex: none; margin-top: 2px; }
+  .ucv-sum-keep { padding: 18px 24px 20px; background: var(--lite-2); border-top: 1px solid var(--line); }
+  .ucv-sum-keep dd { font-size: 15px; line-height: 1.7; }
+  .ucv-steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 30px 0 0; padding: 0; }
+  .ucv-steps li { counter-increment: s; border-top: 2px solid var(--tx); padding-top: 16px; }
+  .ucv-steps b { display: block; font-size: 17px; line-height: 1.55; color: var(--tx); }
+  .ucv-steps b::before { content: counter(s) ". "; }
+  .ucv-steps p { margin: 6px 0 0; font-size: 15px; line-height: 1.85; color: var(--tx-soft); }
+  .ucv-mech { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; }
+  .ucv-mech-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 20px 0 0; }
+  .ucv-mech-links a, .ucv-near-all { font-size: 15px; font-weight: 700; color: var(--tx); border-bottom: 2px solid var(--ok); padding-bottom: 2px; }
+  .ucv-ask { display: flex; gap: 24px 48px; align-items: center; justify-content: space-between; }
+  .ucv-ask .ucv-btn { flex: none; }
+  .ucv-near { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 12px 0 28px; }
+  .ucv-near a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.6; color: var(--tx); }
+  .ucv-near a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  .ucv-near i { font-style: normal; color: var(--ok-light); }
   @media (max-width: 1020px) {
-    .ucv-ba { grid-template-columns: 1fr; }
-    .ucv-ba-arrow { display: none; }
     .ucv-cf { grid-template-columns: 1fr; }
     .ucv-cf-cross { padding: 16px 0; }
     .ucv-cf-cross::before { left: 0; right: 0; top: 50%; bottom: auto; border-left: none; border-top: 1px dashed #b9bfb4; }
@@ -1043,49 +360,17 @@ const bytaskMembers = taskGroupMembers.filter(
     .ucv-cf-cross .arw i { left: 5px; right: auto; top: 0; bottom: 9px; width: 2px; height: auto; }
     .ucv-cf-cross .arw s { right: auto; left: 0; top: auto; bottom: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid var(--tx); border-bottom: none; }
     .ucv-cf-zone--out { padding-left: 0; }
-    .ucv-mech-pts { grid-template-columns: 1fr; }
     .ucv-hero { grid-template-columns: 1fr; gap: 30px; }
-    .ucv-hiw { grid-template-columns: 1fr; }
-    .ucv-hiw-shot { min-height: 0; padding: 16px; }
-    .ucv-hiw { gap: 32px; }
-    .ucv-personas { grid-template-columns: 1fr; }
   }
-  @media (max-width: 700px) {
+  @media (max-width: 760px) {
     .ucv-container { padding: 0 20px; }
-    .ucv-band { padding: 48px 0 52px; }
+    .ucv-hero { padding-bottom: 44px; }
+    .ucv-band { padding: 44px 0 48px; }
     .ucv-cf { padding: 16px; }
-    .ucv-ba-row dt, .ucv-uv-row .l, .ucv-mini-row span { flex: 0 1 auto; min-width: 0; }
-    .ucv-ba-row dd, .ucv-uv-row .r, .ucv-mini-row b { flex: 1 1 50%; min-width: 0; overflow-wrap: anywhere; }
-    .ucv-pay-row .bar { flex-wrap: wrap; }
-    .ucv-pay-row--was .bar span { flex: 1 1 120px; }
-    .ucv-pay-row .bar em { white-space: normal; }
-    .ucv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .ucv-table, .ucv-table tbody { display: block; }
-    .ucv-table tr { display: grid; grid-template-columns: repeat(3, 1fr); padding: 16px; border-bottom: 1px solid var(--line); }
-    .ucv-table tr:last-child { border-bottom: none; }
-    .ucv-table tr.is-lemma { background: #f1f9d4; }
-    .ucv-table td, .ucv-table .is-lemma td { display: block; padding: 0; border: none; background: none; }
-    .ucv-table td:first-child { grid-column: 1 / -1; font-weight: 700; color: var(--tx); margin-bottom: 8px; }
-    .ucv-table td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--muted); }
-    .ucv-table td.why { grid-column: 1 / -1; margin-top: 10px; }
-    .ucv-btn, .ucv-uc-cta-btn { display: block; width: 100%; text-align: center; padding: 14px 16px; }
-  }
-</style>
-
-<style>
-  /* 「業務から探す」/ §5 関連 — 索引の全件リストと同じ行の形 */
-  .ucv-bytask-sub { font-size: 14px; color: #5c6156; margin: 0 0 14px; }
-  .ucv-crossnav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 56px; align-items: start; }
-  .ucv-h3 { font-family: var(--font-serif-jp); font-weight: 700; font-size: 19px; color: #12140e; margin: 0 0 10px; }
-  .ucv-bytask-list { display: grid; grid-template-columns: 1fr; gap: 2px; margin-top: 12px; }
-  .ucv-bytask-row { display: block; font-size: 15px; line-height: 1.7; color: #2f332b; text-decoration: none; padding: 10px 0; border-bottom: 1px solid #d9ddd7; transition: 0.15s; }
-  .ucv-bytask-row:hover { background: #fff; color: #12140e; }
-  /* 後方に出てくる .ucv-container の `margin: 0 auto`（ショートハンド）が
-     同詳細度で margin-top を 0 に戻してしまうため、詳細度を 1 段上げて
-     指定する。素の .ucv-ucnav だと上のリストと詰まって見える。 */
-  .ucv-band .ucv-ucnav { text-align: center; margin-top: 56px; }
-  .ucv-ucnav-lead { font-size: 15px; color: var(--muted); margin: 0 0 14px; }
-  @media (max-width: 860px) {
-    .ucv-crossnav { grid-template-columns: 1fr; }
+    .ucv-steps { grid-template-columns: 1fr; gap: 24px; }
+    .ucv-mech { grid-template-columns: 1fr; gap: 0; }
+    .ucv-ask { flex-direction: column; align-items: stretch; }
+    .ucv-near { grid-template-columns: 1fr; }
+    .ucv-btn { display: block; width: 100%; text-align: center; padding: 14px 16px; }
   }
 </style>
