@@ -1,0 +1,375 @@
+---
+/**
+ * 3つの使い方 — `/ja/docs/usage/`・英語は `/docs/usage/`（2026-12-17）
+ *
+ * Lemma に送るのは、ドキュメントの指紋（documents.register）と証明（proofs.submit）の2つ。
+ * どちらか一方だけでも、両方をつないでも使える。その3つの使い方と、暗号化・正規化を足すときに変えるところを
+ * 1ページにまとめる。入口のページの「しくみ」は、3つをつないだ1周（登録 → 証明 → 検証）を見せる。
+ *
+ * - 土台は digest → documents.register → prove → proofs.submit。暗号化するなら digest を encrypt に替え、
+ *   正規化するなら define → prepare を挟む（2026-12-17 に決めた）。
+ * - 書いてよいのは、コードで確かめたことだけ（2026-12-17 に確かめた）。
+ *   API：workers リポジトリ packages/api/src/routes/documents.ts（必須の欄・schema を省くと passthrough-v1）・
+ *        routes/proofs.ts（docHash は省ける・付けるなら登録済み・onchain は docHash が要る）。
+ *   SDK：packages/sdk/src/crypto.ts（digest・encrypt）・prepare.ts・schema.ts（define）。
+ *   変わったら、ここも合わせる。
+ * - ドキュメントだけのときの commitments・revocation は、いま必須なので、項目ごとの印を作らない値を入れる
+ *   （sha256-placeholder で root は docHash・revocation は none）。
+ * - 回路は「選ぶもの」として書く（入口のページと同じ）。スキーマと回路を登録する呼び出しは、ここには書かない。
+ * - 金額は出さない。「防げる」「漏れない」のように言い切らない。
+ * - 画面の字は ja と en を並べて持つ（T(ja, en)）。英語は日本語の訳で、足したり削ったりしない。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import DocsNav from "../components/DocsNav.astro";
+import { DOCS_GUIDES, docsGuidePath, docsGuideText } from "../config/docs-nav";
+import "../styles/docs-v49.css";
+
+export interface DocsUsageTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as DocsUsageTemplateProps;
+
+const isJa = locale === "ja";
+const T = (ja: string, en: string): string => (isJa ? ja : en);
+
+/* コードの色づけ：API リファレンス（DocsApiTemplate）と同じ。// のコメント、"…" の文字列、いくつかの語。 */
+const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const KW = /\b(import|from|const|await|if|throw|new)\b/g;
+const hlCode = (code: string): string =>
+  code
+    .split("\n")
+    .map((line) => {
+      const m = line.match(/(^|\s)(\/\/ |# )/);
+      const cut = m && m.index !== undefined ? m.index + m[1].length : -1;
+      const head = cut >= 0 ? line.slice(0, cut) : line;
+      const tail = cut >= 0 ? line.slice(cut) : "";
+      const h = esc(head)
+        .replace(/"[^"]*"/g, (x) => `\u0001${x}\u0002`)
+        .replace(KW, '<span class="k">$1</span>')
+        .replace(/\u0001/g, '<span class="s">')
+        .replace(/\u0002/g, "</span>");
+      return h + (tail ? `<span class="c">${esc(tail)}</span>` : "");
+    })
+    .join("\n");
+
+const C = {
+  title: T("3つの使い方｜Lemma ドキュメント", "Three ways to use it | Lemma Docs"),
+  description: T(
+    "Lemma に送るのは、ドキュメントの指紋と証明の2つです。どちらか一方だけでも、両方をつないでも使えます。3つの使い方の呼び出しの順とコード、暗号化と正規化を足すときに変えるところ。",
+    "You send Lemma two things: a document's fingerprint, and proofs. You can use either one alone, or link the two. The order of calls and the code for each of the three ways, and what changes when you add encryption or normalization.",
+  ),
+  crumb: T("3つの使い方", "Three ways to use it"),
+  h1: T("ドキュメントだけ、証明だけ、その両方。", "Documents only, proofs only, or both."),
+  leadB: T("Lemma に送るのは、ドキュメントの指紋と、証明の2つです。", "You send Lemma two things: a document's fingerprint, and proofs."),
+  leadRest: T(
+    "どちらか一方だけでも、両方をつないでも使えます。3つの使い方から選び、要るときだけ、暗号化と正規化を足します。",
+    " You can use either one alone, or link the two. Choose one of the three ways, and add encryption or normalization only when you need them.",
+  ),
+
+  waysH: T("3つの使い方", "The three ways"),
+  waysP: T(
+    "指紋も証明も、手元で作ります。原本（ファイル・本文）は送りません。",
+    "Both the fingerprint and the proof are created locally. The original (file, body text) is never sent.",
+  ),
+  waysTh: [T("使い方", "Way"), T("呼び出しの順", "Order of calls"), T("使う場面", "When to use it")],
+
+  docH: T("ドキュメントだけ", "Documents only"),
+  docP: T(
+    "ドキュメントのバイト列から指紋（docHash）と CID を作り、登録します。digest() は鍵も乱数も使わないので、同じバイト列からは、いつも同じ値が出ます。",
+    "Create the fingerprint (docHash) and CID from the document's bytes, and register them. digest() uses no key and no randomness, so the same bytes always give the same values.",
+  ),
+  docNote1: T(
+    "schema は省けます。commitments と revocation は省けないので、項目ごとの印を作らないときは、上の値を入れます。",
+    "You can omit schema. commitments and revocation cannot be omitted, so when you don't build per-field commitments, pass the values above.",
+  ),
+  docNote2Pre: T("あとで確かめるときは、同じバイト列から digest() で指紋を作り直し、", "To check later, recreate the fingerprint from the same bytes with digest(), and read the record with "),
+  docNote2Post: T(" で登録を読みます。API キーは要りません。", ". No API key is needed."),
+
+  proofH: T("証明だけ", "Proofs only"),
+  proofP: T(
+    "手元で証明を作り、docHash を付けずに記録します。回路は、Lemma が用意したものから選びます。",
+    "Create the proof locally, and record it without a docHash. Choose the circuit from the ones Lemma provides.",
+  ),
+  proofNote1: T(
+    "ブロックチェーンでも確かめる（onchain）ときは、docHash が要ります。その場合は、3つ目の使い方にします。",
+    "To also verify on-chain (onchain), a docHash is required. In that case, use the third way.",
+  ),
+  proofNote2: T("受け取った側は、guardrail() で確かめます。API キーは要りません。", "The receiving side checks it with guardrail(). No API key is needed."),
+
+  bothH: T("ドキュメントと証明", "Documents and proofs"),
+  bothP: T(
+    "ドキュメントを登録してから、docHash を付けて証明を記録します。証明は、そのドキュメントの記録に結び付いて残ります。",
+    "Register the document first, then record the proof with its docHash. The proof stays bound to that document's record.",
+  ),
+  bothNote1: T(
+    "proofs.submit() に渡す docHash は、登録済みのものだけです。登録の前に送ると 400 になります。",
+    "The docHash passed to proofs.submit() must already be registered. Sending it before registration returns 400.",
+  ),
+  bothNote2: T(
+    "証明が、ドキュメントのどの値について示すものかは、選んだ回路によります。",
+    "Which values of the document a proof speaks to depends on the circuit you choose.",
+  ),
+
+  addH: T("暗号化・正規化を足す", "Adding encryption or normalization"),
+  addP: T(
+    "どの使い方でも、変わるのはドキュメントの作り方だけです。証明の呼び出しは変わりません。",
+    "In every way, only how you build the document changes. The proof calls stay the same.",
+  ),
+  addTh: [T("したいこと", "What you want"), T("呼び出し", "Calls"), T("変えるところ", "What changes")],
+  addCode: T("暗号化と正規化を、両方足したとき", "With both encryption and normalization"),
+  addNote: T("暗号化だけ、正規化だけを足すこともできます。", "You can also add only one of them."),
+
+  nextH: T("次に読む", "Read next"),
+  tocAria: T("このページの見出し", "Headings on this page"),
+  onPage: T("このページ", "On this page"),
+  tryB: T("Seal でログインして試す", "Sign in with Seal to try it"),
+  tryS: T("ブラウザの中で動かせます", "Runs right in your browser"),
+};
+
+/* 3つの使い方。calls は呼び出しの順（言語によらない）。 */
+const WAYS = [
+  {
+    id: "document",
+    b: C.docH,
+    d: T("指紋を登録しておき、あとで同じものかを確かめる", "Register the fingerprint, and later check that it is the same thing"),
+    calls: ["digest()", "documents.register()"],
+  },
+  {
+    id: "proof",
+    b: C.proofH,
+    d: T("条件を満たすことだけを示す。ドキュメントは登録しない", "Show only that a condition is met. No document is registered"),
+    calls: ["prove()", "proofs.submit()"],
+  },
+  {
+    id: "both",
+    b: C.bothH,
+    d: T("登録したドキュメントに結び付けて、証明を残す", "Record a proof bound to a registered document"),
+    calls: ["digest()", "documents.register()", "prove()", "proofs.submit()"],
+  },
+];
+
+/* 足すもの。calls は差し替える・挟む呼び出し。 */
+const ADDS = [
+  {
+    b: T("原本を暗号化して扱う", "Handle the original encrypted"),
+    calls: ["encrypt()"],
+    d: T(
+      "digest() の代わりに encrypt() を使います。docHash と cid は、暗号文から同じやり方で作られます。暗号文をどこに置くかは、呼ぶ側で決めます。",
+      "Use encrypt() instead of digest(). docHash and cid are derived from the ciphertext in the same way. Where to keep the ciphertext is up to you.",
+    ),
+  },
+  {
+    b: T("項目をそろえ、項目ごとの印を付ける", "Normalize the fields and add per-field commitments"),
+    calls: ["define()", "prepare()"],
+    d: T(
+      "documents.register() の前に define() と prepare() を挟み、prepare() が返す commitments を渡します。",
+      "Insert define() and prepare() before documents.register(), and pass the commitments returned by prepare().",
+    ),
+  },
+];
+
+const CODE_DOC = `import { create, canonicalSort, digest, documents } from "@lemmaoracle/sdk"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+${T("// 1. 指紋を手元で作る（ネットワークには出ない）", "// 1. Create the fingerprint locally (nothing leaves the machine)")}
+${T("//    JSON は canonicalSort で並びをそろえる。ファイルなら、そのバイト列を渡す", "//    Sort JSON with canonicalSort first. For a file, pass its bytes")}
+const { bytes } = canonicalSort(record)
+const { docHash, cid } = await digest(client, { bytes })
+
+${T("// 2. 指紋を登録する", "// 2. Register the fingerprint")}
+await documents.register(client, {
+  docHash,
+  cid,
+  issuerId: "issuer-01",
+  subjectId: "subject-01",
+  commitments: { scheme: "sha256-placeholder", root: docHash },
+  revocation: { scheme: "none", root: "0x" + "0".repeat(64) },
+})
+// → { status: "registered", docHash: "0x…" }`;
+
+const CODE_PROOF = `import { create, proofs } from "@lemmaoracle/sdk"
+import { prove } from "@lemmaoracle/verify"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+${T("// 1. 手元で証明を作る（元の値は送らない）", "// 1. Create the proof locally (the original values are never sent)")}
+const { proof, inputs } = await prove({ circuitId, witness })
+
+${T("// 2. docHash を付けずに記録する", "// 2. Record it without a docHash")}
+const r = await proofs.submit(client, { circuitId, proof, inputs })
+// → { status: "received", verificationId: "vrf_…" }`;
+
+const CODE_BOTH = `import { create, canonicalSort, digest, documents, proofs } from "@lemmaoracle/sdk"
+import { prove } from "@lemmaoracle/verify"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+${T("// 1. ドキュメントを登録する（ドキュメントだけのときと同じ）", "// 1. Register the document (same as documents only)")}
+const { docHash, cid } = await digest(client, { bytes: canonicalSort(record).bytes })
+await documents.register(client, {
+  docHash, cid, issuerId, subjectId,
+  commitments: { scheme: "sha256-placeholder", root: docHash },
+  revocation: { scheme: "none", root: "0x" + "0".repeat(64) },
+})
+
+${T("// 2. 証明を作り、docHash を付けて記録する", "// 2. Create the proof, and record it with the docHash")}
+const { proof, inputs } = await prove({ circuitId, witness })
+await proofs.submit(client, { docHash, circuitId, proof, inputs })`;
+
+const CODE_ADD = `import { create, define, encrypt, prepare, schemas, documents } from "@lemmaoracle/sdk"
+
+const client = create({ apiKey: process.env.LEMMA_API_KEY })
+
+${T("// 暗号化する：digest() の代わりに encrypt()（holderKey は持ち主の公開鍵）", "// Encrypt: encrypt() instead of digest() (holderKey is the holder's public key)")}
+const enc = await encrypt(client, { payload: record, holderKey })
+
+${T("// 正規化する：define() と prepare() を挟む", "// Normalize: insert define() and prepare()")}
+const schema = await define(await schemas.getById(client, schemaId))
+const prep = await prepare(client, { schema: schema.id, payload: record })
+
+await documents.register(client, {
+  schema: schema.id,
+  docHash: enc.docHash,
+  cid: enc.cid,
+  issuerId: "issuer-01",
+  subjectId: "subject-01",
+  commitments: prep.commitments,
+  revocation: { scheme: "none", root: "0x" + "0".repeat(64) },
+})`;
+
+/* 次に読む：API リファレンスと、考え方の2本（暗号化・スキーマ）。 */
+const guide = (slug: string) => {
+  const g = DOCS_GUIDES.find((x) => x.slug === slug);
+  return g ? { href: docsGuidePath(base, g.slug), b: docsGuideText(g, locale).label, s: docsGuideText(g, locale).sub } : null;
+};
+const NEXT = [
+  { href: `${base}/docs/api/`, b: T("API リファレンス", "API reference"), s: T("呼び出しの欄と、返る値", "The fields of each call, and what it returns") },
+  guide("encrypt-everything-expose-nothing"),
+  guide("define-your-domain-as-a-schema"),
+].filter((x): x is { href: string; b: string; s: string } => x !== null);
+
+const TOC: ReadonlyArray<readonly [string, string]> = [
+  ["ways", C.waysH],
+  ["document", C.docH],
+  ["proof", C.proofH],
+  ["both", C.bothH],
+  ["add", C.addH],
+  ["next", C.nextH],
+];
+
+const SITE = "https://lemma.frame00.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: C.h1,
+  description: C.description,
+  inLanguage: locale,
+  url: `${SITE}${base}/docs/usage/`,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+---
+
+<Layout locale={locale} title={C.title} description={C.description} metaType="page" pagePath="/docs/usage/" ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="usage" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{isJa ? "ドキュメント" : "Docs"}</a>{isJa ? "　/　" : " / "}<b>{C.crumb}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">
+          <b>{C.leadB}</b>{C.leadRest}
+        </p>
+
+        <h2 id="ways">{C.waysH}</h2>
+        <p>{C.waysP}</p>
+        <table class="dpar">
+          <tr><th>{C.waysTh[0]}</th><th>{C.waysTh[1]}</th><th>{C.waysTh[2]}</th></tr>
+          {WAYS.map((w) => (
+            <tr>
+              <td><a href={`#${w.id}`}><b>{w.b}</b></a></td>
+              <td class="mono" set:html={w.calls.join("<br />")} />
+              <td>{w.d}</td>
+            </tr>
+          ))}
+        </table>
+
+        <h2 id="document">{C.docH}</h2>
+        <p>{C.docP}</p>
+        <div class="code">
+          <div class="ch"><span>digest → documents.register</span><span>Node.js</span></div>
+          <pre set:html={hlCode(CODE_DOC)} />
+        </div>
+        <p class="dsm">{C.docNote1}</p>
+        <p class="dsm">{C.docNote2Pre}<a href={`${base}/docs/api/#documents-get`}><code>GET /v1/documents/&#123;docHash&#125;</code></a>{C.docNote2Post}</p>
+
+        <h2 id="proof">{C.proofH}</h2>
+        <p>{C.proofP}</p>
+        <div class="code">
+          <div class="ch"><span>prove → proofs.submit</span><span>Node.js</span></div>
+          <pre set:html={hlCode(CODE_PROOF)} />
+        </div>
+        <p class="dsm">{C.proofNote1}</p>
+        <p class="dsm">{C.proofNote2}</p>
+
+        <h2 id="both">{C.bothH}</h2>
+        <p>{C.bothP}</p>
+        <div class="code">
+          <div class="ch"><span>digest → documents.register → prove → proofs.submit</span><span>Node.js</span></div>
+          <pre set:html={hlCode(CODE_BOTH)} />
+        </div>
+        <p class="dsm">{C.bothNote1}</p>
+        <p class="dsm">{C.bothNote2}</p>
+
+        <h2 id="add">{C.addH}</h2>
+        <p>{C.addP}</p>
+        <table class="dpar">
+          <tr><th>{C.addTh[0]}</th><th>{C.addTh[1]}</th><th>{C.addTh[2]}</th></tr>
+          {ADDS.map((a) => (
+            <tr>
+              <td><b>{a.b}</b></td>
+              <td class="mono" set:html={a.calls.join("<br />")} />
+              <td>{a.d}</td>
+            </tr>
+          ))}
+        </table>
+        <div class="code">
+          <div class="ch"><span>{C.addCode}</span><span>Node.js</span></div>
+          <pre set:html={hlCode(CODE_ADD)} />
+        </div>
+        <p class="dsm">{C.addNote}</p>
+
+        <h2 id="next">{C.nextH}</h2>
+        <div class="dmore">
+          {NEXT.map((n) => (
+            <a href={n.href}><b>{n.b}</b><span>{n.s}</span></a>
+          ))}
+        </div>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {TOC.map(([id, label], n) => (
+          <a href={`#${id}`}><em>{n + 1}</em>{label}</a>
+        ))}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>{C.tryB}</b><span>{C.tryS}</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
