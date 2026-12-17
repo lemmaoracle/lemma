@@ -423,3 +423,4 @@
 .uc48 .pgxl>i{color:#a8e010 !important}
 .uc48 .pgxor{margin:26px 0 0;font-size:13px;font-weight:700;color:var(--soft,#2f332b)}
 .uc48 .pgxor+.pgxb{margin-top:10px !important}
+@media (max-width:640px){.uc48 .pgxl .pgxy{display:block !important;width:auto !important}}
