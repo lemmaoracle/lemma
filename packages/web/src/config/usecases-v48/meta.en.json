@@ -29,16 +29,16 @@
   },
   "origin-check": {
     "name": "Verifiable official announcements",
-    "title": "Verifiable official announcements | Is it exactly as it was issued? | Lemma",
-    "description": "When you publish a notice or article, register its fingerprint and proof. Recipients can check for themselves whether the text in front of them is exactly what the issuer published. A Lemma API use case built on the provenance proof.",
-    "ogTitle": "Is that notice exactly as issued?",
-    "ogDescription": "Register a fingerprint and proof when you publish. Recipients can check for themselves."
+    "title": "Verifiable official announcements | Show it has not been altered | Lemma",
+    "description": "When you publish a notice or article, register its fingerprint and proof. Residents and business partners can check for themselves whether the text they received has been altered. A Lemma API use case built on the provenance proof.",
+    "ogTitle": "Show that your notice has not been altered.",
+    "ogDescription": "Register a fingerprint and proof when you publish. Residents and partners can check for themselves."
   },
   "record-proof": {
     "name": "Verifiable records and documents",
-    "title": "Verifiable records and documents | Records the recipient can check | Lemma",
-    "description": "Register the fingerprint of a report or document when it is created. The recipient can check for themselves whether the file in front of them is the one that was registered. A Lemma API use case built on the provenance proof.",
+    "title": "Verifiable records and documents | Records clients and auditors can check | Lemma",
+    "description": "Register the fingerprint of a report or document when it is created. Clients and auditors can check for themselves whether the file they received is the one that was registered. A Lemma API use case built on the provenance proof.",
     "ogTitle": "Send the record. Let them check it.",
-    "ogDescription": "Register the fingerprint of a report or document, and the recipient can check it is the one that was registered."
+    "ogDescription": "Register the fingerprint of a report or document, and clients and auditors can check it is the one that was registered."
   }
 }

@@ -86,7 +86,7 @@
 <div><span>Limit</span><i class="tk" data-l="Limit" style="--m:72%"><b style="--w:46%"></b></i><em>✓</em></div>
 <div><span>Expiry</span><i class="tk" data-l="Expiry" style="--m:84%"><b style="--w:60%"></b></i><em>✓</em></div>
 </div></div></div>
-<div><div class="t"><small>03</small><b>Is it current and unchanged?</b><p>Check that it is the latest approved material, exactly as issued. By fingerprint and proof, without handing over the original.</p></div>
+<div><div class="t"><small>03</small><b>Is it current and unchanged?</b><p>Check that it is the latest approved material and has not been altered. By fingerprint and proof, without handing over the original.</p></div>
 <div class="g" aria-hidden="true">
 <div class="vers"><div class="ver old"><b>v1</b>Old<code>0x91c2…</code></div><div class="ver old"><b>v2</b>Old<code>0x4e07…</code></div><div class="ver cur"><b>v3</b>Approved<code>0xf8c3…</code></div></div>
 <div class="verf"><span>Material the AI used <code style="font-family:var(--mono);font-weight:400">0xf8c3…</code></span><span class="chip p">Match · pass</span></div>
@@ -127,7 +127,7 @@
 <div class="give3"><small>Not handed over</small><b>The original</b><span>Contracts, reports, internal data</span></div>
 <h3 class="st3">Unchanged since registration.</h3>
 <div class="cmp"><div class="o"><small><i>×</i>Before</small>Hand the original to the other party to check</div><div class="n"><small><i>✓</i>Lemma</small>The original stays with you. You show it with a fingerprint and proof</div></div>
-<div class="use2"><small>What you can check</small><p>Whether a report or inspection record you received is exactly as issued.</p><a href="/solutions/dataless/">Privacy-preserving verification →</a></div>
+<div class="use2"><small>What you can check</small><p>Whether a report or inspection record from a supplier has been altered.</p><a href="/solutions/dataless/">Privacy-preserving verification →</a></div>
 <table class="tb3"><tr><th>Input</th><td>Document fingerprint and per-field commitments</td></tr><tr><th>Returns</th><td>Unchanged since registration</td></tr><tr><th>Circuit</th><td><code>data-commitment-v1.1</code></td></tr></table>
 </div>
 <div class="apr"><div class="hd"><span>Provenance proof</span><span><span class="on">TypeScript</span><span>curl</span></span></div><pre><span class="c">// 1. Register: hash, commitments and identifiers. No contents</span><br><span class="k">await</span> documents.<span class="f">register</span>(client, { docHash, commitments, … });<br><br><span class="c">// 2. Prove: generate locally, then submit</span><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, {<br><span class="hl">  circuitId: <span class="s">"data-commitment-v1.1"</span>,</span>  docHash, proof, inputs,<br>});<br><br><span class="c">// 3. Verify: free, no API key required</span><br><span class="k">await</span> <span class="f">fetch</span>(<span class="s">"/v1/proofs/verify"</span>, { method: <span class="s">"POST"</span>, body });</pre><div class="rt"><i>→</i>{ "valid": true }</div></div></div>
@@ -173,8 +173,8 @@
 <div class="ucr lt">
 <a href="/solutions/agent-authority/" data-top-ev="top_uc_agent"><small>USE CASE 03</small><b>AI agent authorization</b><em>Before an AI pays or acts, check it is within the delegated limit.</em><i><u>Learn more</u><s>→</s></i></a>
 <a href="/solutions/attribute-check/" data-top-ev="top_uc_attr"><small>USE CASE 04</small><b>Identity, age and credential checks</b><em>Check age or credentials without seeing the values.</em><i><u>Learn more</u><s>→</s></i></a>
-<a href="/solutions/origin-check/" data-top-ev="top_uc_origin"><small>USE CASE 05</small><b>Verifiable official announcements</b><em>Check that a notice or article is exactly as issued.</em><i><u>Learn more</u><s>→</s></i></a>
-<a href="/solutions/record-proof/" data-top-ev="top_uc_record"><small>USE CASE 06</small><b>Verifiable records and documents</b><em>Register a fingerprint for reports and documents. The recipient checks for themselves.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/origin-check/" data-top-ev="top_uc_origin"><small>USE CASE 05</small><b>Verifiable official announcements</b><em>Check that a notice or article has not been altered.</em><i><u>Learn more</u><s>→</s></i></a>
+<a href="/solutions/record-proof/" data-top-ev="top_uc_record"><small>USE CASE 06</small><b>Verifiable records and documents</b><em>Register a fingerprint for reports and documents. Clients and auditors check for themselves.</em><i><u>Learn more</u><s>→</s></i></a>
 </div>
 <p class="ucm"><span><b>Don't see your use case? </b>Tell us about your workflow and we will suggest the right combination of proofs.</span><a href="https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20Other%20use%20cases" target="_blank" rel="noopener">Contact us →</a></p>
 </div></section>
