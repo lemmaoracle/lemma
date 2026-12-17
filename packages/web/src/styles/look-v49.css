@@ -402,3 +402,13 @@
   .top48:not(.en) .keep3 div:first-child{grid-column:1/-1;border-right:0 !important;margin-right:0 !important;padding-right:0 !important;padding-bottom:14px;border-bottom:1px solid #d9dcd3}
   .top48:not(.en) .keep3 div:not(:first-child){white-space:nowrap}
 }
+/* スマホ：英語の「5つの証明」は語が長いので3＋2に並べる。Seal の箱も画面の幅に収める */
+@media(max-width:600px){
+  .top48 .api3 .apt:lang(en){grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  .top48 .api3 .apt:lang(en) label{grid-column:span 2}
+  .top48 .api3 .apt:lang(en) label:nth-of-type(n+4){grid-column:span 3}
+  .top48 .api3 .apt:lang(en) label b{font-size:14px !important}
+  .top48 .try2 .lane,.top48 .try2 .lane>*{min-width:0}
+  .top48 .seal2{grid-template-columns:minmax(0,1fr)}
+  .top48 .seal2 li{grid-template-columns:24px minmax(0,1fr) auto}
+}
