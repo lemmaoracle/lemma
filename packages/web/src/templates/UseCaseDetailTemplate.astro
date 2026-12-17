@@ -27,12 +27,11 @@ import UseCaseExitCta from "../components/UseCaseExitCta.astro";
 import SolutionsBridge from "../components/SolutionsBridge.astro";
 import UseCaseV3Body from "../components/usecase/UseCaseV3Body.astro";
 import { getUseCaseHideProve } from "../config/useCaseHideProve";
-import { getUseCaseV3 } from "../config/useCaseV3";
 import { DISCOVERY_CALL, DISCOVERY_CALL_URL } from "../config/cta";
 import { getDemoSampleForUseCase, getUseCasePairSample } from "../config/demoSamples";
 import { USE_CASE_PLAN } from "../data/useCasePlanMap";
 import { SEGMENT_URLS } from "../config/navigation";
-import { USE_CASE_TASK_GROUPS_JA } from "../config/useCaseTaskGroups";
+import { USE_CASE_TASK_GROUPS } from "../config/useCaseTaskGroups";
 import { getAllUseCases } from "../data/useCases";
 import {
   SITE_ORIGIN,
@@ -90,14 +89,12 @@ const pricingPath = `${base}/pricing`;
 const isJa = locale === "ja";
 
 // 「業務から探す」(Use cases — by task) — 索引と同じ課題グループの他ユースケースを
-// 末尾に並べる (実装指示 v1 §4)。JA のみ。グループは config/useCaseTaskGroups.ts を共有。
-const taskGroup = isJa
-  ? USE_CASE_TASK_GROUPS_JA.find((g) => g.slugs.includes(useCase.slug))
-  : undefined;
+// 末尾に並べる (実装指示 v1 §4)。グループは config/useCaseTaskGroups.ts を共有。
+const taskGroup = USE_CASE_TASK_GROUPS.find((g) => g.slugs.includes(useCase.slug));
 let taskGroupMembers: ReadonlyArray<{ slug: string; title: string }> = [];
 if (taskGroup) {
-  const allJa = await getAllUseCases("ja");
-  const bySlug = new Map(allJa.map((u) => [u.slug, u]));
+  const all = await getAllUseCases(locale);
+  const bySlug = new Map(all.map((u) => [u.slug, u]));
   taskGroupMembers = taskGroup.slugs
     .filter((slug) => slug !== useCase.slug)
     .map((slug) => bySlug.get(slug))
@@ -115,10 +112,6 @@ const planName: Readonly<Record<string, string>> = {
   compliance: "Lemma Compliance",
 };
 const hideProve = getUseCaseHideProve(useCase.slug, locale);
-// v3 detail template — both locales. Slugs with a config/useCaseV3.ts entry
-// get the authored §1 personas + §2 Before/After (now bilingual); everything
-// else derives §1/§2 from the audience/approach markdown.
-const v3 = getUseCaseV3(useCase.slug);
 const useV3 = true;
 const demoSampleId = getDemoSampleForUseCase(useCase.slug);
 const demoPairSampleId = getUseCasePairSample(useCase.slug);
@@ -200,7 +193,6 @@ const breadcrumbSchema = {
       pillar={pillar}
       relatedUseCases={relatedUseCases}
       hideProve={hideProve}
-      v3={v3}
       taskGroupMembers={taskGroupMembers}
     />
   ) : (

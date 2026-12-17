@@ -5,11 +5,12 @@
  * Renders the site chrome around the curated index fragment
  * (config/usecases-index-v14.{ja,en}.html), injected inside `<main class="ucx">`.
  * Two-axis IA: "Solutions — by industry" (9 cards) / "Use cases — by task"
- * (36-row curated list, 課題別01〜04 preserved).
+ * （課題ごとの4つのまとまり。config/useCaseTaskGroups.ts と原稿の題から作り、
+ * 断片の <!--AUGRID--> に差し込む）。
  * Spec: Lemma_ユースケース部分_実装指示_v1_2026-08-02.md / mock v14_1.
  *
  * EN 版は 2026-08-07 追加。JA が v14 に載ったあと EN だけ旧テンプレ
- * （UseCasesIndexTemplate・v24）に取り残されていたのを揃えた。断片の
+ * （v24）に取り残されていたのを揃えた。断片の
  * 構造は JA と同一で、テキストとリンクの接頭辞だけ差し替えてある。
  * EN で落としたもの: 電子署名・タイムスタンプとの比較への導線（/compare/ は
  * EN 未提供）。
@@ -21,6 +22,9 @@ import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/usecases-index-v14.ja.html?raw";
 import bodyEn from "../config/usecases-index-v14.en.html?raw";
+import { USE_CASE_TASK_GROUPS } from "../config/useCaseTaskGroups";
+import { getUseCasesBySlugs } from "../data/useCases";
+import { useCasePath } from "../lib/urls";
 import "../styles/usecases-v14.css";
 
 export interface UseCasesIndexV14Props {
@@ -31,14 +35,35 @@ export interface UseCasesIndexV14Props {
 
 const { locale, t, base } = Astro.props as UseCasesIndexV14Props;
 const isJa = locale === "ja";
-const body = isJa ? bodyJa : bodyEn;
+
+const ICONS: Readonly<Record<string, string>> = {
+  people: '<path d="M6 3h6.5L16 6.5V18H6z"/><path d="M8.3 12l2 2 3.4-3.6"/>',
+  partners: '<circle cx="7" cy="10.5" r="3"/><path d="M10 10.5h8M14.5 10.5v3M17.5 10.5v2"/>',
+  records: '<circle cx="10.5" cy="10.5" r="7"/><path d="M10.5 6.5v4l3 2"/>',
+  ai: '<path d="M10.5 3.2 3.5 6v5c0 4 3 6.9 7 7.8 4-0.9 7-3.8 7-7.8V6z"/><circle cx="10.5" cy="9.5" r="1.7"/><path d="M10.5 11.2v3"/>',
+};
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const groups = await Promise.all(
+  USE_CASE_TASK_GROUPS.map(async (g, i) => {
+    const rows = await getUseCasesBySlugs(g.slugs, locale);
+    const links = rows
+      .map((u) => `<a class="aurow" href="${useCasePath(base, u.slug)}">${esc(u.title)}</a>`)
+      .join("");
+    const icon = `<svg viewBox="0 0 21 21" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[g.anchor]}</svg>`;
+    return `<details class="augrp" open><summary><span class="aug-ic">${icon}</span><b>0${i + 1}</b><i>${g.heading[locale]}</i><em class="aucnt">${rows.length}${isJa ? "件" : ""}</em></summary><div class="aubody">${links}</div></details>`;
+  }),
+);
+const body = (isJa ? bodyJa : bodyEn).replace(
+  "<!--AUGRID-->",
+  () => `<div class="augrid">${groups.join("")}</div>`,
+);
 
 const metaTitle = isJa
   ? "ユースケース — 業界別ソリューションと業務から探す | Lemma"
   : "Use cases — solutions by industry, and by task | Lemma";
 const metaDescription = isJa
-  ? "待たせる確認から、その場で完結する信頼へ。発行は一度、検証は無料で何度でも。9つの業界別ソリューションと、業界をまたいで使われる36の業務ユースケース。"
-  : "From checks that keep people waiting to trust settled on the spot. Issue once; verify free, any number of times. Nine solutions by industry, and 36 task-level use cases used across them.";
+  ? "待たせる確認から、その場で完結する信頼へ。発行は一度、検証は無料で何度でも。9つの業界別ソリューションと、業界をまたいで使われる業務の例。"
+  : "From checks that keep people waiting to trust settled on the spot. Issue once; verify free, any number of times. Nine solutions by industry, and examples by task used across them.";
 ---
 
 <Layout

@@ -18,22 +18,16 @@ const PRODUCT: Readonly<Record<Locale, string>> = {
   en: "Products and services",
 };
 
-type Theme = "defense" | "records" | "dataless" | "payments";
+type Theme = "records" | "dataless" | "payments";
 const THEME: Readonly<Record<Theme, Readonly<Record<Locale, string>>>> = {
-  defense: { ja: "情報漏えい・なりすまし対策", en: "Data-leak & impersonation defense" },
   records: { ja: "社内データ・記録の証明", en: "Proof for internal data & records" },
   dataless: { ja: "持たないデータ基盤の設計", en: "Infrastructure that holds no data" },
   payments: { ja: "エージェント決済", en: "Agentic payments" },
 };
 const BY_KIND = { record: "records", data: "records", check: "dataless", authority: "payments" } as const;
-const BY_SLUG: Readonly<Record<string, Theme | undefined>> = {
-  "financial-data-exfiltration": "defense",
-  "prompt-injection-detection": "defense",
-  "multi-agent-workflows": "records",
-};
 
 export function getUseCaseConsultUrl(slug: string, title: string, locale: Locale): string {
-  const theme = BY_SLUG[slug] ?? BY_KIND[getUseCaseKind(slug)];
+  const theme = BY_KIND[getUseCaseKind(slug)];
   const q = new URLSearchParams({
     topic: `${locale === "ja" ? "Lemma：" : "Lemma: "}${title}`,
     kind: PRODUCT[locale],

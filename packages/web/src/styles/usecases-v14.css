@@ -1485,3 +1485,5 @@
 .ucx *{word-break:normal !important;}
 .ucx .nb{white-space:normal !important;}
 }
+
+.ucx details.augrp summary > i{word-break:auto-phrase;}
