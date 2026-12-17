@@ -293,7 +293,7 @@ const C = isJa
       integrationNote:
         "確認を組み込んだ操作が保護の対象です。対象操作につながるすべての経路で確認し、承認の取り消し・期限切れ・同じ依頼の使い回しも防ぐ設計が必要です。",
       ask: {
-        title: "相談の前に、ご自分の AI に聞いてみる",
+        title: "まずは、ご自分の AI に聞いてみる",
         body: "この文を、ふだん使っている AI に貼ってください。Cyber のページを読み、御社のどの操作に使えるかを一緒に整理します。",
         copy: "文をコピーする",
         copied: "コピーしました",
@@ -596,7 +596,7 @@ const C = isJa
       integrationNote:
         "Protection applies to operations with the check in place. Every path to those operations needs the check, including controls for revoked approvals, expiry and reused requests.",
       ask: {
-        title: "Before you contact us, ask your own AI",
+        title: "Not ready to talk yet? Ask your own AI",
         body: "Paste this text into the AI you already use. It reads the Cyber pages and works out with you which of your operations it could protect.",
         copy: "Copy the text",
         copied: "Copied",
@@ -1000,6 +1000,18 @@ const secureAttackCount = 0;
           ))}
         </ol>
         <p class="cy-note">{C.integrationNote}</p>
+        <div class="cy-actions">
+          <a
+            class="cy-btn cy-primary cy-btn-big"
+            href={consultUrl}
+            target="_blank"
+            rel="noopener">{C.call} <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <p class="cy-aside">
+          {C.aside.lead}
+          <a href="https://clubs.place/proof-gate" target="_blank" rel="noopener">{C.aside.name} ↗</a>
+        </p>
         <div class="cy-ask" data-cy-ask>
           <div class="cy-ask-lead">
             <h3>{C.ask.title}</h3>
@@ -1010,18 +1022,6 @@ const secureAttackCount = 0;
           </div>
           <pre tabindex="0" data-cy-ask-prompt>{askPrompt}</pre>
         </div>
-        <div class="cy-actions">
-          <a
-            class="cy-btn cy-primary"
-            href={consultUrl}
-            target="_blank"
-            rel="noopener">{C.call} <span aria-hidden="true">↗</span></a
-          >
-        </div>
-        <p class="cy-aside">
-          {C.aside.lead}
-          <a href="https://clubs.place/proof-gate" target="_blank" rel="noopener">{C.aside.name} ↗</a>
-        </p>
         <details class="cy-details cy-technical">
           <summary>{C.technicalTitle}<span aria-hidden="true">+</span></summary>
           <div class="cy-details-body">
@@ -1437,12 +1437,27 @@ const secureAttackCount = 0;
       grid-template-columns: 1fr 1fr;
     }
   }
+  .cy-page .cy-btn-big {
+    min-width: 340px;
+    min-height: 68px;
+    padding: 18px 44px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  @media (max-width: 600px) {
+    .cy-page .cy-btn-big {
+      width: 100%;
+      min-width: 0;
+      min-height: 62px;
+      font-size: 17.5px;
+    }
+  }
   .cy-ask {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 36px;
     max-width: 880px;
-    margin: 56px auto 40px;
+    margin: 64px auto 56px;
     padding: 32px;
     border: 1px solid #3e4435;
     border-radius: 12px;
