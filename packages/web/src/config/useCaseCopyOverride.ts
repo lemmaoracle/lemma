@@ -20,6 +20,11 @@ type CopyOverride = Readonly<Record<string, string>>;
 const OVERRIDES: Readonly<
   Record<string, Partial<Readonly<Record<Locale, CopyOverride>>> | undefined>
 > = {
+  // ほかの手段（電子署名など）と比べ切っていないので「唯一」と言わない。
+  "ai-document-isolation": {
+    ja: { onlyTag: "3 つ揃う" },
+    en: { onlyTag: "all three" },
+  },
   "kyc-aml-selective-disclosure": {
     ja: {
       s2H2: "原本を渡さず、「結果の証明」だけを渡す。",

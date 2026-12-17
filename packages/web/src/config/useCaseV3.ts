@@ -106,8 +106,8 @@ export const USE_CASE_V3: Readonly<Record<string, UseCaseV3>> = {
       { k: "ZK verified", v: "✓ VALID", badge: true },
     ],
     approach: {
-      ja: "文書を暗号化したまま、AI には「必要な事実・属性」だけを証明付きで渡します。生の PII や原本にはモデルを触れさせません。AI が「この事実だけを使った」ことを証跡として残せるので、後から原本を開示せず参照内容を説明できます。",
-      en: "The document stays encrypted, and the AI receives only the necessary facts and attributes — with proof. The model never touches raw PII or the original. Because the AI can prove it used only that fact, you can later explain what it referenced without disclosing the source.",
+      ja: "文書を暗号化したまま、AI には「必要な事実・属性」だけを証明付きで渡します。生の PII や原本にはモデルを触れさせません。AI に渡した事実を証跡として残せるので、何を渡したかを、後から原本を開示せずに説明できます。",
+      en: "The document stays encrypted, and the AI receives only the necessary facts and attributes — with proof. The model never touches raw PII or the original. Because the facts passed to the AI are kept on record, you can later show what it was given without disclosing the source.",
     },
   },
 
