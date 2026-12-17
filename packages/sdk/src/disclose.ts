@@ -431,34 +431,51 @@ export type CreateProofInput = Readonly<{
  * attribute key names instead of message arrays and indexes. Reuses
  * `signed.messages` to avoid recomputing `payloadToMessages`. Pair with
  * `fromSelectiveDisclosure` + `verifyProof` on the verifier side.
+ *
+ * The requested attribute names are de-duplicated and put in key order
+ * before the indexes are resolved, because `fromSelectiveDisclosure`
+ * rebuilds the disclosed messages in key order. This keeps the envelope
+ * verifiable whatever order the caller lists the names in, and whatever
+ * order `signed.messages` is in.
+ *
+ * Rejects, naming them, when any requested attribute has no matching
+ * message key — a silently dropped name would produce an envelope that
+ * discloses less than the caller asked for.
  */
 export const createProof = async (
   input: CreateProofInput,
 ): Promise<SelectiveDisclosure> => {
   const messages = input.signed.messages;
 
-  const indexes = R.pipe(
-    R.map((attr: string) =>
-      messages.findIndex((m: string) => m.startsWith(`${attr}:`)),
-    ),
-    R.filter((i: number) => i >= 0),
+  const indexOfKey = (attr: string): number =>
+    messages.findIndex((m: string) => m.startsWith(`${attr}:`));
+
+  const keys: ReadonlyArray<string> = R.pipe(
+    R.uniq<string>,
+    R.sort<string>(R.comparator(R.lt)),
   )([...input.attributes]);
 
-  return indexes.length === 0
-    ? reject("attributes must match at least one message key in signed.messages")
-    : reveal(undefined, {
-        signature: input.signed.signature,
-        messages,
-        publicKey: input.signed.publicKey,
-        indexes,
-        header: input.signed.header,
-      }).then((revealed) =>
-        toSelectiveDisclosure(revealed, {
+  const missing = R.filter((attr: string) => indexOfKey(attr) < 0, [...keys]);
+
+  const indexes = R.map(indexOfKey, [...keys]);
+
+  return keys.length === 0
+    ? reject("attributes must not be empty")
+    : missing.length > 0
+      ? reject(`attributes not found in signed.messages: ${missing.join(", ")}`)
+      : reveal(undefined, {
+          signature: input.signed.signature,
+          messages,
           publicKey: input.signed.publicKey,
+          indexes,
           header: input.signed.header,
-          count: messages.length,
-        }),
-      );
+        }).then((revealed) =>
+          toSelectiveDisclosure(revealed, {
+            publicKey: input.signed.publicKey,
+            header: input.signed.header,
+            count: messages.length,
+          }),
+        );
 };
 
 /* ------------------------------------------------------------------ */

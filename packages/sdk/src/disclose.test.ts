@@ -359,7 +359,75 @@ describe("disclose", () => {
           attributes: ["nonexistent"],
           signed,
         }),
-      ).rejects.toThrow("attributes must match at least one message key in signed.messages");
+      ).rejects.toThrow("attributes not found in signed.messages: nonexistent");
+    });
+
+    it("rejects, naming them, when only some attributes match", async () => {
+      const kp = await generateKeyPair();
+      const document = { age: "25", name: "Alice" };
+
+      const signed = await sign(client, {
+        messages: payloadToMessages(document),
+        secretKey: kp.secretKey,
+        header,
+        issuerId: "issuer-1",
+      });
+
+      await expect(
+        createProof({
+          attributes: ["age", "nonexistent", "missing"],
+          signed,
+        }),
+      ).rejects.toThrow("attributes not found in signed.messages: missing, nonexistent");
+    });
+
+    it("rejects empty attributes", async () => {
+      const kp = await generateKeyPair();
+
+      const signed = await sign(client, {
+        messages: payloadToMessages({ age: "25" }),
+        secretKey: kp.secretKey,
+        header,
+        issuerId: "issuer-1",
+      });
+
+      await expect(createProof({ attributes: [], signed })).rejects.toThrow(
+        "attributes must not be empty",
+      );
+    });
+
+    it("round-trips when attributes are not listed in key order", async () => {
+      const kp = await generateKeyPair();
+      const document = { age: "25", country: "JP", name: "Alice" };
+
+      const signed = await sign(client, {
+        messages: payloadToMessages(document),
+        secretKey: kp.secretKey,
+        header,
+        issuerId: "issuer-1",
+      });
+
+      const sd = await createProof({ attributes: ["name", "age", "name"], signed });
+
+      expect(sd.attributes).toEqual({ age: "25", name: "Alice" });
+      expect(sd.indexes).toEqual([0, 2]);
+      expect(await verifyProof(client, fromSelectiveDisclosure(sd))).toBe(true);
+    });
+
+    it("round-trips when signed.messages is not in key order", async () => {
+      const kp = await generateKeyPair();
+
+      const signed = await sign(client, {
+        messages: ["name:Alice", "age:25", "country:JP"],
+        secretKey: kp.secretKey,
+        header,
+        issuerId: "issuer-1",
+      });
+
+      const sd = await createProof({ attributes: ["name", "age"], signed });
+
+      expect(sd.indexes).toEqual([1, 0]);
+      expect(await verifyProof(client, fromSelectiveDisclosure(sd))).toBe(true);
     });
   });
 });

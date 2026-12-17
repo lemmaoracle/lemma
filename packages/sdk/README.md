@@ -169,6 +169,10 @@ const sd = await disclose.createProof({
 const isValid = await disclose.verifyProof(client, disclose.fromSelectiveDisclosure(sd));
 ```
 
+**What `verifyProof` does and does not check.** The envelope carries the public key it was made with, and `verifyProof` checks the proof against that key. `true` means "the proof is valid for the key inside the envelope". It does not mean the key belongs to the issuer you expect: anyone can sign with their own key and produce an envelope that verifies. The envelope does not carry `issuerId` either. Before trusting the disclosed attributes, compare `sd.publicKey` with the issuer key you already hold, or one you looked up in a registry you trust.
+
+`createProof` accepts attribute names in any order. It rejects, naming them, when a requested name is not in `signed.messages`.
+
 ### Smart Contract Hooks
 
 ```typescript
