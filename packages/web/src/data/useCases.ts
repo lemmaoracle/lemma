@@ -63,7 +63,7 @@ export interface UseCase {
 /* ── Config ─────────────────────────────────────────────────────── */
 
 const POSTS_REPO = import.meta.env.LEMMA_POSTS_REPO || "";
-const POSTS_BRANCH = import.meta.env.LEMMA_POSTS_BRANCH || "main";
+const POSTS_BRANCH = "content/use-cases-17" /* 確認用。マージ前に戻す */;
 const POSTS_PATH = import.meta.env.LEMMA_POSTS_PATH || "";
 const GH_TOKEN = import.meta.env.LEMMA_GH_TOKEN || "";
 
