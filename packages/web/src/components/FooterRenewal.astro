@@ -76,6 +76,7 @@ const columnsJa48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
       { label: "Lemma API", href: "/ja/#api" },
       { label: "Trust402", href: "/ja/trust402/" },
       { label: "Seal", href: "/ja/seal/" },
+      { label: "Cyber（パッケージ）", href: "/ja/cyber/" },
       { label: "CLUBS", href: "https://clubs.place", external: true },
       { label: "Proof Gate", href: "https://clubs.place/proof-gate", external: true },
       { label: "CLUBS for PUBLIC", href: "https://clubs.place/public/", external: true },
@@ -117,6 +118,7 @@ const columnsBase: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
       { label: "Lemma API", href: L("/pillars") },
       { label: "Trust402", href: L("/trust402/") },
       { label: "Seal", href: L("/seal/") },
+      { label: isJa ? "Cyber（パッケージ）" : "Cyber (package)", href: L("/cyber/") },
       { label: "CLUBS", href: "https://clubs.place", external: true },
       // 紹介ページは日本語だけ（clubs.place/public）。
       ...(isJa
