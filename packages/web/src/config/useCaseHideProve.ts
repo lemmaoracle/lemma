@@ -108,7 +108,7 @@ const USE_CASE_HIDE_PROVE: Readonly<Record<string, HideProveL10n | undefined>> =
   // P2 検証可能 AI
   "ai-document-isolation": {
     hide: { ja: "文書原本・機微情報", en: "the document original and sensitive data" },
-    prove: { ja: "AI が判断に必要な事実だけ持っている", en: "the AI holds only the facts it needs to decide" },
+    prove: { ja: "契約区分は A である", en: "the contract tier is A" },
   },
   "ai-audit-log-proof": {
     hide: { ja: "プロンプト・入力データ・モデル内部", en: "the prompt, input data and model internals" },
