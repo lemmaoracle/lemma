@@ -416,5 +416,6 @@
 }
 /* CLUBS の帯と Lemma の相談の帯に、それぞれ誰向けかを1行で */
 .uc48 .pgxor{margin:36px 0 0;font-size:15px;font-weight:700;line-height:1.7;color:#12140e}
+.uc48 .pgxor span{display:block;font-size:13.5px;font-weight:400;color:#2f332b}
 .uc48 .pgxor+.pgxb{margin-top:10px !important}
 .uc48 .askb .askl{display:block;margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.6;color:#12140e}
