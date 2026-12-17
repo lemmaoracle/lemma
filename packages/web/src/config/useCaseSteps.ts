@@ -48,7 +48,7 @@ const STEPS: Readonly<Record<Kind, Readonly<Record<Locale, UseCaseSteps>>>> = {
       steps: [
         { t: "記録ができたら、登録する", d: "いまのシステムから、記録の指紋を登録します。記録の本文は送りません。" },
         { t: "記録は、手元で保管する", d: "保管の場所も、これまでの運用もそのままです。" },
-        { t: "必要なときに、照らし合わせる", d: "手元の記録が登録したときのままかを、相手も確かめられます。" },
+        { t: "必要なときに、照らし合わせる", d: "記録が登録のあと書き換えられていないかを、取引先や監査の担当者も確かめられます。" },
       ],
     },
     en: {
@@ -56,7 +56,7 @@ const STEPS: Readonly<Record<Kind, Readonly<Record<Locale, UseCaseSteps>>>> = {
       steps: [
         { t: "Register it when it is made", d: "Your current system registers the record's fingerprint. The contents are not sent." },
         { t: "Keep the record where it is", d: "Where you store it and how you work stay the same." },
-        { t: "Compare when you need to", d: "The other party can also check that the record is the same as when it was registered." },
+        { t: "Compare when you need to", d: "Clients and auditors can also check that the record has not been altered since." },
       ],
     },
   },
@@ -66,7 +66,7 @@ const STEPS: Readonly<Record<Kind, Readonly<Record<Locale, UseCaseSteps>>>> = {
       steps: [
         { t: "発行元が、署名する", d: "資格や照合の結果など、確かめたい事柄に発行元が署名します。" },
         { t: "必要な条件だけを、証明にする", d: "「条件を満たす」ことだけを示す証明を作ります。元の値は含みません。" },
-        { t: "受け取る側が、検証する", d: "条件を満たすかどうかだけが分かります。検証にアカウントは要りません。" },
+        { t: "確かめたい会社が、検証する", d: "条件を満たすかどうかだけが分かります。検証にアカウントは要りません。" },
       ],
     },
     en: {
@@ -74,7 +74,7 @@ const STEPS: Readonly<Record<Kind, Readonly<Record<Locale, UseCaseSteps>>>> = {
       steps: [
         { t: "The issuer signs", d: "The issuer signs the facts to be checked, such as a qualification or a screening result." },
         { t: "Prove only the condition needed", d: "Create a proof that shows only that the condition is met. The original values are not included." },
-        { t: "The recipient verifies", d: "They learn only whether the condition is met. No account is needed to verify." },
+        { t: "The company that asked verifies", d: "They learn only whether the condition is met. No account is needed to verify." },
       ],
     },
   },
