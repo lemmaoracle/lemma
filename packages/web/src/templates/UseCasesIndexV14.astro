@@ -51,7 +51,7 @@ const groups = await Promise.all(
 );
 const body = (isJa ? bodyJa : bodyEn).replace(
   "<!--UCLIST-->",
-  () => `<div class="uclist">${groups.join("")}</div>`,
+  () => `<div class="tasklist-uc">${groups.join("")}</div>`,
 );
 
 const metaTitle = isJa
