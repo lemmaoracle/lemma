@@ -25,7 +25,9 @@ export default defineConfig({
         !page.includes("/thank-you/") &&
         !page.includes("/pillars/agent-trust-chain/") &&
         // 社内プレビュー面（noindex）。sitemap には収載しない。
-        !page.includes("/preview/"),
+        !page.includes("/preview/") &&
+        // Cyber の確認内容の見本（noindex）。
+        !page.includes("/cyber/verify/"),
     }),
     // 開発者コメントを出力 HTML から落とす。生成AI・スクレイパの本文抽出に
     // 実装メモが混ざるのを防ぐ（src 側のコメントはそのまま残せる）。

@@ -408,7 +408,7 @@
                 "href": "/pillars/#attribute"
               },
               {
-                "label": "KYC/AML Selective Disclosure",
+                "label": "Identity checks for sign-up and account opening (KYC)",
                 "href": "/solutions/use-cases/kyc-aml-selective-disclosure/"
               }
             ]
@@ -531,11 +531,11 @@
             "a": "Yes. Lemma's core proposition is exactly this: pass only verifiable facts (with cryptographic proof) to AI, never the raw data. Original data (names, addresses, contracts) never enters AI's context. Only verifiable claims with ZK proofs flow through, and the originals stay encrypted in your systems — never in AI logs or caches.",
             "links": [
               {
-                "label": "Let AI Use Internal Documents Without Touching the Raw Data",
+                "label": "Letting AI use internal documents",
                 "href": "/solutions/use-cases/ai-document-isolation/"
               },
               {
-                "label": "Need-to-Know Field Signals",
+                "label": "Flagging a customer without sharing the reason",
                 "href": "/solutions/use-cases/customer-flag-need-to-know/"
               }
             ]
@@ -545,11 +545,11 @@
             "a": "Lemma's selective-disclosure structure (disclosed / hidden) structurally aligns with data-minimization principles (e.g., GDPR Art. 5, Japan's APPI). Attributes passed to AI are minimal (e.g., \"age >= 18\", \"jurisdiction = JP\"), with personally identifiable information retained at the source. Specific compliance design is discussed in the Discovery Call.",
             "links": [
               {
-                "label": "KYC/AML Selective Disclosure",
+                "label": "Identity checks for sign-up and account opening (KYC)",
                 "href": "/solutions/use-cases/kyc-aml-selective-disclosure/"
               },
               {
-                "label": "Age & Sale-Eligibility Verification",
+                "label": "Age-restricted sales",
                 "href": "/solutions/use-cases/age-eligibility-verification/"
               }
             ]
@@ -559,11 +559,11 @@
             "a": "After deploying Lemma, AI receives only proof objects (claim + ZK proof), not raw data. Consequently, <strong>no original data lands in AI logs or caches</strong>, <strong>none is shared with AI model providers</strong>, and <strong>AI-pathway data leakage is structurally eliminated</strong>. By changing what flows to AI, the need for downstream leak prevention is relaxed.",
             "links": [
               {
-                "label": "Financial Data Exfiltration Defense",
-                "href": "/solutions/use-cases/financial-data-exfiltration/"
+                "label": "Letting AI use internal documents",
+                "href": "/solutions/use-cases/ai-document-isolation/"
               },
               {
-                "label": "AI Audit Log Proof",
+                "label": "Records of AI decisions",
                 "href": "/solutions/use-cases/ai-audit-log-proof/"
               }
             ]

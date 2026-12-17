@@ -374,21 +374,6 @@
 .top48 .pc.nt small:has(u.pcb),.uc48 .pc.nt small:has(u.pcb){display:flex !important;align-items:baseline;gap:4px}
 .top48 .pc small u.pcb,.uc48 .pc small u.pcb{float:none;margin-left:auto}
 
-/* 外部サイトへのバナーの決まり（DESIGN.md「外部サイトへのバナー」・本人 2026-12-05「目立ちすぎる・上に余白・少し小さく」）。
-   ユースケースのページの .pgxb すべて（Proof Gate・CLUBS・PUBLIC）に効かせる。 */
-.uc48 .pgxb{margin-top:56px !important;max-width:400px;gap:12px;padding:11px 16px 11px 14px;border-radius:12px}
-.uc48 .pgxb+.pgxb{margin-top:8px !important}
-.uc48 .pgxb .pgxi svg{width:30px;height:30px}
-.uc48 .pgxb .pgxt small{font-size:10.5px}
-.uc48 .pgxb .pgxt b{font-size:17px}
-.uc48 .pgxp .pgxt small{margin-bottom:4px}
-.uc48 .pgxp .pgxlogo{height:18px}
-.uc48 .pgxg .pgxpl{font-size:18px !important}
-.uc48 .pgxp .pgxy{width:100px;font-size:10.5px;padding-left:12px}
-.uc48 .pgxb>i{font-size:14px}
-.uc48 .pgn{font-size:11px}
-@media (max-width:640px){.uc48 .pgxg .pgxpl{font-size:16px !important}.uc48 .pgxp .pgxlogo{height:16px}.uc48 .pgxp .pgxy{display:none}.uc48 .pgxb{margin-top:44px !important}.uc48 .pgxb+.pgxb{margin-top:8px !important}}
-
 /* ソリューションのカード：ボタン以外（図・見出し・文）を押しても移る。
    カード全体を覆うのはボタンの :after。上に重なる図より前に出し、
    ボタンの hover/active の transform で覆う範囲がボタンに縮まないよう止める（12/7） */
@@ -402,3 +387,57 @@
   .top48:not(.en) .keep3 div:first-child{grid-column:1/-1;border-right:0 !important;margin-right:0 !important;padding-right:0 !important;padding-bottom:14px;border-bottom:1px solid #d9dcd3}
   .top48:not(.en) .keep3 div:not(:first-child){white-space:nowrap}
 }
+/* スマホ：英語の「5つの証明」は語が長いので3＋2に並べる */
+@media(max-width:600px){
+  .top48 .api3 .apt:lang(en){grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  .top48 .api3 .apt:lang(en) label{grid-column:span 2}
+  .top48 .api3 .apt:lang(en) label:nth-of-type(n+4){grid-column:span 3}
+  .top48 .api3 .apt:lang(en) label b{font-size:min(14px,3.5vw) !important}
+}
+/* 「Seal の証明でログイン」の段は、せまい画面では1列（上の PC 用の列の指定より後に置く） */
+@media(max-width:900px){
+  .top48 .try2,.top48 .try2 .dev{grid-template-columns:minmax(0,1fr)}
+  .top48 .seal2 li{grid-template-columns:24px minmax(0,1fr) auto}
+}
+/* ほかのサイトの製品への小さなバナー（DESIGN.md「ほかのサイトの製品への案内」・本人 2026-12-17「小さくバナーに」）。
+   製品の色の地に、ロゴと一言だけ。アイコン・大きな角丸・2行の説明は置かない。 */
+.uc48 .prb{margin-top:44px}
+.uc48 .prb .prbh{margin:0 0 10px;font-size:12.5px;font-weight:700;line-height:1.7;color:#12140e}
+.uc48 .prb .prbs{display:flex;flex-wrap:wrap;gap:8px}
+.uc48 .prb .prbb{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 14px;border-radius:4px;background:#182066;color:#fff;text-decoration:none;white-space:nowrap;transition:background .15s}
+.uc48 .prb .prbb:hover,.uc48 .prb .prbb:focus-visible{background:#101648}
+.uc48 .prb .prg{background:#1d5a4f}.uc48 .prb .prg:hover,.uc48 .prb .prg:focus-visible{background:#154239}
+.uc48 .prb .prbb img{display:block;width:auto;height:14px}
+.uc48 .prb .prbb b{font-family:"Space Grotesk",var(--sans);font-size:15px;font-weight:700;line-height:1}
+.uc48 .prb .prbb em{font-style:normal;font-size:10.5px;font-weight:500}
+.uc48 .prb .prbb span{font-size:12px;line-height:1;color:rgba(255,255,255,.86)}
+.uc48 .prb .prbb i{font-style:normal;font-size:12px;line-height:1}
+.uc48 .prb .prbn{margin:10px 0 0;font-size:12px;line-height:1.7;color:#5c6156}
+/* Cyber の大きなバナー（Lemma の中のパッケージ・本人 2026-12-17「Lemma 内なので大きなバナーに」）。
+   見た目は Cyber のページの最初の画面と同じ：墨の地に、銀のカード。 */
+.uc48 .cyb{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:72px;padding:44px 48px;min-height:300px;box-sizing:border-box;border-radius:12px;background:#12140e;color:#f4f7ef;text-decoration:none;overflow:hidden;isolation:isolate}
+.uc48 .cyb .cybc{position:absolute;inset:0;z-index:-1;perspective:1300px}
+.uc48 .cyb .cybc:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#12140e 34%,rgba(18,20,14,.55) 58%,transparent 84%),linear-gradient(0deg,#12140e,transparent 42%)}
+.uc48 .cyb .cybc i{position:absolute;right:-20px;top:-74px;width:600px;aspect-ratio:1.586;border-radius:22px;border:1px solid #f8fafc;background:repeating-linear-gradient(115deg,#2335490a 0 1px,transparent 1px 4px),linear-gradient(142deg,#f8fafc,#b5bdc9 38%,#edf1f5 64%,#a0acb9);transform:rotateZ(-14deg) rotateX(62deg) rotateY(-6deg);transition:transform .8s ease;font-style:normal}
+.uc48 .cyb:hover .cybc i,.uc48 .cyb:focus-visible .cybc i{transform:rotateZ(-11deg) rotateX(57deg) rotateY(-3deg)}
+.uc48 .cyb .cybc em{position:absolute;top:30px;left:34px;font:400 14px/1 "Space Mono",monospace;letter-spacing:.12em;color:#5e6a77}
+.uc48 .cyb .cybc u{position:absolute;right:120px;bottom:40px;font:500 64px/1 "Space Grotesk",sans-serif;letter-spacing:-.06em;text-decoration:none;color:#556371}
+.uc48 .cyb .cybt{display:block;min-width:0}
+.uc48 .cyb .cybt small{display:block;font-size:14px;font-weight:700;line-height:1.7;color:#c9d2bd}
+.uc48 .cyb .cybt b{display:block;margin:6px 0 18px;font:500 72px/1.05 "Space Grotesk",sans-serif;letter-spacing:-.05em;color:#f4f7ef}
+.uc48 .cyb .cybt b em{font-style:normal;font-size:16px;letter-spacing:.02em;color:#b9c3d3;margin-left:6px}
+.uc48 .cyb .cybt strong{display:block;font-size:19px;font-weight:700;line-height:1.7}
+.uc48 .cyb .cybt span{display:block;margin-top:6px;font-size:14px;line-height:1.7;color:#c9d2bd}
+.uc48 .cyb .cybg{flex:none;padding:13px 22px;border-radius:4px;background:#f4f7ef;color:#12140e;font-size:14.5px;font-weight:700;line-height:1.5}
+@media(max-width:760px){
+  .uc48 .cyb{flex-direction:column;align-items:stretch;gap:24px;margin-top:48px;padding:178px 22px 24px}
+  .uc48 .cyb .cybc i{width:380px;right:-60px;top:-66px}
+  .uc48 .cyb .cybc u{right:96px;bottom:26px;font-size:44px}
+  .uc48 .cyb .cybc:after{background:linear-gradient(0deg,#12140e calc(100% - 172px),rgba(18,20,14,.35) calc(100% - 110px),transparent)}
+  .uc48 .cyb .cybt b{font-size:56px}.uc48 .cyb .cybt strong{font-size:16.5px}
+  .uc48 .cyb .cybg{text-align:center}
+}
+/* バナーのすぐ下の「よくある質問」は、線を引かず、間を詰める（本人 2026-12-17） */
+.uc48 .apis:has(.cyb)+.fq3{border-top:0 !important;padding-top:0 !important}
+@media(prefers-reduced-motion:reduce){.uc48 .cyb .cybc i{transition:none}}
+.uc48 .askb .askl{display:block;margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.6;color:#12140e}
