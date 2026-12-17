@@ -198,7 +198,7 @@ export const USE_CASE_V3: Readonly<Record<string, UseCaseV3>> = {
       { k: "ZK verified", v: "✓ VALID", badge: true },
     ],
     approach: {
-      ja: "審査を済ませた発行者（金融機関）が、顧客属性を一つずつ独立した証跡として発行します。住所・生年月日・取引履歴の原本は発行者の手元に留まり、受け入れ側に渡るのは「18 歳以上」「居住地は日本」「制裁リスト不適合」といった必要な属性の証明だけ。データを共有せずに、属性の真正性・発行者・有効期限・本人同意を、規制当局・受け入れ機関・顧客が独立に検証できます。",
+      ja: "審査を済ませた発行者（金融機関）が、顧客属性を一つずつ独立した証跡として発行します。住所・生年月日・取引履歴の原本は発行者の手元に留まり、受け入れ側に渡るのは「18 歳以上」「居住地は日本」「制裁リストに非該当」といった必要な属性の証明だけ。データを共有せずに、属性の真正性・発行者・有効期限・本人同意を、規制当局・受け入れ機関・顧客が独立に検証できます。",
       en: "An issuer that has already done the screening (the bank) issues each customer attribute as an independent trail. The original address, date of birth and transaction history stay with the issuer; what the receiving side gets is only the proof of the needed attributes — \"18 or older,\" \"resident in Japan,\" \"not on a sanctions list.\" Without sharing the data, regulators, receiving institutions and the customer can independently verify the attribute's authenticity, issuer, validity and consent.",
     },
   },
@@ -478,7 +478,7 @@ export const USE_CASE_V3: Readonly<Record<string, UseCaseV3>> = {
       { k: "ZK verified", v: "✓ VALID", badge: true },
     ],
     approach: {
-      ja: "経理・財務部門が、上限額・カテゴリ・担当範囲・有効期限を持つ委任を署名付きで発行します。エージェントは承認を出す前にこの範囲を runtime で検証し、範囲内なら自律承認、範囲外は人間にエスカレーションして止まります。承認権限の中身を開示せず、「正規の委任の範囲内で承認した」ことを後から独立に検証できます。",
+      ja: "経理・財務部門が、上限額・カテゴリ・担当範囲・有効期限を持つ委任を署名付きで発行します。エージェントは承認を出す前に、この範囲の内かを検証し、範囲内なら自律承認、範囲外は止めて、人に確認を回します。承認権限の中身を開示せず、「正規の委任の範囲内で承認した」ことを後から独立に検証できます。",
       en: "The finance team issues a signed delegation with a spend ceiling, categories, scope and validity. Before approving, the agent verifies it stays within that scope at runtime — auto-approving inside it and escalating to a human outside it. Without disclosing the approval authority itself, the fact \"approved within an authorized delegation\" can later be independently verified.",
     },
   },
@@ -524,7 +524,7 @@ export const USE_CASE_V3: Readonly<Record<string, UseCaseV3>> = {
       { k: "ZK verified", v: "✓ VALID", badge: true },
     ],
     approach: {
-      ja: "調達・購買部門が、上限額・認証済みベンダ・カテゴリ・有効期限を持つ委任を署名付きで発行します。エージェントは発注を確定する前にこの範囲を runtime で検証し、範囲内なら自律発注、範囲外は止まります。取引先データや予算の中身を開示せず、「正規の委任の範囲内で発注した」ことを独立に検証できます。",
+      ja: "調達・購買部門が、上限額・認証済みベンダ・カテゴリ・有効期限を持つ委任を署名付きで発行します。エージェントは発注を確定する前に、この範囲の内かを検証し、範囲内なら自律発注、範囲外は止まります。取引先データや予算の中身を開示せず、「正規の委任の範囲内で発注した」ことを独立に検証できます。",
       en: "The procurement team issues a signed delegation with a spend ceiling, approved vendors, categories and validity. Before confirming an order, the agent verifies it stays within scope at runtime — ordering autonomously inside it and stopping outside it. Without disclosing supplier data or budgets, the fact \"ordered within an authorized delegation\" can be independently verified.",
     },
   },

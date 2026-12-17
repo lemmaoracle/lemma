@@ -72,7 +72,7 @@ const USE_CASE_HIDE_PROVE: Readonly<Record<string, HideProveL10n | undefined>> =
   },
   "incident-response-record": {
     hide: { ja: "顧客情報・対応の詳細", en: "customer data and response details" },
-    prove: { ja: "正当な手順・権限で対応した（その時点）", en: "handled with proper procedure and authority, at that time" },
+    prove: { ja: "対応の記録が、登録したときから変わっていない", en: "the response record has not changed since it was registered" },
   },
   "work-fitness-attestation": {
     hide: { ja: "健診結果・受講履歴・要配慮個人情報", en: "health-check results, training history and sensitive personal data" },
@@ -82,7 +82,7 @@ const USE_CASE_HIDE_PROVE: Readonly<Record<string, HideProveL10n | undefined>> =
   // P1 来歴証明
   "long-term-contract-record": {
     hide: { ja: "台帳・契約原本", en: "the ledger and original contracts" },
-    prove: { ja: "この時点で正当に承認・修正された", en: "was validly approved / amended at this point in time" },
+    prove: { ja: "契約の記録が、登録したときから変わっていない", en: "the contract record has not changed since it was registered" },
   },
   "supply-chain-component-provenance": {
     hide: { ja: "サプライヤ内部の取引情報", en: "supplier-internal transaction data" },
@@ -124,7 +124,7 @@ const USE_CASE_HIDE_PROVE: Readonly<Record<string, HideProveL10n | undefined>> =
   },
   "ai-act-compliance-attestation": {
     hide: { ja: "AI システム内部・学習データ・モデル詳細", en: "the AI system internals, training data and model details" },
-    prove: { ja: "AI Act 各条項への適合", en: "compliance with each AI Act provision" },
+    prove: { ja: "AI Act に向けた記録が、登録したときから変わっていない", en: "the records kept for the AI Act have not changed since they were registered" },
   },
   "model-version-attestation": {
     hide: { ja: "モデル内部・パラメータ・学習データ", en: "the model internals, parameters and training data" },
@@ -134,15 +134,15 @@ const USE_CASE_HIDE_PROVE: Readonly<Record<string, HideProveL10n | undefined>> =
   // P3 エージェント権限証明
   "agent-expense-approval": {
     hide: { ja: "経費データ・承認権限の中身", en: "expense data and the approval authority itself" },
-    prove: { ja: "範囲内なら、AI が承認できる", en: "within scope, the AI may approve" },
+    prove: { ja: "任された役割と上限の内である", en: "within the assigned role and limit" },
   },
   "agent-procurement": {
     hide: { ja: "発注権限・予算・取引先データ", en: "ordering authority, budget and supplier data" },
-    prove: { ja: "範囲内なら、AI が発注実行", en: "within scope, the AI may place the order" },
+    prove: { ja: "任された役割と上限の内である", en: "within the assigned role and limit" },
   },
   "agent-api-billing": {
     hide: { ja: "API キー・課金権限", en: "the API key and billing authority" },
-    prove: { ja: "範囲内なら、AI が API を呼べる", en: "within scope, the AI may call the API" },
+    prove: { ja: "任された役割と上限の内である", en: "within the assigned role and limit" },
   },
   "agent2agent-settlement": {
     hide: { ja: "委任関係・取引内容の中身", en: "the delegation relationships and transaction contents" },
@@ -160,7 +160,7 @@ const USE_CASE_HIDE_PROVE: Readonly<Record<string, HideProveL10n | undefined>> =
   // P4 / P1 横断
   "internal-control-approval-proof": {
     hide: { ja: "承認内容・承認者・職務分掌", en: "the approval contents, approver and separation of duties" },
-    prove: { ja: "正当な権限と手順で承認された", en: "approved with proper authority and procedure" },
+    prove: { ja: "承認の記録が、登録したときから変わっていない", en: "the approval record has not changed since it was registered" },
   },
 
   // P4 サプライチェーン適合
