@@ -296,7 +296,9 @@ const near = [...relatedUseCases, ...taskGroupMembers]
   .ucv-eye-can svg { flex: none; }
   .ucv-eye-can .ck { stroke-dasharray: 1; animation: ucvCk 0.5s 0.35s both ease-out; }
   .ucv-eye-can dt { color: var(--muted); margin-bottom: 4px; }
-  .ucv-eye-can dd { font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--tx); word-break: auto-phrase; }
+  .ucv-eye-can dd { font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--tx); word-break: auto-phrase; overflow-wrap: anywhere; }
+  .ucv-eye-can > div, .ucv-hero > * { min-width: 0; }
+  .ucv-hero .ucv-h1 { word-break: auto-phrase; overflow-wrap: anywhere; }
   @keyframes ucvCk { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @media (prefers-reduced-motion: reduce) { .ucv-eye-can .ck { animation: none; } }
   .ucv-hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
