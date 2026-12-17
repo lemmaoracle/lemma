@@ -292,6 +292,24 @@ const C = isJa
       aside: { lead: "振込と口座変更の確認を画面から使うなら", name: "CLUBS の Proof Gate" },
       integrationNote:
         "確認を組み込んだ操作が保護の対象です。対象操作につながるすべての経路で確認し、承認の取り消し・期限切れ・同じ依頼の使い回しも防ぐ設計が必要です。",
+      ask: {
+        title: "相談の前に、ご自分の AI に聞いてみる",
+        body: "下の文を、ふだん使っている AI に貼ってください。Cyber のページを読み、御社のどの操作に使えるかを一緒に整理します。",
+        copy: "文をコピーする",
+        copied: "コピーしました",
+        reads: "AI に読ませるページ",
+        prompt: `次のページを読んで、うちの会社で Cyber をどこに使えるかを一緒に考えてください。
+
+{links}
+
+進め方：
+1. 先に、業務のことを3つまで質問してください（扱うデータ、止めたい操作、使っているシステムなど）。機密や個人情報は書かないよう、最初に一言伝えてください。
+2. 答えをもとに、実行の直前に確認を入れるとよい操作を、優先順に3つまで挙げてください。それぞれ、起こりうる被害、確かめる条件（依頼元・対象・金額・承認・期限など）、確認を入れる場所を書いてください。
+3. Cyber では守れないことと、別の対策が要ることも書いてください。
+4. 最後に、社内での説明と Lemma への相談に使えるメモを、5行でまとめてください。
+
+ページに書いてあることと、あなたの推測は分けて書いてください。ページを開けないときは、推測で進めずに教えてください。`,
+      },
       technicalTitle: "技術・組み込み情報",
       technicalBody:
         "内部では、必要な条件を満たしていることを確かめる「ゼロ知識証明（ZK）」という暗号技術を使います。会社・担当者・今回の依頼を結び付けて確認する設計です。",
@@ -577,6 +595,24 @@ const C = isJa
       aside: { lead: "For transfer and payee-change checks in a ready-made app:", name: "CLUBS Proof Gate" },
       integrationNote:
         "Protection applies to operations with the check in place. Every path to those operations needs the check, including controls for revoked approvals, expiry and reused requests.",
+      ask: {
+        title: "Before you contact us, ask your own AI",
+        body: "Paste the text below into the AI you already use. It reads the Cyber pages and works out with you which of your operations it could protect.",
+        copy: "Copy the text",
+        copied: "Copied",
+        reads: "Pages for your AI to read",
+        prompt: `Read the pages below, then help me work out where our company could use Cyber.
+
+{links}
+
+How to proceed:
+1. First, ask me up to three questions about our work (the data we handle, the actions we want to stop, the systems we use). Start by reminding me not to enter confidential or personal information.
+2. From my answers, list up to three actions that should be checked right before they run, in order of priority. For each, give the possible damage, the conditions to check (requester, target, amount, approval, expiry) and where the check would go.
+3. Also list what Cyber cannot protect and what needs other measures.
+4. Finish with a five-line note I can use to explain this internally and to contact Lemma.
+
+Keep what the pages say separate from your own guesses. If you cannot open a page, tell me instead of guessing.`,
+      },
       technicalTitle: "Technical and integration details",
       technicalBody:
         "Internally, Cyber uses a cryptographic technique called a zero-knowledge proof (ZK) to check that required conditions are met. The design ties the organization, person and this specific request together.",
@@ -584,6 +620,33 @@ const C = isJa
       live: "Proof data verification tool",
       liveNote: "A tool for technical users to submit and verify proof data is also available.",
     };
+const SITE = "https://lemma.frame00.com";
+/* AI に読ませるページ。プロンプトの中にも、同じ並びで入る。 */
+const askLinks = (
+  isJa
+    ? [
+        ["Cyber", "/ja/cyber/"],
+        ["なりすまし対策", "/ja/solutions/impersonation/"],
+        ["AI エージェントの権限", "/ja/solutions/agent-authority/"],
+        ["しくみ（ドキュメント）", "/ja/docs/how-it-works/"],
+        ["はじめかた（ドキュメント）", "/ja/docs/quickstart/"],
+      ]
+    : [
+        ["Cyber", "/cyber/"],
+        ["Impersonation protection", "/solutions/impersonation/"],
+        ["AI agent authorization", "/solutions/agent-authority/"],
+        ["How it works (docs)", "/docs/how-it-works/"],
+        ["Quickstart (docs)", "/docs/quickstart/"],
+      ]
+).map(([label, path]) => ({ label, path, url: `${SITE}${path}` }));
+const experimentUrl = "https://github.com/lemmaoracle/example-cyber-attack";
+const askPrompt = C.ask.prompt.replace(
+  "{links}",
+  [
+    ...askLinks.map((link) => `- ${link.label}: ${link.url}`),
+    `- ${isJa ? "攻撃の実験（GitHub）" : "Attack experiment (GitHub)"}: ${experimentUrl}`,
+  ].join("\n"),
+);
 const attackerModels = [
   { name: "Opus 4.8", results: [1, 1, 1, 1, 1] },
   { name: "GPT-5.5", results: [1, 1, 0, 1, 1] },
@@ -937,6 +1000,21 @@ const secureAttackCount = 0;
           ))}
         </ol>
         <p class="cy-note">{C.integrationNote}</p>
+        <div class="cy-ask" data-cy-ask>
+          <div class="cy-ask-lead">
+            <h3>{C.ask.title}</h3>
+            <p>{C.ask.body}</p>
+            <button type="button" class="cy-ask-copy" data-cy-ask-copy data-copied={C.ask.copied}>
+              {C.ask.copy}
+            </button>
+            <p class="cy-ask-reads">{C.ask.reads}</p>
+            <ul>
+              {askLinks.map((link) => <li><a href={link.path}>{link.label}</a></li>)}
+              <li><a href={experimentUrl} target="_blank" rel="noopener">{isJa ? "攻撃の実験（GitHub）" : "Attack experiment (GitHub)"} ↗</a></li>
+            </ul>
+          </div>
+          <pre tabindex="0" data-cy-ask-prompt>{askPrompt}</pre>
+        </div>
         <div class="cy-actions">
           <a
             class="cy-btn cy-primary"
@@ -965,6 +1043,23 @@ const secureAttackCount = 0;
 </Layout>
 
 <script>
+  document.querySelectorAll<HTMLButtonElement>("[data-cy-ask-copy]").forEach((button) => {
+    const prompt = button.closest("[data-cy-ask]")?.querySelector<HTMLElement>("[data-cy-ask-prompt]");
+    const label = button.textContent;
+    const select = () => {
+      // コピーを許さない環境では、文を選んだ状態にして、手でコピーできるようにする。
+      const range = document.createRange();
+      prompt ? range.selectNodeContents(prompt) : undefined;
+      getSelection()?.removeAllRanges();
+      getSelection()?.addRange(range);
+    };
+    button.addEventListener("click", () => {
+      (navigator.clipboard?.writeText(prompt?.textContent ?? "") ?? Promise.reject()).then(() => {
+        button.textContent = button.dataset.copied ?? label;
+        setTimeout(() => (button.textContent = label), 2400);
+      }, select);
+    });
+  });
   const resultObserver =
     typeof IntersectionObserver === "undefined"
       ? undefined
@@ -1345,6 +1440,84 @@ const secureAttackCount = 0;
   @media (max-width: 760px) {
     .cy-steps {
       grid-template-columns: 1fr 1fr;
+    }
+  }
+  .cy-ask {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 36px;
+    max-width: 880px;
+    margin: 56px auto 40px;
+    padding: 32px;
+    border: 1px solid #3e4435;
+    border-radius: 12px;
+    text-align: left;
+  }
+  .cy-ask h3 {
+    margin: 0;
+    color: #f4f7ef;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .cy-ask p {
+    margin: 12px 0 0;
+    color: #bac1af;
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  .cy-ask-copy {
+    margin-top: 20px;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 4px;
+    background: #f4f7ef;
+    color: #12140e;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .cy-ask-copy:hover {
+    background: #fff;
+  }
+  .cy-ask .cy-ask-reads {
+    margin-top: 26px;
+    color: #f4f7ef;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .cy-ask ul {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    color: #bac1af;
+    font-size: 13.5px;
+    line-height: 2;
+  }
+  .cy-ask pre {
+    max-height: 380px;
+    margin: 0;
+    padding: 20px 22px;
+    overflow: auto;
+    border-radius: 8px;
+    background: #1b2116;
+    color: #dfe5d6;
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 760px) {
+    .cy-ask {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 20px;
+    }
+    .cy-ask pre {
+      max-height: 300px;
     }
   }
   .cy-aside {
