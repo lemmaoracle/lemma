@@ -1054,6 +1054,11 @@ const bytaskMembers = taskGroupMembers.filter(
     .ucv-container { padding: 0 20px; }
     .ucv-band { padding: 48px 0 52px; }
     .ucv-cf { padding: 16px; }
+    .ucv-ba-row dt, .ucv-uv-row .l, .ucv-mini-row span { flex: 0 1 auto; min-width: 0; }
+    .ucv-ba-row dd, .ucv-uv-row .r, .ucv-mini-row b { flex: 1 1 50%; min-width: 0; overflow-wrap: anywhere; }
+    .ucv-pay-row .bar { flex-wrap: wrap; }
+    .ucv-pay-row--was .bar span { flex: 1 1 120px; }
+    .ucv-pay-row .bar em { white-space: normal; }
     .ucv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .ucv-table, .ucv-table tbody { display: block; }
     .ucv-table tr { display: grid; grid-template-columns: repeat(3, 1fr); padding: 16px; border-bottom: 1px solid var(--line); }
