@@ -39,7 +39,7 @@ const C = isJa
       how: "使い方", verdict: "条件を満たしています",
       mech: "しくみ", tech: "技術の詳細を見る →", compare: "電子署名やタイムスタンプとの違い →",
       ctaD: "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。",
-      ctaB: "エンタープライズ相談", ctaS: "まずは、30分ほどのご相談から。",
+      ctaS: "まずは、30分ほどのご相談から。",
       near: "近い業務の例", all: "業務の例をすべて見る →",
     }
   : {
@@ -49,7 +49,7 @@ const C = isJa
       how: "How it is used", verdict: "The condition is met",
       mech: "How it works", tech: "See the technical details →", compare: "Compared with e-signatures and timestamps →",
       ctaD: "We start by working out where proofs fit in your operations. No technical details or confidential information needed.",
-      ctaB: "Contact us", ctaS: "A short email is enough to start.",
+      ctaS: "A short email is enough to start.",
       near: "Related examples", all: "See all examples →",
     };
 
@@ -223,7 +223,7 @@ const near = [...relatedUseCases, ...taskGroupMembers]
     </div>
   </section>
 
-  {/* 結び：トップの最後の帯（config/top-v48）と同じ言葉と形。 */}
+  {/* 結び：トップの最後の帯（config/top-v48）と同じ言葉と形。ボタンだけ、この業務の相談だと分かる言葉にする。 */}
   <section class="ucv-cta">
     <div class="ucv-container ucv-cta-in">
       <div>
@@ -231,7 +231,7 @@ const near = [...relatedUseCases, ...taskGroupMembers]
         <p>{C.ctaD}</p>
       </div>
       <div class="ucv-cta-b">
-        <a href={askHref} target="_blank" rel="noopener"><span>{C.ctaB}</span><i aria-hidden="true">→</i></a>
+        <a href={askHref} target="_blank" rel="noopener"><span>{C.ask}</span><i aria-hidden="true">→</i></a>
         <small>{C.ctaS}</small>
       </div>
     </div>
@@ -341,7 +341,7 @@ const near = [...relatedUseCases, ...taskGroupMembers]
   .ucv-near a:hover span { text-decoration: underline; text-underline-offset: 4px; }
   .ucv-near i { font-style: normal; color: var(--ok-light); }
   .ucv-cta { background: var(--ok); color: var(--tx); padding: 76px 0 80px; }
-  .ucv-cta-in { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: center; }
+  .ucv-cta-in { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 48px; align-items: center; }
   .ucv-cta h2 { font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(27px, 3vw, 38px); line-height: 1.5; margin: 0; word-break: auto-phrase; }
   .ucv-cta h2 em { font-style: normal; background: linear-gradient(#fff, #fff) no-repeat 0 96% / 100% 0.3em; }
   .ucv-cta h2:lang(ja) em { display: inline-block; }
