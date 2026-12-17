@@ -32,7 +32,7 @@ const FLOWS: Readonly<
   "kyc-aml-selective-disclosure": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "本人属性は、ここを越えない",
       aLabel: "照合対象：本人の属性",
       aItems: ["氏名・住所", "生年月日", "取引履歴"],
@@ -48,7 +48,7 @@ const FLOWS: Readonly<
   "counterparty-screening": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "原本は、ここを越えない",
       aLabel: "照合対象：取引先の情報",
       aItems: ["社名・法人番号", "代表者・役員", "所在地"],
@@ -64,7 +64,7 @@ const FLOWS: Readonly<
   "age-eligibility-verification": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "生年月日は、ここを越えない",
       aLabel: "照合対象：購入者の属性",
       aItems: ["生年月日", "本人確認書類"],
@@ -80,7 +80,7 @@ const FLOWS: Readonly<
   "supplier-credential-verification": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "証書の原本は、ここを越えない",
       aLabel: "照合対象：仕入先の証書",
       aItems: ["許認可", "ISO 認証", "保険証券"],
@@ -96,7 +96,7 @@ const FLOWS: Readonly<
   "credential-presentation": {
     ja: {
       insideLabel: "学校のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "成績・個人情報は、ここを越えない",
       aLabel: "照合対象：応募者の学歴・在籍",
       aItems: ["在籍・卒業の記録", "成績", "学籍の個人情報"],
@@ -112,7 +112,7 @@ const FLOWS: Readonly<
   "qualified-worker-attestation": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "資格の内訳・個人情報は、ここを越えない",
       aLabel: "照合対象：作業者の資格・受講記録",
       aItems: ["保有資格", "安全教育の受講記録", "更新の履歴"],
@@ -128,7 +128,7 @@ const FLOWS: Readonly<
   "store-network-compliance": {
     ja: {
       insideLabel: "各店のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "証書の原本は、ここを越えない",
       aLabel: "照合対象：各店の証書",
       aItems: ["営業許可", "衛生の記録", "保険証券"],
@@ -144,7 +144,7 @@ const FLOWS: Readonly<
   "benefit-eligibility-proof": {
     ja: {
       insideLabel: "審査する側のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "所得・世帯の情報は、ここを越えない",
       aLabel: "照合対象：申請者の属性",
       aItems: ["所得", "世帯", "居住"],
@@ -160,7 +160,7 @@ const FLOWS: Readonly<
   "public-procurement-attestation": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "資格証・納税情報は、ここを越えない",
       aLabel: "照合対象：入札者の資格",
       aItems: ["資格等級", "許認可", "納税の状態"],
@@ -176,7 +176,7 @@ const FLOWS: Readonly<
   "work-fitness-attestation": {
     ja: {
       insideLabel: "自社のなか",
-      outsideLabel: "相手のところ",
+      outsideLabel: "相手先",
       boundaryNote: "健診結果・受講履歴は、ここを越えない",
       aLabel: "照合対象：スタッフの健康・研修",
       aItems: ["健康診断の結果", "検便・衛生の記録", "研修の受講履歴"],

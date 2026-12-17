@@ -2,7 +2,7 @@
 /**
  * 業務の例（/solutions/use-cases/<slug>/）の本体。日英・全36本で共通。
  *
- * 並び：頭（何が確かめられて、何を渡さないか）→ 使い方の3手順 → しくみ → 相談 → 近い例。
+ * 並び：頭（何が確かめられて、何を渡さないか）→ 使い方の3手順 → しくみ → 近い例 → 結びの帯（トップと共通）。
  * 同じ説明を節を変えて繰り返さない。作った発言・仮のプラン・根拠の無い数字は置かない。
  * 他の方法との違いは /compare/ に任せる。
  */
@@ -38,7 +38,9 @@ const C = isJa
       can: "確かめられること", keep: "渡さないもの",
       how: "使い方", verdict: "条件を満たしています",
       mech: "しくみ", tech: "技術の詳細を見る →", compare: "電子署名やタイムスタンプとの違い →",
-      start: "30分の相談から始められます", near: "近い業務の例", all: "業務の例をすべて見る →",
+      ctaD: "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。",
+      ctaB: "エンタープライズ相談", ctaS: "まずは、30分ほどのご相談から。",
+      near: "近い業務の例", all: "業務の例をすべて見る →",
     }
   : {
       home: "Home", index: "Use Cases", label: "Example",
@@ -46,7 +48,9 @@ const C = isJa
       can: "What can be checked", keep: "What is not shared",
       how: "How it is used", verdict: "The condition is met",
       mech: "How it works", tech: "See the technical details →", compare: "Compared with e-signatures and timestamps →",
-      start: "Start with a 30-minute call", near: "Related examples", all: "See all examples →",
+      ctaD: "We start by working out where proofs fit in your operations. No technical details or confidential information needed.",
+      ctaB: "Contact us", ctaS: "A short email is enough to start.",
+      near: "Related examples", all: "See all examples →",
     };
 
 const steps = getUseCaseSteps(useCase.slug, locale);
@@ -61,25 +65,9 @@ const PILLAR_ANCHOR: Record<string, string> = {
   "regulatory-attribute-proof": "#attribute",
 };
 const techHref = `${base}/pillars/${PILLAR_ANCHOR[pillar.slug] ?? ""}`;
-const askHref = `https://tally.so/r/${isJa ? "EkBqDX" : "Pd2Rl5"}?uc=${useCase.slug}`;
-
-// 相談の一行は原稿から。cta 節は先頭の段落、next 節は末尾の段落を使う。
-const nextSection =
-  useCase.sections.find((s) => s.key === "next") ??
-  useCase.sections.find((s) => s.key === "cta");
-// For the "cta" variant keep only the first paragraph — a modest, use-case-
-// matched invitation ("…御社の構造を聞かせてください。…開示は必要ありません。"),
-// at the level of ai-document-isolation's closing line. The follow-up
-// paragraph (NDA 締結・規制マッピング・参照アーキテクチャ・PoC 設計) over-claims
-// for this surface, and the trailing link row duplicates the TALK button.
-// §4 の「個別の一行」— cta 変種は先頭の控えめな誘い文、next 変種（ol 主体）は
-// 末尾の締め段落を使う。どちらも無ければ共通3ステップ＋補足のみで閉じる。
-const invite = (() => {
-  if (!nextSection) return "";
-  const paras = nextSection.body.match(/<p>[\s\S]*?<\/p>/g) ?? [];
-  if (paras.length === 0) return "";
-  return nextSection.key === "cta" ? paras[0] : paras[paras.length - 1];
-})();
+// トップと同じ相談フォーム。どの業務のページから来たかを件名に入れる。
+const askTopic = isJa ? `Lemma：${useCase.title}` : `Lemma: ${useCase.title}`;
+const askHref = `https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=${encodeURIComponent(askTopic)}`;
 
 // 方式の名前は本文に出さない（技術の詳細はリンク先で読める）。
 function stripSchemes(html: string): string {
@@ -224,16 +212,6 @@ const near = [...relatedUseCases, ...taskGroupMembers]
   )}
 
   <section class="ucv-band ucv-band--deep">
-    <div class="ucv-container ucv-ask">
-      <div>
-        <h2 class="ucv-h3">{C.start}</h2>
-        {invite && <div class="ucv-steps-invite" set:html={invite} />}
-      </div>
-      <a class="ucv-btn ucv-btn--primary" href={askHref} target="_blank" rel="noopener">{C.ask}</a>
-    </div>
-  </section>
-
-  <section class="ucv-band">
     <div class="ucv-container">
       <h2 class="ucv-h3">{C.near}</h2>
       <div class="ucv-near">
@@ -242,6 +220,20 @@ const near = [...relatedUseCases, ...taskGroupMembers]
         ))}
       </div>
       <a class="ucv-near-all" href={`${useCasesPath}/`}>{C.all}</a>
+    </div>
+  </section>
+
+  {/* 結び：トップの最後の帯（config/top-v48）と同じ言葉と形。 */}
+  <section class="ucv-cta">
+    <div class="ucv-container ucv-cta-in">
+      <div>
+        {isJa ? <h2>データを渡さずに、<em>確かめる仕組みへ。</em></h2> : <h2>Check <em>without handing over data.</em></h2>}
+        <p>{C.ctaD}</p>
+      </div>
+      <div class="ucv-cta-b">
+        <a href={askHref} target="_blank" rel="noopener"><span>{C.ctaB}</span><i aria-hidden="true">→</i></a>
+        <small>{C.ctaS}</small>
+      </div>
     </div>
   </section>
 </main>
@@ -327,8 +319,6 @@ const near = [...relatedUseCases, ...taskGroupMembers]
   .ucv-mech-body { margin: 14px 0 0; font-size: 15px; line-height: 1.95; color: var(--tx-soft); max-width: 68ch; }
   .ucv-mech-body :global(p) { margin: 0 0 10px; }
   .ucv-mech-body :global(p:last-child) { margin-bottom: 0; }
-  .ucv-steps-invite { margin-top: 0; }
-  .ucv-steps-invite :global(p) { font-size: 16px; line-height: 1.9; color: var(--tx-soft); margin: 0; }
   .ucv-h3 { font-family: var(--font-serif-jp); font-weight: 700; font-size: 21px; line-height: 1.5; color: var(--tx); margin: 0 0 10px; }
   .ucv-sum { margin: 0; border: 1px solid #c4c9c0; border-radius: 10px; overflow: hidden; background: #fff; }
   .ucv-sum dt { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
@@ -346,12 +336,19 @@ const near = [...relatedUseCases, ...taskGroupMembers]
   .ucv-mech { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; }
   .ucv-mech-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 20px 0 0; }
   .ucv-mech-links a, .ucv-near-all { font-size: 15px; font-weight: 700; color: var(--tx); border-bottom: 2px solid var(--ok); padding-bottom: 2px; }
-  .ucv-ask { display: flex; gap: 24px 48px; align-items: center; justify-content: space-between; }
-  .ucv-ask .ucv-btn { flex: none; }
   .ucv-near { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 12px 0 28px; }
   .ucv-near a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.6; color: var(--tx); }
   .ucv-near a:hover span { text-decoration: underline; text-underline-offset: 4px; }
   .ucv-near i { font-style: normal; color: var(--ok-light); }
+  .ucv-cta { background: var(--ok); color: var(--tx); padding: 76px 0 80px; }
+  .ucv-cta-in { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: center; }
+  .ucv-cta h2 { font-family: var(--font-serif-jp); font-weight: 700; font-size: clamp(27px, 3vw, 38px); line-height: 1.5; margin: 0; word-break: auto-phrase; }
+  .ucv-cta h2 em { font-style: normal; background: linear-gradient(#fff, #fff) no-repeat 0 96% / 100% 0.3em; }
+  .ucv-cta p { margin: 18px 0 0; max-width: 36em; font-size: 16px; line-height: 1.9; color: rgba(18, 20, 14, 0.85); }
+  .ucv-cta-b a { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 11px 0 28px; border-radius: 6px; background: var(--tx); color: #fff; font-size: 17px; font-weight: 700; }
+  .ucv-cta-b i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--ok); color: var(--tx); font-style: normal; transition: transform 0.2s; }
+  .ucv-cta-b a:hover i { transform: translateX(3px); }
+  .ucv-cta-b small { display: block; margin-top: 12px; text-align: center; font-size: 13px; color: rgba(18, 20, 14, 0.8); }
   @media (max-width: 1020px) {
     .ucv-cf { grid-template-columns: 1fr; }
     .ucv-cf-cross { padding: 16px 0; }
@@ -369,8 +366,9 @@ const near = [...relatedUseCases, ...taskGroupMembers]
     .ucv-cf { padding: 16px; }
     .ucv-steps { grid-template-columns: 1fr; gap: 24px; }
     .ucv-mech { grid-template-columns: 1fr; gap: 0; }
-    .ucv-ask { flex-direction: column; align-items: stretch; }
     .ucv-near { grid-template-columns: 1fr; }
+    .ucv-cta { padding: 56px 0 60px; }
+    .ucv-cta-in { grid-template-columns: 1fr; gap: 30px; }
     .ucv-btn { display: block; width: 100%; text-align: center; padding: 14px 16px; }
   }
 </style>
