@@ -58,23 +58,19 @@ export const INDUSTRY_LABEL_JA: Record<ExitIndustry, string> = {
 export const USE_CASE_EXIT_VARIANTS: Readonly<Record<string, ExitVariant | undefined>> = {
   // Enterprise — Finance → Compliance
   "kyc-aml-selective-disclosure": { reader: "enterprise", pillarCode: "P4", industry: "finance", planLabel: "(Compliance)" },
-  "financial-data-exfiltration":  { reader: "enterprise", pillarCode: "P4", industry: "finance", planLabel: "(Compliance)" },
   "counterparty-screening":       { reader: "enterprise", pillarCode: "P4", industry: "finance", planLabel: "(Compliance)" },
   "ai-audit-log-proof":            { reader: "enterprise", pillarCode: "P2", industry: "finance", planLabel: "(Compliance)" },
   "internal-control-approval-proof": { reader: "enterprise", pillarCode: "P1", industry: "finance", planLabel: "(Compliance)" },
 
   // Enterprise — Public → Civic
   "benefit-eligibility-proof":     { reader: "enterprise", pillarCode: "P4", industry: "public", planLabel: "(Civic)" },
-  "credential-presentation":       { reader: "enterprise", pillarCode: "P4", industry: "public", planLabel: "(Civic)" },
   "long-term-contract-record":     { reader: "enterprise", pillarCode: "P1", industry: "public", planLabel: "(Civic)" },
   "qualified-worker-attestation":  { reader: "enterprise", pillarCode: "P4", industry: "public", planLabel: "(Civic)" },
 
   // Enterprise — Service & Retail (batch4 svc taxonomy)
   "customer-flag-need-to-know":   { reader: "enterprise", pillarCode: "P4", industry: "service", planLabel: "(Compliance)" },
   "age-eligibility-verification": { reader: "enterprise", pillarCode: "P4", industry: "service", planLabel: "(Compliance)" },
-  "store-network-compliance":     { reader: "enterprise", pillarCode: "P4", industry: "service", planLabel: "(Critical)" },
   "incident-response-record":     { reader: "enterprise", pillarCode: "P1", industry: "service", planLabel: "(Critical)" },
-  "work-fitness-attestation":     { reader: "enterprise", pillarCode: "P4", industry: "service", planLabel: "(Critical)" },
 
   // Enterprise — Manufacturing/Procurement → Critical
   "supply-chain-esg":                  { reader: "enterprise", pillarCode: "P4", industry: "manufacturing", planLabel: "(Critical)" },
@@ -83,14 +79,8 @@ export const USE_CASE_EXIT_VARIANTS: Readonly<Record<string, ExitVariant | undef
 
   // Enterprise — AI cross → general
   "ai-document-isolation":  { reader: "enterprise", pillarCode: "P2", industry: "ai", planLabel: "" },
-  "rag-content-provenance": { reader: "enterprise", pillarCode: "P1", industry: "ai", planLabel: "" },
-  "rag-source-attestation": { reader: "enterprise", pillarCode: "P2", industry: "ai", planLabel: "" },
 
   // Developer-led
-  "x402-commerce":           { reader: "dev", pillarCode: "P1", industry: "developer", planLabel: "" },
-  "defi-bridge-verification": { reader: "dev", pillarCode: "P1", industry: "developer", planLabel: "" },
-  "multi-agent-workflows":   { reader: "dev", pillarCode: "P3", industry: "developer", planLabel: "" },
-  "delegated-treasury":      { reader: "dev", pillarCode: "P3", industry: "developer", planLabel: "" },
 };
 
 /**

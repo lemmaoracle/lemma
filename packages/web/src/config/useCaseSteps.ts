@@ -28,33 +28,17 @@ const KIND: Readonly<Record<string, Kind | undefined>> = {
   "agent-api-billing": "authority",
   "agent-expense-approval": "authority",
   "agent-procurement": "authority",
-  "agent2agent-settlement": "authority",
-  "agentic-payment-fraud": "authority",
-  "delegated-treasury": "authority",
-  "multi-agent-workflows": "authority",
-  "x402-commerce": "authority",
 
   "age-eligibility-verification": "check",
   "benefit-eligibility-proof": "check",
-  "cbam-supplier-attestation": "check",
   "counterparty-screening": "check",
-  "credential-presentation": "check",
   "customer-flag-need-to-know": "check",
-  "eudr-traceability": "check",
   "kyc-aml-selective-disclosure": "check",
-  "lp-claim-attestation": "check",
-  "public-procurement-attestation": "check",
   "qualified-worker-attestation": "check",
-  "store-network-compliance": "check",
   "supplier-credential-verification": "check",
   "supply-chain-esg": "check",
-  "work-fitness-attestation": "check",
 
   "ai-document-isolation": "data",
-  "defi-bridge-verification": "data",
-  "prompt-injection-detection": "data",
-  "rag-content-provenance": "data",
-  "rag-source-attestation": "data",
 };
 
 const STEPS: Readonly<Record<Kind, Readonly<Record<Locale, UseCaseSteps>>>> = {

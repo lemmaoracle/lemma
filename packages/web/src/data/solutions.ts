@@ -259,8 +259,8 @@ export const SOLUTIONS: SolutionsContent = {
           ja: "原本を暗号化、AI には docHash と CID だけを渡す。引用元の真正性と改ざん不在を、原本にアクセスせずに検証可能。",
           en: "Encrypt the original; AI sees only docHash and CID. Authenticity and tamper absence verify without ever opening the original.",
         },
-        useCaseSlug: "rag-content-provenance",
-        linkLabel: { ja: "RAG content provenance →", en: "RAG content provenance →" },
+        useCaseSlug: "ai-document-isolation",
+        linkLabel: { ja: "社内文書を AI に使わせる →", en: "Letting AI use internal documents →" },
       },
       {
         roleLabel: { ja: "金融 · コンプライアンス", en: "Finance · Compliance" },
@@ -350,7 +350,7 @@ export const SOLUTIONS: SolutionsContent = {
           ja: "社内文書 RAG の来歴を保持、AI 回答の根拠を監査可能に。",
           en: "Preserve internal RAG document provenance; make AI citations auditable.",
         },
-        useCaseSlug: "rag-content-provenance",
+        useCaseSlug: "ai-document-isolation",
         linkLabel: { ja: "詳細 →", en: "View →" },
       },
       {

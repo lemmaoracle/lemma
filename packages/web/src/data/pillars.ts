@@ -170,7 +170,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
         "クロスチェーン移植性 (Groth16 ZK) — 同じ証明を再発行せずにチェーンやツールを越えて持ち運べる",
       ],
     },
-    useCaseSlugs: ["long-term-contract-record", "supplier-credential-verification", "supply-chain-component-provenance", "rag-content-provenance", "credential-presentation", "qualified-worker-attestation", "internal-control-approval-proof"],
+    useCaseSlugs: ["long-term-contract-record", "supplier-credential-verification", "supply-chain-component-provenance", "qualified-worker-attestation", "internal-control-approval-proof"],
     primaryCTA: {
       label: "Talk to us",
       href: "/solutions/",
@@ -325,7 +325,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
             ja: "日々索引化される社内文書が、来歴を失わずに AI 引用に乗ること。",
             en: "Internal docs indexed each day carry provenance into AI citations instead of losing it on the way.",
           },
-          useCaseSlug: "rag-content-provenance",
+          useCaseSlug: "ai-document-isolation",
         },
       ],
       further: [
@@ -405,7 +405,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
         "コンプライアンス報告の選択的開示 — 入力全体ではなく、監査人が必要とする部分だけを開示できる",
       ],
     },
-    useCaseSlugs: ["ai-audit-log-proof", "ai-document-isolation", "rag-source-attestation"],
+    useCaseSlugs: ["ai-audit-log-proof", "ai-document-isolation"],
     primaryCTA: {
       label: "Talk to us",
       href: "/solutions/",
@@ -551,7 +551,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
             ja: "AI 回答の引用ごとに参照元の版を紐付け、引用の真正性を暗号的に保つ。",
             en: "Bind each AI citation to the source version, preserving citation integrity cryptographically.",
           },
-          useCaseSlug: "rag-source-attestation",
+          useCaseSlug: "ai-document-isolation",
         },
       ],
       further: [
@@ -631,7 +631,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
         "エージェントが多段で連鎖する場面でも、上流の権限を末端まで証明できる",
       ],
     },
-    useCaseSlugs: ["multi-agent-workflows", "delegated-treasury", "internal-control-approval-proof"],
+    useCaseSlugs: ["agent-expense-approval", "agent-procurement", "agent-api-billing", "internal-control-approval-proof"],
     primaryCTA: {
       label: "Talk to us",
       href: "https://tally.so/r/Pd2Rl5",
@@ -677,12 +677,12 @@ const PILLARS: ReadonlyArray<Pillar> = [
         en: [
           "Lemma proposes Agent Authority Proof as the proof infrastructure that sits in front of the agent payment step. Rather than handing agents API keys and hoping prompt-engineered guardrails hold, the layer issues authority, spending limits, and provenance as cryptographic attestations — verifiable on-chain or by any counterparty, before the transaction settles. <strong>Trust402 is Lemma's product that realizes this layer at the protocol level for x402-style agent payments.</strong>",
           "Why this layer is needed now: agentic payments — transactions executed autonomously by AI agents — became a real category in 2024–2025 with x402, the Stripe Agent SDK, and MCP-driven tool use. The payment rail problem is largely solved. What remains is the trust question — who is the agent acting for, how much can it spend, and is the data underlying the payment authentic.",
-          'The delegated-treasury, multi-agent-workflows, and x402-commerce use cases linked above show how Trust402 and the surrounding pieces compose. For the broader conceptual scope of agentic payments, see the <a href="/glossary/agentic-payments/">glossary entry</a>.',
+          'The expense, ordering and API payment examples linked above show how Trust402 and the surrounding pieces compose. For the broader conceptual scope of agentic payments, see the <a href="/glossary/agentic-payments/">glossary entry</a>.',
         ],
         ja: [
           "Lemma が提唱するエージェント権限証明は、エージェント決済の前段に置かれる信頼基盤です。エージェントに API キーを渡してプロンプト側のガードレールに頼るのではなく、権限・支払い限度・来歴を暗号的アテステーションとして発行し、オンチェーン、または任意の取引相手側で、決済確定の前に検証できる構造を指します。<strong>Trust402 は、この層を x402 型エージェント決済向けにプロトコルレベルで実装した Lemma の製品です。</strong>",
           "なぜ今このレイヤーが必要か。エージェント決済 (agentic payments) — AI エージェントが自律的に実行する取引 — は、2024〜2025 年の x402・Stripe Agent SDK・MCP 駆動のツール使用によって現実のカテゴリになりました。決済レールの問題はほぼ解けています。残っているのは信頼の問題 — そのエージェントは誰の代理か、いくらまで使えるか、支払いの根拠データは真正か。",
-          "上記の delegated-treasury / multi-agent-workflows / x402-commerce ユースケースが、Trust402 と各部品の組み合わせ方を示します。エージェント決済そのものの広い概念整理は <a href=\"/ja/glossary/agentic-payments/\">用語集</a> を参照してください。",
+          "上記の経費の承認・発注・API の支払いの例が、Trust402 と各部品の組み合わせ方を示します。エージェント決済そのものの広い概念整理は <a href=\"/ja/glossary/agentic-payments/\">用語集</a> を参照してください。",
         ],
       },
     },
@@ -834,7 +834,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
             ja: "経費精算エージェントが上長委任の範囲内でのみ承認できることを行為ごとに証明する。",
             en: "Prove on each action that the expense-approval agent is operating inside the manager's delegated scope.",
           },
-          useCaseSlug: "delegated-treasury",
+          useCaseSlug: "agent-expense-approval",
         },
         {
           label: { ja: "調達 · サプライチェーン", en: "Procurement · Supply chain" },
@@ -843,7 +843,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
             ja: "発注 AI が「誰の代理で」「いくらまで」発注できるかを、取引先側で独立検証できる。",
             en: "The counterparty can independently verify on whose behalf and up to what limit the purchasing AI is authorized.",
           },
-          useCaseSlug: "delegated-treasury",
+          useCaseSlug: "agent-procurement",
         },
         {
           label: { ja: "カスタマーサクセス · 営業", en: "Customer success · Sales" },
@@ -852,7 +852,6 @@ const PILLARS: ReadonlyArray<Pillar> = [
             ja: "カスタマー対応 AI の権限範囲を、顧客側で確認可能な proof として提示する。",
             en: "Present the customer-facing AI's scope as a proof the customer can verify.",
           },
-          useCaseSlug: "multi-agent-workflows",
         },
         {
           label: { ja: "エンジニアリング · DevOps", en: "Engineering · DevOps" },
@@ -861,7 +860,6 @@ const PILLARS: ReadonlyArray<Pillar> = [
             ja: "コード変更エージェントの権限境界(書き込み範囲・削除権限)を、各操作前に独立検証する。",
             en: "Independently verify the coding agent's authority boundary (write scope, destructive rights) before each operation.",
           },
-          useCaseSlug: "multi-agent-workflows",
         },
       ],
       further: [
@@ -941,7 +939,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
         "監査可能な証明トレイル — 原本データを渡さず、規制当局が独立に再検証できる形で残せる",
       ],
     },
-    useCaseSlugs: ["counterparty-screening", "kyc-aml-selective-disclosure", "financial-data-exfiltration", "supply-chain-esg", "supplier-credential-verification", "benefit-eligibility-proof", "qualified-worker-attestation"],
+    useCaseSlugs: ["counterparty-screening", "kyc-aml-selective-disclosure", "supply-chain-esg", "supplier-credential-verification", "benefit-eligibility-proof", "qualified-worker-attestation"],
     primaryCTA: {
       label: "Download regulatory whitepaper",
       href: "https://tally.so/r/xX0VYv",
@@ -1067,12 +1065,12 @@ const PILLARS: ReadonlyArray<Pillar> = [
         },
         {
           label: { ja: "規制対応 · データガバナンス", en: "Regulatory · Data governance" },
-          title: { ja: "金融データ流出防止", en: "Financial-data exfiltration prevention" },
+          title: { ja: "データへのアクセスの記録", en: "Data access records" },
           desc: {
-            ja: "組織を跨いだデータアクセスを、改ざん不能な証跡で証明可能にする。",
-            en: "Make cross-org data access tamper-proof and verify who accessed what.",
+            ja: "誰が何を開いたかの記録が、登録したときから変わっていないことを示す。",
+            en: "Show that the record of who opened what has not changed since it was registered.",
           },
-          useCaseSlug: "financial-data-exfiltration",
+          useCaseSlug: "internal-control-approval-proof",
         },
         {
           label: { ja: "製造 · 規制適合", en: "Manufacturing · Regulatory conformity" },

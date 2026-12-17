@@ -1,8 +1,8 @@
 ---
 /**
- * 業務の例（/solutions/use-cases/<slug>/）の本体。日英・全36本で共通。
+ * 業務の例（/solutions/use-cases/<slug>/）の本体。日英のすべての例で共通。
  *
- * 並び：頭（何が確かめられて、何を渡さないか）→ 使い方の3手順 → しくみ → 近い例 → 結びの帯（トップと共通）。
+ * 並び：頭（何が確かめられて、何を渡さないか）→ 使い方の3手順 → しくみ（と、同じ形で使える場面）→ 近い例 → 結びの帯（トップと共通）。
  * 同じ説明を節を変えて繰り返さない。作った発言・仮のプラン・根拠の無い数字は置かない。
  * 他の方法との違いは /compare/ に任せる。
  */
@@ -10,7 +10,6 @@ import type { Locale } from "../../i18n/translations";
 import type { UseCase } from "../../data/useCases";
 import type { Pillar } from "../../data/pillars";
 import type { HideProvePair } from "../../config/useCaseHideProve";
-import type { UseCaseV3 } from "../../config/useCaseV3";
 import { getUseCaseFlow } from "../../config/useCaseFlow";
 import { getUseCaseSteps } from "../../config/useCaseSteps";
 import { getUseCaseConsultUrl } from "../../config/useCaseConsult";
@@ -24,11 +23,9 @@ export interface UseCaseV3BodyProps {
   relatedUseCases: ReadonlyArray<UseCase>;
   taskGroupMembers?: ReadonlyArray<{ readonly slug: string; readonly title: string }>;
   hideProve: HideProvePair | undefined;
-  /** しくみの文。無いページは原稿の approach 節を使う。 */
-  v3: UseCaseV3 | undefined;
 }
 
-const { locale, base, useCase, pillar, relatedUseCases, hideProve, v3, taskGroupMembers = [] } =
+const { locale, base, useCase, pillar, relatedUseCases, hideProve, taskGroupMembers = [] } =
   Astro.props as UseCaseV3BodyProps;
 
 const isJa = locale === "ja";
@@ -38,7 +35,7 @@ const C = isJa
       ask: "この業務について相談する", verify: "証明を1件、検証してみる",
       can: "確かめられること", keep: "渡さないもの",
       how: "使い方", verdict: "条件を満たしています",
-      mech: "しくみ", tech: "技術の詳細を見る →", compare: "電子署名やタイムスタンプとの違い →",
+      mech: "しくみ", scenes: "ほかに使える場面", tech: "技術の詳細を見る →", compare: "電子署名やタイムスタンプとの違い →",
       ctaD: "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。",
       ctaS: "まずは、30分ほどのご相談から。",
       near: "近い業務の例", all: "業務の例をすべて見る →",
@@ -48,7 +45,7 @@ const C = isJa
       ask: "Talk to us about this use case", verify: "Verify a proof",
       can: "What can be checked", keep: "What is not shared",
       how: "How it is used", verdict: "The condition is met",
-      mech: "How it works", tech: "See the technical details →", compare: "Compared with e-signatures and timestamps →",
+      mech: "How it works", scenes: "Also used for", tech: "See the technical details →", compare: "Compared with e-signatures and timestamps →",
       ctaD: "We start by working out where proofs fit in your operations. No technical details or confidential information needed.",
       ctaS: "A short email is enough to start.",
       near: "Related examples", all: "See all examples →",
@@ -197,15 +194,19 @@ const near = [...relatedUseCases, ...taskGroupMembers]
     </div>
   </section>
 
-  {(v3 || approachBody) && (
+  {approachBody && (
     <section class="ucv-band">
       <div class="ucv-container ucv-mech">
         <h2 class="ucv-h2">{C.mech}</h2>
         <div>
-          {v3 ? (
-            <p class="ucv-mech-body">{v3.approach[locale]}</p>
-          ) : (
-            <div class="ucv-mech-body" set:html={approachBody} />
+          <div class="ucv-mech-body" set:html={approachBody} />
+          {useCase.scenes.length > 0 && (
+            <div class="ucv-scenes">
+              <h3>{C.scenes}</h3>
+              <dl>
+                {useCase.scenes.map((s) => <div><dt>{s.title}</dt><dd>{s.text}</dd></div>)}
+              </dl>
+            </div>
           )}
           <p class="ucv-mech-links">
             <a href={techHref}>{C.tech}</a>
@@ -348,6 +349,12 @@ const near = [...relatedUseCases, ...taskGroupMembers]
   .ucv-steps b::before { content: counter(s) ". "; }
   .ucv-steps p { margin: 6px 0 0; font-size: 15px; line-height: 1.85; color: var(--tx-soft); }
   .ucv-mech { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; }
+  .ucv-scenes { margin: 30px 0 0; }
+  .ucv-scenes h3 { margin: 0 0 4px; font-family: var(--font-body); font-size: 17px; font-weight: 700; line-height: 1.6; color: var(--tx); }
+  .ucv-scenes dl { margin: 0; }
+  .ucv-scenes dl > div { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ucv-scenes dt { font-size: 15px; font-weight: 700; line-height: 1.7; color: var(--tx); }
+  .ucv-scenes dd { margin: 0; font-size: 15px; line-height: 1.7; }
   .ucv-mech-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 20px 0 0; }
   .ucv-mech-links a, .ucv-near-all { font-size: 15px; font-weight: 700; color: var(--tx); border-bottom: 2px solid var(--ok); padding-bottom: 2px; }
   .ucv-near { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 12px 0 28px; }
@@ -385,6 +392,7 @@ const near = [...relatedUseCases, ...taskGroupMembers]
     .ucv-cf { padding: 16px; }
     .ucv-steps { grid-template-columns: 1fr; gap: 24px; }
     .ucv-mech { grid-template-columns: 1fr; gap: 0; }
+    .ucv-scenes dl > div { grid-template-columns: 1fr; }
     .ucv-near { grid-template-columns: 1fr; }
     .ucv-cta { padding: 56px 0 60px; }
     .ucv-cta-in { grid-template-columns: 1fr; gap: 30px; }
