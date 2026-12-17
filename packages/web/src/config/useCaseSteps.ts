@@ -132,6 +132,10 @@ const STEPS: Readonly<Record<Kind, Readonly<Record<Locale, UseCaseSteps>>>> = {
   },
 };
 
+export function getUseCaseKind(slug: string): Kind {
+  return KIND[slug] ?? "record";
+}
+
 export function getUseCaseSteps(slug: string, locale: Locale): UseCaseSteps {
-  return STEPS[KIND[slug] ?? "record"][locale];
+  return STEPS[getUseCaseKind(slug)][locale];
 }
