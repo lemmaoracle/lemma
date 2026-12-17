@@ -935,21 +935,24 @@ body:has(main.uc48) .lemma-brand-bar{display:none}
 .uc48 .p3 em{font-style:normal;font-size:13.5px;color:var(--mu);line-height:1.8}
 @media(max-width:900px){.uc48 .p3{grid-template-columns:1fr}}
 
-/* 使える場面：API の構成より先に、どの業務で使えるかを見せる。場面は札・業務ごとの例はページへのカード */
-.uc48 .uwl{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0}
-.uc48 .uwl li{padding:10px 18px;border-radius:4px;background:var(--lite);font-size:16px;font-weight:700;line-height:1.5;color:var(--tx)}
-.uc48 .uwl li.etc{background:none;padding:10px 4px;font-weight:400;color:var(--mu)}
-.uc48 .uwn{margin:16px 0 0;font-size:14px;color:var(--tx)}
-.uc48 .uwh{margin:40px 0 0;font-size:16px;font-weight:700;color:var(--tx)}
-.uc48 .uwg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.uc48 .uwg.n4{grid-template-columns:repeat(4,1fr)}
-.uc48 .uwg a{display:flex;flex-direction:column;padding:22px 20px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--tx);text-decoration:none;transition:border-color .2s,background .2s}
-.uc48 .uwg a:hover{border-color:var(--tx);background:var(--lite)}
-.uc48 .uwg b{font-size:17px;line-height:1.5}
-.uc48 .uwg em{flex:1;margin:8px 0 18px;font-style:normal;font-size:14px;line-height:1.8;color:var(--mu)}
-.uc48 .uwg i{align-self:flex-start;font-style:normal;font-size:13px;font-weight:700;border-bottom:2px solid var(--ok);padding-bottom:2px}
-@media(max-width:900px){.uc48 .uwg,.uc48 .uwg.n4{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.uc48 .uwg,.uc48 .uwg.n4{grid-template-columns:1fr;gap:12px}.uc48 .uwl li{font-size:15px;padding:8px 14px}}
+/* 使える場面：API の構成より先に、どの業務で使えるかを見せる。墨の帯に、左＝見出しと場面・右＝業務ごとの例（ページへのリンク） */
+.uc48 .sec.usew{background:#12140e;color:#fff;border-top:0;padding:60px 0}
+.uc48 .usew .wrap{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:center}
+.uc48 .usew .slab{color:#fff !important}
+.uc48 .usew h2{color:#fff}
+.uc48 .uws{margin:16px 0 0;font-size:15px;line-height:1.9;color:rgba(255,255,255,.78)}
+.uc48 .uwn{margin:12px 0 0;font-size:14px;color:#fff}
+.uc48 .uwr{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.22)}
+.uc48 .uwr a,.uc48 .uwr li{display:grid;grid-template-columns:1fr 24px;column-gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none}
+.uc48 .uwr b{font-size:17px;line-height:1.5;transition:color .2s}
+.uc48 .uwr em{grid-column:1;font-style:normal;font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.7)}
+.uc48 .uwr i{grid-column:2;grid-row:1/3;font-style:normal;font-size:18px;color:var(--ok);transition:transform .2s}
+.uc48 .uwr a:hover b{color:var(--ok)}
+.uc48 .uwr a:hover i{transform:translateX(4px)}
+.uc48 .uwr a:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.uc48 .uwp{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+@media(max-width:900px){.uc48 .sec.usew{padding:48px 0}.uc48 .usew .wrap{grid-template-columns:1fr;gap:28px}}
+@media(max-width:600px){.uc48 .uwp{grid-template-columns:1fr}}
 
 /* ほかのユースケース：アイコンつきのカード（製品の一覧として見せる） */
 .uc48 .ucg{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:22px}
