@@ -356,94 +356,6 @@ ${T("# → {\"circuitId\":\"data-commitment-v1.1\",\"inputs\":[\"root\",\"random
 ${T("#    \"verifiers\":[{\"type\":\"offchain\",\"alg\":\"groth16-bn254-snarkjs\"}], …}", "#    \"verifiers\":[{\"type\":\"offchain\",\"alg\":\"groth16-bn254-snarkjs\"}], …}")}`,
   },
   {
-    id: "schemas-register",
-    toc: T("スキーマを登録する", "Register a schema"),
-    title: T("スキーマを登録する", "Register a schema"),
-    method: "POST",
-    path: "/v1/schemas",
-    key: "need",
-    sdk: "schemas.register(client, payload)",
-    what: T(
-      "自分のスキーマ（項目の型と、正規化のしかた）を登録します。登録したスキーマは、API キーのスコープの下に入ります。用意されているスキーマを使うだけなら、登録は要りません。",
-      "Registers your own schema (field types and how to normalize them). It is stored under your API key's scope. If you only use the schemas already provided, no registration is needed.",
-    ),
-    req: [
-      ["id", "string", true, T("スキーマの ID。", "Schema ID.")],
-      ["description", "string", false, T("説明。", "Description.")],
-      ["normalize", "object", false, T("正規化のプログラム。渡すときは artifact・hash がそろっている必要があります。API は省いても受け付けますが、SDK の型では必須です。", "The normalizer. When passed, artifact and hash must both be present. The API accepts a body without it, but the SDK type requires it.")],
-      ["normalize.artifact", "object", false, T("置き場所。type は ipfs か https、wasm と js は文字列。", "Location. type is ipfs or https; wasm and js are strings.")],
-      ["normalize.hash", "string", false, T("0x で始まる 64 桁の 16 進数（bytes32）。", "A bytes32 hex string: 0x followed by 64 hex characters.")],
-      ["normalize.abi", "object", false, T("入力（raw）と正規化後（norm）の型。値はどちらも文字列。", "Types of the input (raw) and the normalized output (norm). Values are strings.")],
-    ],
-    res: [
-      ["id", "string", true, T("登録したスキーマの ID。送った内容がそのまま返ります。", "The registered schema's ID. The body you sent is returned as is.")],
-    ],
-    notes: [
-      T("形が合わないときは 400 で、どの項目かがメッセージに入ります。", "A malformed body returns 400, and the message names the field."),
-      T("ID は全体で1つです。すでにある ID では登録できません。", "IDs are unique across Lemma. An ID that already exists cannot be registered again."),
-    ],
-    exLabel: "Node.js",
-    ex: `import { create, schemas } from "@lemmaoracle/sdk"
-
-const client = create({ apiKey: process.env.LEMMA_API_KEY })
-
-await schemas.register(client, {
-  id: "my-schema-v1",
-  description: "My schema",
-  normalize: {
-    artifact: { type: "ipfs", wasm: "ipfs://<CID>", js: "ipfs://<CID>" },
-    hash: "0x<64 hex>",
-  },
-})`,
-  },
-  {
-    id: "circuits-register",
-    toc: T("回路を登録する", "Register a circuit"),
-    title: T("回路を登録する", "Register a circuit"),
-    method: "POST",
-    path: "/v1/circuits",
-    key: "need",
-    sdk: "circuits.register(client, payload)",
-    what: T(
-      "自分の回路（確かめる条件の種類）を登録します。使うスキーマは、先に登録されている必要があります。用意されている回路を使うだけなら、登録は要りません。",
-      "Registers your own circuit (the kind of condition being checked). The schema it uses must already be registered. If you only use the circuits already provided, no registration is needed.",
-    ),
-    req: [
-      ["circuitId", "string", true, T("回路の ID。", "Circuit ID.")],
-      ["schema", "string", true, T("この回路が使うスキーマの ID。登録されていなければ 404。", "The schema this circuit uses. Returns 404 if it is not registered.")],
-      ["description", "string", false, T("説明。", "Description.")],
-      ["inputs", "string[]", false, T("公開入力の名前と並び。", "Names and order of the public inputs.")],
-      ["verifiers", "object[]", false, T("確かめ方。type は offchain か onchain、alg は groth16-bn254-snarkjs か whir-koalabear-solwhir。", "How it is verified. type is offchain or onchain; alg is groth16-bn254-snarkjs or whir-koalabear-solwhir.")],
-      ["artifact.location", "object", false, T("証明に使うファイルの置き場所。type は ipfs か https。wasm と zkey は必須、vkey は任意。どれも type に合う URL（ipfs:// か https://）。", "Location of the proving files. type is ipfs or https. wasm and zkey are required, vkey is optional. Each must be a URL matching type (ipfs:// or https://).")],
-    ],
-    res: [
-      ["circuitId", "string", true, T("登録した回路の ID。送った内容がそのまま返ります。", "The registered circuit's ID. The body you sent is returned as is.")],
-    ],
-    notes: [
-      T("形が合わないときは 400 で、どの項目かがメッセージに入ります。", "A malformed body returns 400, and the message names the field."),
-      T("ID は全体で1つです。すでにある ID では登録できません。", "IDs are unique across Lemma. An ID that already exists cannot be registered again."),
-    ],
-    exLabel: "Node.js",
-    ex: `import { create, circuits } from "@lemmaoracle/sdk"
-
-const client = create({ apiKey: process.env.LEMMA_API_KEY })
-
-await circuits.register(client, {
-  circuitId: "my-circuit-v1",
-  schema: "my-schema-v1",
-  inputs: ["root", "valueHash"],
-  verifiers: [{ type: "offchain", alg: "groth16-bn254-snarkjs" }],
-  artifact: {
-    location: {
-      type: "ipfs",
-      wasm: "ipfs://<CID>",
-      zkey: "ipfs://<CID>",
-      vkey: "ipfs://<CID>",
-    },
-  },
-})`,
-  },
-  {
     id: "counters",
     toc: T("検証・発行の数を読む", "Read the counters"),
     title: T("検証・発行の数を読む", "Read the counters"),
@@ -470,7 +382,8 @@ ${T("# → {\"verified\":{\"count\":…,\"bySource\":[…]},\"issued\":{\"count\
 ];
 
 /* ブロックチェーンにも記録するときに chainId で渡せるチェーン。
-   workers の packages/api/src/config/chains.ts で、登録・証明・中継のコントラクトの住所がそろっているもの（2026-12-14 に確かめた）。 */
+   workers の packages/api/src/config/chains.ts で、登録・証明・中継のコントラクトの住所がそろっているもの（2026-12-14 に確かめた・12/17 に Aggre さんがこの4つでよいと確認）。
+   スキーマ・回路の登録（POST /v1/schemas・/v1/circuits）は、いまはドキュメントに載せない（Aggre さん 12/17）。 */
 const CHAINS: ReadonlyArray<readonly [id: number, name: string, kind: string]> = [
   [8453, "Base", T("本番のチェーン", "Mainnet")],
   [84532, "Base Sepolia", T("テスト用", "Testnet")],
