@@ -1407,73 +1407,17 @@
     text-transform:uppercase;color:var(--ok-ink);border-top:1px solid var(--line);padding-top:16px;}
 .ucx .allux-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
     margin-top:10px;}
-.ucx .allux-h b{font-family:var(--font-serif-jp,"Noto Serif JP",serif);font-weight:600;font-size:19px;color:var(--tx);}
-.ucx .allux-h em{font-style:normal;font-size:12.5px;color:var(--muted);}
-.ucx .augrid{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:16px;}
-.ucx .augrp > b{display:block;font-family:var(--font-mono,"Space Mono",monospace);font-size:9.5px;
-    letter-spacing:.18em;text-transform:uppercase;color:var(--ok-ink);margin-bottom:4px;}
-.ucx .augrp > i{font-style:normal;display:block;font-size:13px;font-weight:700;color:var(--tx);
-    margin-bottom:8px;line-height:1.6;}
-.ucx .aurow{display:block;font-size:13px;line-height:1.62;color:var(--tx-soft);text-decoration:none;
-    padding:5px 0 5px 12px;border-left:2px solid transparent;}
-.ucx .aurow:hover{border-left-color:var(--ok);color:var(--tx);background:rgba(168,224,16,.05);}
-.ucx .aurow s{text-decoration:none;font-family:var(--font-mono,"Space Mono",monospace);font-size:8.5px;
-    letter-spacing:.12em;color:#9aa197;margin-left:6px;}
-.ucx .auorph{margin-top:18px;border-top:1px dashed var(--line);padding-top:12px;}
-@media(max-width:860px){
-.ucx .augrid{grid-template-columns:1fr;}
-}
+.ucx .allux-h b{font-family:var(--font-serif-jp,"Noto Serif JP",serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);line-height:1.5;color:var(--tx);}
+.ucx .allux-h em{font-style:normal;font-size:14px;color:var(--muted);}
 .ucx .isub{margin:14px 0 0;padding:0 0 0 14px;border-left:2px solid var(--ok);
     font-family:var(--font-serif-jp,"Noto Serif JP",serif);font-weight:600;
     font-size:16.5px;line-height:1.62;color:var(--tx);word-break:keep-all;}
 .ucx .ilead{margin-top:14px;}
-/* --- 業務から探す: 折りたたみ（実装時追加・2026-08-02） --- */
-.ucx details.augrp, .ucx details.auorph{margin:0;}
-.ucx details.augrp summary, .ucx details.auorph summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;position:relative;padding:13px 44px 13px 16px;background:#fff;border:1px solid var(--line,#e1e3dd);border-radius:9px;box-shadow:0 1px 3px rgba(24,36,26,.04);transition:border-color .15s,background .15s;}
-.ucx details.augrp summary::-webkit-details-marker, .ucx details.auorph summary::-webkit-details-marker{display:none;}
-.ucx details.augrp summary:hover, .ucx details.auorph summary:hover{border-color:var(--ok-ink,#4e7a00);background:rgba(168,224,16,.05);}
-.ucx details.augrp[open] summary, .ucx details.auorph[open] summary{border-color:var(--ok-ink,#4e7a00);}
-.ucx details.augrp summary > b{font-family:var(--font-mono,"Space Mono",monospace);font-size:9.5px;letter-spacing:.18em;color:var(--ok-ink,#4e7a00);font-weight:400;flex:none;}
-.ucx details.augrp summary > i{font-style:normal;font-size:13px;font-weight:700;color:var(--tx,#12140e);line-height:1.6;}
-.ucx details.auorph summary > b{font-style:normal;font-family:var(--font-mono,"Space Mono",monospace);font-size:9.5px;letter-spacing:.18em;color:#8b9188;font-weight:400;}
-.ucx .aucnt{font-style:normal;font-family:var(--font-mono,"Space Mono",monospace);font-size:9.5px;letter-spacing:.14em;color:#9aa197;margin-left:auto;flex:none;}
-.ucx details.augrp summary::after, .ucx details.auorph summary::after{content:"";position:absolute;right:18px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--ok-ink,#4e7a00);border-bottom:2px solid var(--ok-ink,#4e7a00);transform:rotate(45deg);transition:transform .18s;}
-.ucx details.augrp[open] summary::after, .ucx details.auorph[open] summary::after{transform:rotate(225deg);margin-top:-2px;}
-.ucx details summary .aug-ic{flex:none;align-self:center;width:15px;height:15px;color:var(--ok-ink,#4e7a00);}
-.ucx details summary .aug-ic svg{width:100%;height:100%;display:block;}
-.ucx details.auorph summary .aug-ic{color:#9aa197;}
-.ucx .aubody{padding:10px 8px 20px;}
 /* 末尾CTAとサイトフッターの間隔 */
 .ucx{padding-bottom:60px;}
 /* --- 業界カード: 業界名を主役に（2026-08-02 ユーザー指示） --- */
 .ucx .ux-n{font-family:var(--font-serif-jp,serif);font-size:17px;font-weight:600;letter-spacing:.03em;color:var(--tx,#12140e);margin-bottom:2px;line-height:1.5;}
 .ucx .ux-sol{font-family:var(--font-mono,"Space Mono",monospace);font-size:10px;font-weight:400;letter-spacing:.14em;color:var(--ok-ink,#4e7a00);margin-bottom:8px;}
-/* --- 業務から探す: スレートヘッダーカード化＋行の中黒（2026-08-03） --- */
-.ucx details.augrp summary{flex-direction:column;align-items:stretch;gap:10px;
-    background:linear-gradient(172deg,#3c443d,#333b34 55%,#2e362f);
-    border:1px solid #2e362f;border-radius:12px;padding:22px 24px 18px;
-    box-shadow:0 12px 28px rgba(24,36,26,.12);overflow:hidden;}
-.ucx details.augrp summary::before{content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(120% 95% at 100% 0%,rgba(168,224,16,.17),transparent 55%);}
-.ucx details.augrp summary > b{position:absolute;top:10px;right:20px;margin:0;
-    font-size:58px;line-height:1;letter-spacing:0;color:rgba(168,224,16,.15);font-weight:400;}
-.ucx details.augrp summary .aug-ic{width:26px;height:26px;color:var(--ok,#a8e010);
-    align-self:flex-start;position:relative;}
-.ucx details.augrp summary > i{font-family:var(--font-serif-jp,"Noto Serif JP",serif);
-    font-size:16.5px;font-weight:600;color:#f4f6f1;line-height:1.55;padding-right:72px;
-    position:relative;word-break:keep-all;overflow-wrap:anywhere;}
-.ucx details.augrp summary .aucnt{margin-left:0;color:rgba(244,246,241,.55);position:relative;}
-.ucx details.augrp summary::after{border-right-color:var(--ok,#a8e010);
-    border-bottom-color:var(--ok,#a8e010);top:auto;bottom:22px;margin-top:0;}
-.ucx details.augrp[open] summary::after{bottom:16px;margin-top:0;}
-.ucx details.augrp summary:hover{border-color:rgba(168,224,16,.45);
-    background:linear-gradient(172deg,#414a42,#38403a 55%,#333b34);}
-.ucx details.augrp[open] summary{border-color:rgba(168,224,16,.45);border-radius:12px 12px 0 0;}
-.ucx details.augrp .aubody{border:1px solid var(--line,#e1e3dd);border-top:none;
-    border-radius:0 0 12px 12px;background:#fff;padding:14px 18px 18px;}
-.ucx .augrid{gap:22px 26px;}
-.ucx .aubody .aurow::before{content:"・";color:#9aa197;margin-right:4px;}
-
 /* ── モバイル (#782) ──────────────────────────────────────────────
    industry-v1.css と同じ2点。`.whywrap2` の 460px 固定列が狭幅で
    はみ出し、`word-break:keep-all` が和文の改行機会を潰して見出しが
@@ -1486,4 +1430,12 @@
 .ucx .nb{white-space:normal !important;}
 }
 
-.ucx details.augrp summary > i{word-break:auto-phrase;}
+/* --- 業務から探す: 見出しと業務名だけの一覧 --- */
+.ucx .tasklist-uc{display:grid;grid-template-columns:1fr 1fr;gap:44px 48px;margin-top:30px;}
+.ucx .tasklist-uc > div{min-width:0;scroll-margin-top:100px;}
+.ucx .tasklist-uc h3{margin:0;padding-bottom:12px;border-bottom:2px solid var(--tx,#12140e);font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:18px;font-weight:700;line-height:1.6;color:var(--tx,#12140e);word-break:auto-phrase !important;}
+.ucx .tasklist-uc ul{list-style:none;margin:0;padding:0;}
+.ucx .tasklist-uc a{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line,#e1e3dd);font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:16px;line-height:1.6;color:var(--tx,#12140e);text-decoration:none;}
+.ucx .tasklist-uc a:hover span{text-decoration:underline;text-underline-offset:4px;}
+.ucx .tasklist-uc i{font-style:normal;color:var(--ok-ink,#4e7a00);}
+@media(max-width:860px){.ucx .tasklist-uc{grid-template-columns:1fr;gap:34px;}}
