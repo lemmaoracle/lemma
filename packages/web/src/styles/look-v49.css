@@ -413,6 +413,7 @@
 .uc48 .prb .prbb span{font-size:12px;line-height:1;color:rgba(255,255,255,.86)}
 .uc48 .prb .prbb i{font-style:normal;font-size:12px;line-height:1}
 .uc48 .prb .prbn{margin:10px 0 0;font-size:12px;line-height:1.7;color:#5c6156}
+<<<<<<< HEAD
 /* Cyber の大きなバナー（Lemma の中のパッケージ・本人 2026-12-17「Lemma 内なので大きなバナーに」）。
    見た目は Cyber のページの最初の画面と同じ：墨の地に、銀のカード。 */
 .uc48 .cyb{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:72px;padding:44px 48px;min-height:300px;box-sizing:border-box;border-radius:12px;background:#12140e;color:#f4f7ef;text-decoration:none;overflow:hidden;isolation:isolate}
@@ -440,4 +441,6 @@
 /* バナーのすぐ下の「よくある質問」は、線を引かず、間を詰める（本人 2026-12-17） */
 .uc48 .apis:has(.cyb)+.fq3{border-top:0 !important;padding-top:0 !important}
 @media(prefers-reduced-motion:reduce){.uc48 .cyb .cybc i{transition:none}}
+=======
+>>>>>>> origin/main
 .uc48 .askb .askl{display:block;margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.6;color:#12140e}
