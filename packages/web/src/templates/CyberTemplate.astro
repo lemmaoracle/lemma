@@ -1,7 +1,9 @@
 ---
 /**
  * 2026-12-09 復活：Aggre の 10/22 版（feat/proof-gate-lp-v2 の db01d773）をそのまま戻し、
- * 実態と合わない文（早期アクセス）だけ直した。公開の判断まで noindex。
+ * 実態と合わない文（早期アクセス）だけ直した。
+ * 2026-12-17 公開（Aggre・本人 OK）。Cyber は Lemma のパッケージブランド（製品の1つではない）。
+ * 振込先口座の例は、画面から使う CLUBS の Proof Gate と重なるので、組み込む例に替えた。
  *
  * Keep the original centered, visual-first composition. Diagrams and tables
  * carry the explanation in plain language; technical detail is optional. The card is illustrative,
@@ -18,7 +20,7 @@ import CyberHeroCard from "../components/CyberHeroCard.astro";
 import CyberApproach from "../components/CyberApproach.astro";
 import CyberComparison from "../components/CyberComparison.astro";
 import CyberWorkflowVisual from "../components/CyberWorkflowVisual.astro";
-import { DISCOVERY_CALL_URL } from "../config/cta";
+import { getConsultUrl } from "../config/useCaseConsult";
 import { localePath } from "../lib/urls";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-mono/latin-400.css";
@@ -30,6 +32,7 @@ export interface CyberTemplateProps {
 }
 const { locale, t, base } = Astro.props as CyberTemplateProps;
 const isJa = locale === "ja";
+const consultUrl = getConsultUrl("defense", "Cyber", locale);
 const L = (path: string) => localePath(base, path);
 const C = isJa
   ? {
@@ -37,6 +40,7 @@ const C = isJa
       description:
         "なりすましや依頼内容の改ざんによる不正な操作を、実行の直前で止める。顧客データの取得や送金の前に、依頼元・対象・条件を照合する Cyber の考え方と、公開実験の結果を紹介します。",
       signature: "情報の真正性を証明する基盤",
+      package: "Lemma の証明を、不正な操作を止めるためにまとめたパッケージ",
       headline: ["なりすましも、改ざんも。", "不正な操作を止める。"],
       intro:
         "顧客データの取得や送金に、依頼元・対象・条件の確認を組み込む。条件に合わない操作を、実行の直前で止めます。",
@@ -99,7 +103,7 @@ const C = isJa
       source: "実験の条件・結果を見る",
       workflowsTitle: "ワークフローに組み込む",
       workflowsIntro:
-        "担当者が確認して進める方法と、実行前にシステムが確認する方法。業務に合わせた3つの取り入れ方です。",
+        "業務のシステムに組み込み、実行の直前に確認します。業務に合わせた3つの取り入れ方です。",
       workflowsNote:
         "業務に取り入れる場合の設計例です。実際の手順や確認項目は、導入時に相談して決めます。",
       beforeLabel: "改善前（例）",
@@ -111,8 +115,8 @@ const C = isJa
         {
           key: "bank-change",
           label: "振込先口座変更",
-          mode: "システム改修なし",
-          title: "会計システムを変えずに口座変更を確認",
+          mode: "システムに組み込み",
+          title: "口座の更新前に、承認した内容と照合",
           description: "取引先からの口座変更依頼を受け、経理が確認して更新する業務です。",
           before: [
             { actor: "取引先", title: "変更を依頼", detail: "メール・添付ファイル", kind: "step" },
@@ -133,30 +137,30 @@ const C = isJa
           after: [
             {
               actor: "取引先の登録担当者",
-              title: "Cyber カードを発行",
-              detail: "変更依頼に QR を添付",
+              title: "証明を付けて変更を依頼",
+              detail: "依頼元・変更後の口座・期限",
               kind: "step",
             },
             {
-              actor: "経理担当者",
-              title: "検証ページでカードを検証",
-              detail: "依頼内容と確認結果を照合",
+              actor: "Cyber が自動で確認",
+              title: "更新前に承認内容と照合",
+              detail: "依頼元・振込先・承認・期限",
               kind: "check",
             },
             {
-              actor: "経理・承認者",
-              title: "承認して口座を更新",
-              detail: "今の会計システムに手動入力",
+              actor: "会計システム",
+              title: "口座を更新",
+              detail: "確認できた依頼だけ実行",
               kind: "step",
             },
           ],
-          stop: "",
+          stop: "内容が違う・期限切れ → 更新しない",
           savings: [
-            { task: "本人・口座の個別照合", change: "ひとつの確認票に集約" },
+            { task: "本人・口座の個別照合", change: "更新前に自動で確認" },
             { task: "確認の経緯を集め直す", change: "依頼と承認を一か所で確認" },
           ],
           boundary:
-            "口座の更新と最終確認は担当者が行います。確認を通さない直接変更を、システムが自動で止める方法ではありません。",
+            "会計システムの口座更新の前に、確認を組み込む想定です。口座を変更できる別の経路も、同じ条件で守ります。",
         },
         {
           key: "customer-export",
@@ -300,6 +304,7 @@ const C = isJa
       description:
         "Stop unauthorized actions caused by impersonation or altered requests at the execution gate. See how Cyber checks the requester, target and conditions before protected data access or transfers.",
       signature: "The foundation for proving information is authentic",
+      package: "A package of Lemma proofs, put together to stop unauthorized actions",
       headline: ["Impersonation. Tampering.", "Stop unauthorized actions."],
       intro:
         "Add requester, target and condition checks to customer data access and transfers. Stop actions that do not match before they execute.",
@@ -364,7 +369,7 @@ const C = isJa
       source: "See test conditions and results",
       workflowsTitle: "Workflow integration",
       workflowsIntro:
-        "Checks a person reviews before acting, or checks the system runs before execution. Three ways to fit Cyber into your workflow.",
+        "Built into your business systems, Cyber checks each request right before it runs. Three ways to fit it into your workflow.",
       workflowsNote:
         "These are illustrative workflow designs. The actual steps and conditions are agreed during integration planning.",
       beforeLabel: "Before (example)",
@@ -376,8 +381,8 @@ const C = isJa
         {
           key: "bank-change",
           label: "Bank account changes",
-          mode: "No system changes",
-          title: "Check account changes without modifying the system",
+          mode: "Built into the system",
+          title: "Match the approval before the account is updated",
           description:
             "Finance receives a supplier's bank account change request, reviews it and updates the record.",
           before: [
@@ -409,36 +414,30 @@ const C = isJa
           after: [
             {
               actor: "Registered supplier contact",
-              title: "Issue a Cyber card",
-              detail: "Attach its QR to the change request",
+              title: "Request a change with a proof",
+              detail: "Requester, new account and expiry",
               kind: "step",
             },
             {
-              actor: "Finance staff",
-              title: "Check the card on the verification page",
-              detail: "Compare the request with the result",
+              actor: "Cyber checks automatically",
+              title: "Match the approval before updating",
+              detail: "Requester, account, approval, expiry",
               kind: "check",
             },
             {
-              actor: "Finance and approver",
-              title: "Approve and update",
-              detail: "Enter into the existing system",
+              actor: "Accounting system",
+              title: "Update the account",
+              detail: "Only requests that pass",
               kind: "step",
             },
           ],
-          stop: "",
+          stop: "Mismatch or expired → no update",
           savings: [
-            {
-              task: "Separate person and account checks",
-              change: "Review one confirmation record",
-            },
-            {
-              task: "Gather the review history again",
-              change: "See request and approval together",
-            },
+            { task: "Separate person and account checks", change: "Checked automatically before the update" },
+            { task: "Gather the review history again", change: "See request and approval together" },
           ],
           boundary:
-            "A person still performs the final review and account update. This approach does not automatically block direct changes made without the review.",
+            "This design adds the check before the accounting system updates the account. Any other path that can change the account needs the same check.",
         },
         {
           key: "customer-export",
@@ -609,7 +608,6 @@ const secureAttackCount = 0;
   description={C.description}
   metaType="page"
   pagePath="/cyber/"
-  noindex
 >
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
@@ -620,6 +618,7 @@ const secureAttackCount = 0;
         <div class="cy-hero-copy">
           <h1 id="cy-title">Cyber</h1>
           <p class="cy-by">by Lemma</p>
+          <p class="cy-package">{C.package}</p>
           <p class="cy-claim">{C.headline.map((line) => <span>{line}</span>)}</p>
           <p class="cy-intro">{C.intro}</p>
           <div class="cy-actions">
@@ -628,7 +627,7 @@ const secureAttackCount = 0;
             >
             <a
               class="cy-btn cy-ghost"
-              href={DISCOVERY_CALL_URL[locale]}
+              href={consultUrl}
               target="_blank"
               rel="noopener">{C.call} <span aria-hidden="true">↗</span></a
             >
@@ -941,7 +940,7 @@ const secureAttackCount = 0;
         <div class="cy-actions">
           <a
             class="cy-btn cy-primary"
-            href={DISCOVERY_CALL_URL[locale]}
+            href={consultUrl}
             target="_blank"
             rel="noopener">{C.call} <span aria-hidden="true">↗</span></a
           >
@@ -1238,6 +1237,13 @@ const secureAttackCount = 0;
     font: 500 15px/1 "Space Grotesk", sans-serif;
     letter-spacing: 0.02em;
     color: #b9c3d3;
+  }
+  .cy-package {
+    margin: 14px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.7;
+    color: #e6e9e0;
   }
   .cy-signature {
     margin: -6px 0 22px;

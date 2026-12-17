@@ -11,7 +11,7 @@ import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
-import { DISCOVERY_CALL_URL } from "../config/cta";
+import { getConsultUrl } from "../config/useCaseConsult";
 import { localePath } from "../lib/urls";
 
 export interface CyberVerifyTemplateProps {
@@ -24,7 +24,7 @@ const { locale, t, base } = Astro.props as CyberVerifyTemplateProps;
 const isJa = locale === "ja";
 const L = (path: string) => localePath(base, path);
 
-const discoveryHref = DISCOVERY_CALL_URL[locale];
+const discoveryHref = getConsultUrl("defense", "Cyber", locale);
 const backHref = L("/cyber/");
 
 const C = isJa
