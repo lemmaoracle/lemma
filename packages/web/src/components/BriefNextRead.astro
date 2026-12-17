@@ -21,15 +21,18 @@
  */
 import { FACET_ICON_ATTRS, FACET_ICON_VIEWBOX } from "../config/briefFacets";
 import type { BriefFacetTiles } from "../lib/briefNextRead";
+import type { BriefUseCase } from "../config/briefUseCase";
 
 export interface BriefNextReadProps {
   locale: "ja" | "en";
   briefId: string;
   tiles: BriefFacetTiles;
   variant: "block" | "inline" | "rail";
+  /** 手口に当たるユースケースのページ（block だけ・config/briefUseCase.ts・2026-12-17）。 */
+  useCase?: BriefUseCase | null;
 }
 
-const { locale, briefId, tiles, variant } = Astro.props as BriefNextReadProps;
+const { locale, briefId, tiles, variant, useCase = null } = Astro.props as BriefNextReadProps;
 const { hero, controls, methods } = tiles;
 const isJa = locale === "ja";
 
@@ -42,6 +45,8 @@ const L = isJa
         ? `この事例で抜けていた対策ごとに見る（「${hero.label}」${hero.count} 件のうち）`
         : "この事例で抜けていた対策ごとに見る",
       methodsH: "ほかの手口から探す",
+      useCaseH: "この手口への備え",
+      useCaseCta: "詳しく見る",
       count: (n: number) => `${n} 件`,
       part: (n: number, of: number) => `${of} 件中 ${n} 件`,
       railHead: "似た事例を一覧で読む",
@@ -58,6 +63,8 @@ const L = isJa
         ? `By the countermeasure missing here (of the ${hero.count} "${hero.label}" cases)`
         : "By the countermeasure missing here",
       methodsH: "Browse by another method",
+      useCaseH: "Defending against this method",
+      useCaseCta: "Learn more",
       count: (n: number) => `${n}`,
       part: (n: number, of: number) => `${n} of ${of}`,
       railHead: "Browse similar cases",
@@ -68,7 +75,12 @@ const L = isJa
     };
 
 const show =
-  variant === "inline" ? hero !== null : hero !== null || controls.length > 0 || methods.length > 0;
+  variant === "inline"
+    ? hero !== null
+    : hero !== null ||
+      controls.length > 0 ||
+      methods.length > 0 ||
+      (variant === "block" && useCase !== null);
 const ev = (place: string, key: string, slug: string) => ({
   "data-nr-ev": "brief_facet_click",
   "data-place": place,
@@ -126,6 +138,19 @@ const ev = (place: string, key: string, slug: string) => ({
               </a>
             </li>
           ))}
+        </ul>
+      </div>
+    )}
+    {useCase && (
+      <div class="nr-sub nr-sub--uc">
+        <p class="nr-sh">{L.useCaseH}</p>
+        <ul>
+          <li>
+            <a href={useCase.href} {...ev("block", "usecase", useCase.slug)}>
+              <span class="nr-li-t">{useCase.label}</span>
+              <span class="nr-li-n">{L.useCaseCta}<span aria-hidden="true"> →</span></span>
+            </a>
+          </li>
         </ul>
       </div>
     )}
