@@ -166,7 +166,7 @@ const COMPANY: Item[] = isJa
 
 /* ── 日本語のメニュー（2026-12-03・トップ v48 に合わせた作り直し）─────────────
  * 新しい情報から組む：ユースケース（6つ）→ 製品 → 導入事例 → リソース。
- * 前のメニューにあったもの（Critical Brief・業界別・料金・用語集・FAQ）は消さずに、
+ * 前のメニューにあったもの（Critical Brief・料金・用語集・FAQ）は消さずに、
  * リソースの2列目「これまでのコンテンツ」へ下げた。英語は前の並びのまま。 */
 const UC48_JA: Item[] = [
   { icon: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.3v6c0 4.5 3 8.6 7.5 10.2 4.500-1.6 7.5-5.700 7.5-10.200v-6L12 2.500z"/><path d="m8.700 12 2.300 2.300 4.300-4.600"/></svg>`, label: "なりすまし対策", sub: "本物そっくりの依頼を、実行の直前で止める", href: "/ja/solutions/impersonation/" },
@@ -188,12 +188,12 @@ const READS48_JA: Item[] = [
   { icon: ICONS.verify, label: "検証センター", sub: "検証・登録の実数", href: "/ja/verify/" },
   { icon: ICONS.docs, label: "ドキュメント", sub: "API と仕様書", href: "/ja/docs/" },
   { icon: ICONS.blog, label: "ブログ", sub: "考え方と実装の記録", href: "/ja/blog/" },
+  { icon: ICONS.mfg, label: "業界・業務から探す", sub: "9つの業界と、業務の例", href: "/ja/solutions/use-cases/" },
   { icon: ICONS.corp, label: "運営会社", sub: "FRAME00, Inc.", href: "https://corp.frame00.com/", ext: true },
   { icon: ICONS.contact, label: "お問い合わせ", sub: "導入のご相談", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B", ext: true },
 ];
 const OLDER48_JA: Item[] = [
   { icon: ICONS.brief, label: "Critical Brief", sub: "事案の分析", href: "/ja/critical/briefs/" },
-  { icon: ICONS.mfg, label: "業界別のページ", sub: "9つの業界", href: "/ja/solutions/use-cases/" },
   { icon: ICONS.news, label: "料金", sub: "プランと単価", href: "/ja/pricing/" },
   { icon: ICONS.gloss, label: "用語集", sub: "言葉の定義", href: "/ja/glossary/" },
   { icon: ICONS.faq, label: "FAQ", sub: "よくある質問", href: "/ja/faq/" },
@@ -228,8 +228,8 @@ const EN48: Record<string, string> = {
   "お問い合わせ": "Contact",
   "導入のご相談": "Talk to us about getting started",
   "事案の分析": "Incident analysis",
-  "業界別のページ": "By industry",
-  "9つの業界": "Nine industries",
+  "業界・業務から探す": "By industry or task",
+  "9つの業界と、業務の例": "Nine industries, with examples by task",
   "料金": "Pricing",
   "プランと単価": "Plans and unit prices",
   "用語集": "Glossary",
