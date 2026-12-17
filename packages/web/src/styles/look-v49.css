@@ -421,7 +421,7 @@
 .uc48 .cyb .cybc i{position:absolute;right:-20px;top:-74px;width:600px;aspect-ratio:1.586;border-radius:22px;border:1px solid #f8fafc;background:repeating-linear-gradient(115deg,#2335490a 0 1px,transparent 1px 4px),linear-gradient(142deg,#f8fafc,#b5bdc9 38%,#edf1f5 64%,#a0acb9);transform:rotateZ(-14deg) rotateX(62deg) rotateY(-6deg);transition:transform .8s ease;font-style:normal}
 .uc48 .cyb:hover .cybc i,.uc48 .cyb:focus-visible .cybc i{transform:rotateZ(-11deg) rotateX(57deg) rotateY(-3deg)}
 .uc48 .cyb .cybc em{position:absolute;top:30px;left:34px;font:400 14px/1 "Space Mono",monospace;letter-spacing:.12em;color:#5e6a77}
-.uc48 .cyb .cybc u{position:absolute;right:36px;bottom:28px;font:500 72px/1 "Space Grotesk",sans-serif;letter-spacing:-.06em;text-decoration:none;color:#556371}
+.uc48 .cyb .cybc u{position:absolute;right:120px;bottom:40px;font:500 64px/1 "Space Grotesk",sans-serif;letter-spacing:-.06em;text-decoration:none;color:#556371}
 .uc48 .cyb .cybt{display:block;min-width:0}
 .uc48 .cyb .cybt small{display:block;font-size:14px;font-weight:700;line-height:1.7;color:#c9d2bd}
 .uc48 .cyb .cybt b{display:block;margin:6px 0 18px;font:500 72px/1.05 "Space Grotesk",sans-serif;letter-spacing:-.05em;color:#f4f7ef}
@@ -430,9 +430,10 @@
 .uc48 .cyb .cybt span{display:block;margin-top:6px;font-size:14px;line-height:1.7;color:#c9d2bd}
 .uc48 .cyb .cybg{flex:none;padding:13px 22px;border-radius:4px;background:#f4f7ef;color:#12140e;font-size:14.5px;font-weight:700;line-height:1.5}
 @media(max-width:760px){
-  .uc48 .cyb{flex-direction:column;align-items:stretch;gap:24px;margin-top:48px;padding:150px 22px 24px}
-  .uc48 .cyb .cybc i{width:400px;right:-70px;top:-62px}
-  .uc48 .cyb .cybc:after{background:linear-gradient(0deg,#12140e 52%,rgba(18,20,14,.4) 70%,transparent)}
+  .uc48 .cyb{flex-direction:column;align-items:stretch;gap:24px;margin-top:48px;padding:178px 22px 24px}
+  .uc48 .cyb .cybc i{width:380px;right:-60px;top:-66px}
+  .uc48 .cyb .cybc u{right:96px;bottom:26px;font-size:44px}
+  .uc48 .cyb .cybc:after{background:linear-gradient(0deg,#12140e calc(100% - 172px),rgba(18,20,14,.35) calc(100% - 110px),transparent)}
   .uc48 .cyb .cybt b{font-size:56px}.uc48 .cyb .cybt strong{font-size:16.5px}
   .uc48 .cyb .cybg{text-align:center}
 }
