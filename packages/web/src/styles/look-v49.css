@@ -437,5 +437,7 @@
   .uc48 .cyb .cybt b{font-size:56px}.uc48 .cyb .cybt strong{font-size:16.5px}
   .uc48 .cyb .cybg{text-align:center}
 }
+/* バナーのすぐ下の「よくある質問」は、線を引かず、間を詰める（本人 2026-12-17） */
+.uc48 .apis:has(.cyb)+.fq3{border-top:0 !important;padding-top:0 !important}
 @media(prefers-reduced-motion:reduce){.uc48 .cyb .cybc i{transition:none}}
 .uc48 .askb .askl{display:block;margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.6;color:#12140e}
