@@ -18,20 +18,24 @@ const PRODUCT: Readonly<Record<Locale, string>> = {
   en: "Products and services",
 };
 
-type Theme = "records" | "dataless" | "payments";
-const THEME: Readonly<Record<Theme, Readonly<Record<Locale, string>>>> = {
+export type ConsultTheme = "defense" | "records" | "dataless" | "payments";
+const THEME: Readonly<Record<ConsultTheme, Readonly<Record<Locale, string>>>> = {
+  defense: { ja: "情報漏えい・なりすまし対策", en: "Data-leak & impersonation defense" },
   records: { ja: "社内データ・記録の証明", en: "Proof for internal data & records" },
   dataless: { ja: "持たないデータ基盤の設計", en: "Infrastructure that holds no data" },
   payments: { ja: "エージェント決済", en: "Agentic payments" },
 };
 const BY_KIND = { record: "records", data: "records", check: "dataless", authority: "payments" } as const;
 
-export function getUseCaseConsultUrl(slug: string, title: string, locale: Locale): string {
-  const theme = BY_KIND[getUseCaseKind(slug)];
+export function getConsultUrl(theme: ConsultTheme, title: string, locale: Locale): string {
   const q = new URLSearchParams({
     topic: `${locale === "ja" ? "Lemma：" : "Lemma: "}${title}`,
     kind: PRODUCT[locale],
     theme: THEME[theme][locale],
   });
   return `${FORM[locale]}?${q}`;
+}
+
+export function getUseCaseConsultUrl(slug: string, title: string, locale: Locale): string {
+  return getConsultUrl(BY_KIND[getUseCaseKind(slug)], title, locale);
 }

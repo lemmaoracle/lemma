@@ -10,7 +10,6 @@ import publicSectorJa from "./industry-v1/public-sector.ja.html?raw";
 import financeJa from "./industry-v1/finance.ja.html?raw";
 import healthcareJa from "./industry-v1/healthcare.ja.html?raw";
 import supplyChainJa from "./industry-v1/supply-chain.ja.html?raw";
-import mediaJa from "./industry-v1/media.ja.html?raw";
 import retailJa from "./industry-v1/retail.ja.html?raw";
 import aiJa from "./industry-v1/ai.ja.html?raw";
 import developersJa from "./industry-v1/developers.ja.html?raw";
@@ -19,7 +18,6 @@ import manufacturingEn from "./industry-v1/manufacturing.en.html?raw";
 import publicSectorEn from "./industry-v1/public-sector.en.html?raw";
 import healthcareEn from "./industry-v1/healthcare.en.html?raw";
 import supplyChainEn from "./industry-v1/supply-chain.en.html?raw";
-import mediaEn from "./industry-v1/media.en.html?raw";
 import retailEn from "./industry-v1/retail.en.html?raw";
 import aiEn from "./industry-v1/ai.en.html?raw";
 import developersEn from "./industry-v1/developers.en.html?raw";
@@ -108,19 +106,6 @@ export const INDUSTRIES_V1: ReadonlyArray<IndustryEntry> = [
       h1: "Not whether it arrived — whether it's valid, settled on the spot.",
       description: "Instead of collecting licenses and ISO certificates and checking them by eye, take them on presentation and settle it on the spot. Both the wait in supplier review and the checking workload drop sharply.",
       body: supplyChainEn,
-    },
-  },
-  {
-    slug: "media",
-    name: "メディア・コンテンツ",
-    h1: "偽物が出回っても、本物はすぐ分かる。",
-    description: "発信の瞬間に証明を付けると、本物かどうかを読者や取引先が自分で確かめられます。偽物への後手の対応を大きく減らします。",
-    body: mediaJa,
-    en: {
-      name: "Media & content",
-      h1: "Fakes will circulate. The real one can still be proven.",
-      description: "Attach a proof at the moment you publish, and readers and partners can check for themselves which one is genuine — instead of you chasing every fake after the fact.",
-      body: mediaEn,
     },
   },
   {

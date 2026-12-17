@@ -1,0 +1,204 @@
+---
+/**
+ * 業界ページの新しい形。見た目は業務の例（components/usecase/UseCaseV3Body.astro）にそろえる。
+ * 中身は config/industryV2.ts。いまはメディアだけがこの形で、ほかの業界は IndustryDetailV1。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import type { IndustryV2 } from "../config/industryV2";
+import { getConsultUrl } from "../config/useCaseConsult";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import HubSpotDrawer from "../components/HubSpotDrawer.astro";
+import { localePath, useCaseIndexPath } from "../lib/urls";
+
+export interface IndustryDetailV2Props {
+  locale: Locale;
+  t: Translations;
+  base: string;
+  entry: IndustryV2;
+}
+const { locale, t, base, entry } = Astro.props as IndustryDetailV2Props;
+const isJa = locale === "ja";
+const c = entry.copy[locale];
+const ask = getConsultUrl(entry.theme, c.name, locale);
+const C = isJa
+  ? {
+      home: "ホーム", index: "ユースケース", ask: "導入を相談する", verify: "証明を1件、検証してみる",
+      print: "指紋", scenes: "使える場面", now: "いまできること", asks: "ご相談いただけること",
+      shows: "示せること", not: "示さないこと", cases: "見た目では、見分けられなかった例",
+      compare: "来歴ラベル（C2PA）や電子署名との違い →",
+      ctaD: "どの発信から始めるか。いまの出し方の流れに合わせて、ご提案します。", ctaS: "まずは、30分ほどのご相談から。",
+    }
+  : {
+      home: "Home", index: "Use Cases", ask: "Talk to us", verify: "Verify a proof",
+      print: "Fingerprint", scenes: "Where it fits", now: "Available now", asks: "Talk to us about",
+      shows: "What it shows", not: "What it does not show", cases: "When looks were not enough",
+      compare: "Compared with provenance labels (C2PA) and e-signatures →",
+      ctaD: "We suggest where to start, based on how you publish today.", ctaS: "A short email is enough to start.",
+    };
+---
+
+<Layout
+  locale={locale}
+  title={isJa ? `${c.name}のユースケース — ${c.h1} | Lemma` : `${c.name} use cases — ${c.h1} | Lemma`}
+  description={c.lead}
+  metaType="page"
+  pagePath={`/solutions/use-cases/${entry.slug}/`}
+>
+  <Navigation locale={locale} t={t.nav} base={base} />
+  <HubSpotDrawer />
+  <main class="ind2">
+    <div class="w">
+      <nav class="bc" aria-label="breadcrumb">
+        <a href={localePath(base)}>{C.home}</a><span>/</span><a href={useCaseIndexPath(base)}>{C.index}</a><span>/</span><span>{c.name}</span>
+      </nav>
+      <header class="hero">
+        <div>
+          <p class="lb">{c.name}</p>
+          <h1>{c.h1}</h1>
+          <p class="lead">{c.lead}</p>
+          <div class="btns">
+            <a class="btn pri" href={ask} target="_blank" rel="noopener">{C.ask}</a>
+            <a class="btn" href={`${base}/verify/`}>{C.verify}</a>
+          </div>
+        </div>
+        <div class="eye">
+          <div class="ok">
+            <svg width="64" height="64" viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#a8e010" /><path d="M22 37.5l9.5 9.5L51 27" stroke="#12140e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <div><small>{c.eye.ok.t}</small><b>{c.eye.ok.d}</b><span>{C.print} <code>{c.eye.okPrint}</code></span></div>
+          </div>
+          <div class="ng">
+            <svg width="64" height="64" viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="34.5" stroke="#b4bda9" stroke-width="3" /><path d="M26 26l20 20M46 26L26 46" stroke="#b4bda9" stroke-width="6" stroke-linecap="round" /></svg>
+            <div><small>{c.eye.ng.t}</small><b>{c.eye.ng.d}</b><span>{C.print} <code>{c.eye.ngPrint}</code></span></div>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <section class="band deep">
+      <div class="w">
+        <h2>{C.scenes}</h2>
+        <div class="two">
+          <div>
+            <h3>{C.now}</h3>
+            <ul class="ls">{c.now.map((s) => <li><a href={`${base}${s.href}`}><span><b>{s.t}</b>{s.d}</span><i aria-hidden="true">→</i></a></li>)}</ul>
+          </div>
+          <div>
+            <h3>{C.asks}</h3>
+            <ul class="ls">{c.asks.map((s) => <li><a href={getConsultUrl(entry.askTheme, s.topic, locale)} target="_blank" rel="noopener"><span><b>{s.t}</b>{s.d}</span><i aria-hidden="true">→</i></a></li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="w">
+        <h2>{c.stepsHeading}</h2>
+        <ol class="steps">{c.steps.map((s) => <li><b>{s.t}</b><p>{s.d}</p></li>)}</ol>
+        <div class="two lim">
+          <div><h3>{C.shows}</h3><ul class="dots">{c.shows.map((x) => <li>{x}</li>)}</ul></div>
+          <div><h3>{C.not}</h3><ul class="dots">{c.not.map((x) => <li>{x}</li>)}</ul></div>
+        </div>
+        <a class="more" href={`${base}/compare/`}>{C.compare}</a>
+      </div>
+    </section>
+
+    <section class="band deep">
+      <div class="w">
+        <h2>{C.cases}</h2>
+        <ul class="ls one">{c.cases.map((x) => <li><a href={`${base}${x.href}`}><span>{x.t}</span><i aria-hidden="true">→</i></a></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="w">
+        <div>
+          {isJa ? <h2>データを渡さずに、<em>確かめる仕組みへ。</em></h2> : <h2>Check <em>without handing over data.</em></h2>}
+          <p>{C.ctaD}</p>
+        </div>
+        <div class="go">
+          <a href={ask} target="_blank" rel="noopener"><span>{C.ask}</span><i aria-hidden="true">→</i></a>
+          <small>{C.ctaS}</small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
+
+<style>
+  .ind2 { --tx: #12140e; --soft: #2f332b; --mute: #5c6156; --line: #e1e3dd; --ok: #a8e010; --head: "Space Grotesk", "Noto Sans JP", sans-serif; margin: 0; padding: 0; background: #fff; color: var(--soft); font-family: "Noto Sans JP", "Hiragino Sans", sans-serif; font-size: 16px; line-height: 1.9; }
+  .w { max-width: 1096px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  i { font-style: normal; }
+  h1, h2, h3 { margin: 0; color: var(--tx); font-family: var(--head); font-weight: 700; line-height: 1.5; word-break: auto-phrase; }
+  .bc { display: flex; flex-wrap: wrap; gap: 11px; padding-top: 34px; font-size: 14px; color: var(--mute); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 80px; align-items: center; padding: 34px 0 68px; }
+  .hero > *, .eye div > div { min-width: 0; }
+  .lb { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--mute); }
+  h1 { font-size: clamp(28px, 3.1vw, 40px); line-height: 1.4; }
+  .lead { margin: 18px 0 22px; line-height: 2; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { padding: 13px 22px; border: 1px solid #c4c9c0; border-radius: 4px; color: var(--tx); font-size: 15px; font-weight: 500; line-height: 1.8; }
+  .btn:hover { border-color: var(--tx); }
+  .btn.pri { border-color: var(--tx); background: var(--tx); color: #fff; font-weight: 700; }
+  .btn.pri:hover { background: var(--soft); }
+  .eye { border-radius: 10px; overflow: hidden; border: 1px solid var(--tx); }
+  .eye > div { display: flex; align-items: center; gap: 22px; padding: 30px 28px; }
+  .eye svg { flex: none; }
+  .eye .ng { background: var(--tx); color: #b4bda9; }
+  .eye small, .eye b, .eye span { display: block; }
+  .eye small, .eye span { font-size: 14px; line-height: 1.7; }
+  .eye .ok small, .eye .ok span { color: var(--mute); }
+  .eye b { margin: 2px 0 4px; font-size: 21px; line-height: 1.5; color: var(--tx); word-break: auto-phrase; }
+  .eye .ng b { color: #f4f7ef; }
+  .eye code { font-family: "Space Mono", monospace; font-size: 14px; }
+  .band { padding: 64px 0 68px; }
+  .deep { background: #f6f7f3; }
+  h2 { font-size: clamp(24px, 2.5vw, 32px); }
+  h3 { font-size: 18px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 48px; margin-top: 28px; }
+  .two .ls { margin-top: 10px; border-top: 2px solid var(--tx); }
+  .ls.one { margin-top: 18px; }
+  .ls a { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.8; }
+  .ls.one a { font-size: 16px; color: var(--tx); }
+  .ls b { display: block; font-size: 17px; line-height: 1.7; color: var(--tx); }
+  .ls a:hover b, .ls.one a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  .ls i { color: #4e7a00; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 30px; counter-reset: s; }
+  .steps li { counter-increment: s; border-top: 2px solid var(--tx); padding-top: 16px; }
+  .steps b { font-size: 17px; line-height: 1.55; color: var(--tx); }
+  .steps b::before { content: counter(s) ". "; }
+  .steps p { margin: 6px 0 0; font-size: 15px; line-height: 1.85; }
+  .lim { margin-top: 48px; }
+  .dots { margin-top: 8px; font-size: 15px; }
+  .dots li { padding-left: 1.1em; text-indent: -1.1em; line-height: 2; }
+  .dots li::before { content: "・"; }
+  .dots:lang(en) li::before { content: "– "; }
+  .more { display: inline-block; margin-top: 26px; padding-bottom: 2px; border-bottom: 2px solid var(--ok); font-size: 15px; font-weight: 700; line-height: 1.7; color: var(--tx); }
+  .cta { padding: 76px 0 80px; background: var(--ok); color: var(--tx); }
+  .cta .w { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 48px; align-items: center; }
+  .cta h2 { font-size: clamp(27px, 3vw, 38px); }
+  .cta em { font-style: normal; background: linear-gradient(#fff, #fff) no-repeat 0 96% / 100% 0.3em; }
+  .cta em:lang(ja) { display: inline-block; }
+  .cta p { margin: 18px 0 0; }
+  .go a { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 11px 0 28px; border-radius: 6px; background: var(--tx); color: #fff; font-size: 17px; font-weight: 700; }
+  .go i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--ok); color: var(--tx); }
+  .go small { display: block; margin-top: 12px; text-align: center; font-size: 13px; }
+  @media (max-width: 1020px) { .hero { grid-template-columns: 1fr; gap: 36px; } }
+  @media (max-width: 760px) {
+    .w { padding: 0 20px; }
+    .hero { padding-bottom: 48px; }
+    .band { padding: 44px 0 48px; }
+    .two, .steps, .cta .w { grid-template-columns: 1fr; }
+    .steps { gap: 24px; }
+    .cta { padding: 56px 0 60px; }
+    .cta .w { gap: 30px; }
+    .btn { width: 100%; text-align: center; }
+    .eye > div { gap: 16px; padding: 24px 18px; }
+    .eye svg { width: 50px; height: 50px; }
+    .eye b { font-size: 18px; }
+  }
+</style>
