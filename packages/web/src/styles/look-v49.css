@@ -374,21 +374,6 @@
 .top48 .pc.nt small:has(u.pcb),.uc48 .pc.nt small:has(u.pcb){display:flex !important;align-items:baseline;gap:4px}
 .top48 .pc small u.pcb,.uc48 .pc small u.pcb{float:none;margin-left:auto}
 
-/* 外部サイトへのバナーの決まり（DESIGN.md「外部サイトへのバナー」・本人 2026-12-05「目立ちすぎる・上に余白・少し小さく」）。
-   ユースケースのページの .pgxb すべて（Proof Gate・CLUBS・PUBLIC）に効かせる。 */
-.uc48 .pgxb{margin-top:56px !important;max-width:400px;gap:12px;padding:11px 16px 11px 14px;border-radius:12px}
-.uc48 .pgxb+.pgxb{margin-top:8px !important}
-.uc48 .pgxb .pgxi svg{width:30px;height:30px}
-.uc48 .pgxb .pgxt small{font-size:10.5px}
-.uc48 .pgxb .pgxt b{font-size:17px}
-.uc48 .pgxp .pgxt small{margin-bottom:4px}
-.uc48 .pgxp .pgxlogo{height:18px}
-.uc48 .pgxg .pgxpl{font-size:18px !important}
-.uc48 .pgxp .pgxy{width:100px;font-size:10.5px;padding-left:12px}
-.uc48 .pgxb>i{font-size:14px}
-.uc48 .pgn{font-size:11px}
-@media (max-width:640px){.uc48 .pgxg .pgxpl{font-size:16px !important}.uc48 .pgxp .pgxlogo{height:16px}.uc48 .pgxp .pgxy{display:none}.uc48 .pgxb{margin-top:44px !important}.uc48 .pgxb+.pgxb{margin-top:8px !important}}
-
 /* ソリューションのカード：ボタン以外（図・見出し・文）を押しても移る。
    カード全体を覆うのはボタンの :after。上に重なる図より前に出し、
    ボタンの hover/active の transform で覆う範囲がボタンに縮まないよう止める（12/7） */
@@ -414,3 +399,18 @@
   .top48 .try2,.top48 .try2 .dev{grid-template-columns:minmax(0,1fr)}
   .top48 .seal2 li{grid-template-columns:24px minmax(0,1fr) auto}
 }
+/* ほかのサイトの製品への小さなバナー（DESIGN.md「ほかのサイトの製品への案内」・本人 2026-12-17「小さくバナーに」）。
+   製品の色の地に、ロゴと一言だけ。アイコン・大きな角丸・2行の説明は置かない。 */
+.uc48 .prb{margin-top:44px}
+.uc48 .prb .prbh{margin:0 0 10px;font-size:12.5px;font-weight:700;line-height:1.7;color:#12140e}
+.uc48 .prb .prbs{display:flex;flex-wrap:wrap;gap:8px}
+.uc48 .prb .prbb{display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 14px;border-radius:4px;background:#182066;color:#fff;text-decoration:none;white-space:nowrap;transition:background .15s}
+.uc48 .prb .prbb:hover,.uc48 .prb .prbb:focus-visible{background:#101648}
+.uc48 .prb .prg{background:#1d5a4f}.uc48 .prb .prg:hover,.uc48 .prb .prg:focus-visible{background:#154239}
+.uc48 .prb .prbb img{display:block;width:auto;height:14px}
+.uc48 .prb .prbb b{font-family:"Space Grotesk",var(--sans);font-size:15px;font-weight:700;line-height:1}
+.uc48 .prb .prbb em{font-style:normal;font-size:10.5px;font-weight:500}
+.uc48 .prb .prbb span{font-size:12px;line-height:1;color:rgba(255,255,255,.86)}
+.uc48 .prb .prbb i{font-style:normal;font-size:12px;line-height:1}
+.uc48 .prb .prbn{margin:10px 0 0;font-size:12px;line-height:1.7;color:#5c6156}
+.uc48 .askb .askl{display:block;margin:0 0 6px;font-size:15px;font-weight:700;line-height:1.6;color:#12140e}
