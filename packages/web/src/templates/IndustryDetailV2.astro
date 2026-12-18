@@ -1,7 +1,7 @@
 ---
 /**
  * 業界ページの新しい形。見た目は業務の例（components/usecase/UseCaseV3Body.astro）にそろえる。
- * 中身は config/industryV2.ts。いまはメディアだけがこの形で、ほかの業界は IndustryDetailV1。
+ * 中身は config/industryV2.ts。いまはメディアと医療がこの形で、ほかの業界は IndustryDetailV1。
  */
 import type { Locale, Translations } from "../i18n/translations";
 import type { IndustryV2 } from "../config/industryV2";
@@ -100,13 +100,14 @@ const C = isJa
           <div><h3>{C.shows}</h3><ul class="dots">{c.shows.map((x) => <li>{x}</li>)}</ul></div>
           <div><h3>{C.not}</h3><ul class="dots">{c.not.map((x) => <li>{x}</li>)}</ul></div>
         </div>
-        <a class="more" href={`${base}/compare/`}>{C.compare}</a>
+        {c.note && <p class="note">{c.note}</p>}
+        <a class="more" href={`${base}/compare/`}>{c.compare ?? C.compare}</a>
       </div>
     </section>
 
     <section class="band deep">
       <div class="w">
-        <h2>{C.cases}</h2>
+        <h2>{c.casesHeading ?? C.cases}</h2>
         <ul class="ls one">{c.cases.map((x) => <li><a href={`${base}${x.href}`}><span>{x.t}</span><i aria-hidden="true">→</i></a></li>)}</ul>
       </div>
     </section>
@@ -115,7 +116,7 @@ const C = isJa
       <div class="w">
         <div>
           {isJa ? <h2>データを渡さずに、<em>確かめる仕組みへ。</em></h2> : <h2>Check <em>without handing over data.</em></h2>}
-          <p>{C.ctaD}</p>
+          <p>{c.ctaD ?? C.ctaD}</p>
         </div>
         <div class="go">
           <a href={ask} target="_blank" rel="noopener"><span>{C.ask}</span><i aria-hidden="true">→</i></a>
@@ -177,6 +178,7 @@ const C = isJa
   .dots li { padding-left: 1.1em; text-indent: -1.1em; line-height: 2; }
   .dots li::before { content: "・"; }
   .dots:lang(en) li::before { content: "– "; }
+  .note { margin: 28px 0 0; max-width: 760px; font-size: 14px; line-height: 1.9; color: var(--mute); }
   .more { display: inline-block; margin-top: 26px; padding-bottom: 2px; border-bottom: 2px solid var(--ok); font-size: 15px; font-weight: 700; line-height: 1.7; color: var(--tx); }
   .cta { padding: 76px 0 80px; background: var(--ok); color: var(--tx); }
   .cta .w { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 48px; align-items: center; }
