@@ -39,6 +39,8 @@ Here's a summary of the most common workflow for using Lemma SDK:
 
 You need an API key first. Create one in the [Lemma Dashboard](https://dashboard.lemma.workers.dev/signin); the [5-minute quickstart](https://lemma.frame00.com/docs/quickstart/) walks through it.
 
+Not every integration needs every step below. You can register a document only (`digest` → `documents.register`), or record a proof only (`prover.prove` → `proofs.submit`). Encryption (`encrypt`) and normalization (`define` → `prepare`) are added only when you need them. See [Three ways to use it](https://lemma.frame00.com/docs/usage/).
+
 ```typescript
 import {
   create,
@@ -59,8 +61,9 @@ const schemaMeta = await schemas.getById(client, "dev:weather:v1");
 const weatherSchema = await define<WeatherRaw, WeatherNorm>(schemaMeta);
 
 // 3. Encrypt document for a holder
+const rawDoc = { weather: "rain", temperature: 12, city: "Tokyo" };
 const enc = await encrypt(client, {
-  payload: { weather: "rain", temperature: 12, city: "Tokyo" },
+  payload: rawDoc,
   holderKey: "0x1234...", // Holder's secp256k1 compressed public key (hex)
 });
 
@@ -106,6 +109,8 @@ console.log("Proof status:", proofResult.status);
 
 `digest` is the plaintext counterpart of `encrypt`. It derives `docHash` and `cid` from the document bytes exactly as `encrypt` derives them from its ciphertext, with no key, no randomness and no network I/O — the same bytes always yield the same values.
 
+Without `prepare` there are no per-field commitments, so pass a placeholder rooted at `docHash`. `schema` can be omitted.
+
 ```typescript
 import { canonicalSort, digest, documents } from "@lemmaoracle/sdk";
 
@@ -120,8 +125,29 @@ await documents.register(client, {
   cid,
   issuerId: "weather-issuer",
   subjectId: "tokyo-weather",
-  commitments: prep.commitments,
+  commitments: { scheme: "sha256-placeholder", root: docHash },
   revocation: { scheme: "none", root: "0x" + "0".repeat(64) },
+});
+```
+
+### Proofs Only
+
+A proof can be recorded without registering a document: omit `docHash`. On-chain verification (`onchain: true`) still requires a registered `docHash`.
+
+```typescript
+import { prover, proofs } from "@lemmaoracle/sdk";
+
+const zkResult = await prover.prove(client, {
+  circuitId: "temperature-threshold",
+  witness: {
+    /* witness inputs */
+  },
+});
+
+await proofs.submit(client, {
+  circuitId: "temperature-threshold",
+  proof: zkResult.proof,
+  inputs: zkResult.inputs,
 });
 ```
 

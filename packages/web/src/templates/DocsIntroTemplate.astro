@@ -8,6 +8,7 @@
  * - 読むページは「目次｜本文｜このページ」の形（docs-v49.css）。コードは本文の中に置く。
  * - 左の目次に並べるのは、いま実在するページだけ（リンク切れを作らない）。
  *   API リファレンスは /docs/api/（DocsApiTemplate）、組み合わせは /docs/combine/（DocsCombineTemplate）。
+ * - 「しくみ」は3つをつないだ1周。ドキュメントだけ・証明だけの使い方は /docs/usage/（DocsUsageTemplate）に送る。
  * - コードの名前は SDK の実物（@lemmaoracle/sdk の create・documents.register・proofs.submit、
  *   @lemmaoracle/verify の prove・guardrail）。変えたら packages/sdk・packages/verify と合わせる。
  * - 回路は「選ぶもの」として書く（開発者は回路を書かない）。表の回路の ID は、本番の GET /v1/circuits/<id> が
@@ -54,7 +55,10 @@ const C = isJa
       zkGetB: "20歳以上である",
       zkGetS: "と、その証明",
       howH: "しくみ：登録・証明・検証",
-      howP: "どの使い方も、同じ3つの段でできています。下のコードが、その1周です。",
+      howP: "基本の形は、この3つの段です。下のコードが、その1周です。",
+      howMore: "ドキュメントだけ・証明だけでも使えます（",
+      howMoreLink: "3つの使い方",
+      howMoreEnd: "）。",
       howTh: ["すること", "呼び出し", "API キー"],
       steps: [
         { b: "登録", d: "あとで確かめたいものの指紋と印を、先に置く" },
@@ -127,7 +131,10 @@ const C = isJa
       zkGetB: "Is 20 or older",
       zkGetS: "and its proof",
       howH: "How it works: register, prove, verify",
-      howP: "Every use is built from the same three steps. The code below is one full round.",
+      howP: "The basic shape is these three steps. The code below is one full round.",
+      howMore: "You can also use documents only, or proofs only (",
+      howMoreLink: "Three ways to use it",
+      howMoreEnd: ").",
       howTh: ["What it does", "Call", "API key"],
       steps: [
         { b: "Register", d: "Place, in advance, the fingerprint and commitments of what you will want to verify later" },
@@ -262,6 +269,7 @@ const jsonLd = {
             <td><span class="chip d">{C.chipFree}</span></td>
           </tr>
         </table>
+        <p class="dsm">{C.howMore}<a href={`${base}/docs/usage/`}>{C.howMoreLink}</a>{C.howMoreEnd}</p>
 
         <h3 id="code">{C.codeH}</h3>
         <div class="code">
