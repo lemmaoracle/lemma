@@ -170,12 +170,6 @@ const cmpRowsJa = [
     lemma: "URLを開くだけ",
   },
   {
-    label: "検証が無料・何度でも",
-    esig: "t",
-    ts: "t",
-    lemma: "回数の上限なし",
-  },
-  {
     label: "文書以外にも付けられる",
     esig: "x",
     ts: "t",
@@ -192,7 +186,6 @@ const cmpRowsJa = [
 const cmpRowsEn = [
   { label: "No need to hand over the original", esig: "t", ts: "o", lemma: "Contents never sent" },
   { label: "Verified without an account or special software", esig: "t", ts: "t", lemma: "Just open a URL" },
-  { label: "Unlimited free verification", esig: "t", ts: "t", lemma: "No limit" },
   { label: "Works beyond documents", esig: "x", ts: "t", lemma: "Executions, authority, attributes" },
   { label: "Handles records in volume, automatically", esig: "x", ts: "t", lemma: "Issued via API" },
 ] as const;
@@ -443,7 +436,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
                 発行された時点から変わっていないことを、受け取った側が自分で確認できる
               </li>
               <li>文書に限らず、データ・AIの実行・権限・属性にも付く</li>
-              <li>発行は自動化でき、検証は無料・何度でも・キー不要</li>
+              <li>発行は自動化できる</li>
             </ul>
           </div>
         </div>
@@ -977,7 +970,7 @@ const mk = (v: "o" | "t" | "x") => (v === "o" ? "○" : v === "t" ? "△" : "✕
                 The recipient can confirm for themselves that nothing has changed since it was issued
               </li>
               <li>Not only documents: data, AI executions, authority and attributes too</li>
-              <li>Issuance can be automated. Verification is free, unlimited and needs no key</li>
+              <li>Issuance can be automated</li>
             </ul>
           </div>
         </div>
