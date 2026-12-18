@@ -201,7 +201,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
   <Navigation locale={locale} t={t.nav} base={base} />
   <HubSpotDrawer />
 
-  <main class="blog-page">
+  <main class="blog-page" data-locale={locale}>
     <div class="blog-container">
       <div class="blog-breadcrumb">
         <a href={localePath(base)}>{homeLabel}</a>
@@ -445,8 +445,15 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
        （FooterRenewal の #779 メモと同じ理由）。 */
     padding-bottom: 64px;
   }
+  /* 日本語の記事は和文の書体を先にする（ドキュメントと同じ）。英数字が
+     Space Grotesk に替わって字の形がちらつくのを避ける（12/18）。 */
+  .blog-page[data-locale="ja"] {
+    --font-body: "Noto Sans JP", "Hiragino Sans", "Space Grotesk", sans-serif;
+  }
+  /* 本文の幅は 640px（16px で1行約40字）。760px だと約48字で、次の行の頭を
+     探すことになった。ドキュメント（約38字）にそろえる（12/18）。 */
   .blog-container {
-    max-width: calc(760px + 12vw);
+    max-width: calc(640px + 12vw);
     margin: 0 auto;
     padding: 0 6vw;
   }
@@ -597,7 +604,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
   .blog-body {
     padding: 14px 0 0;
     font-size: 16px;
-    line-height: 2.05;
+    line-height: 1.95;
     color: var(--tx-soft);
     font-feature-settings: "palt" 1;
     overflow-wrap: break-word;
@@ -613,7 +620,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
      （v6 の border-top は `hr` と重なって二重に見えたのでやめた）。 */
   .blog-body :global(h2) {
     font-family: var(--font-serif-jp);
-    font-weight: 600;
+    font-weight: 700;
     font-size: clamp(20px, 2.1vw, 24px);
     line-height: 1.6;
     letter-spacing: 0.04em;
@@ -634,7 +641,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
   }
   .blog-body :global(h3) {
     font-family: var(--font-serif-jp);
-    font-weight: 600;
+    font-weight: 700;
     font-size: 18px;
     letter-spacing: 0.04em;
     line-height: 1.6;
@@ -665,7 +672,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
     margin: 30px 0 10px;
   }
   .blog-body :global(p) {
-    margin: 0 0 22px;
+    margin: 0 0 16px;
   }
   .blog-body :global(strong) {
     font-weight: 600;
