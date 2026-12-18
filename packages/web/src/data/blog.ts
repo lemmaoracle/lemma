@@ -17,6 +17,8 @@ import type { Tokens } from "marked";
 import { createHighlighter } from "shiki";
 import { LEMMA_CODE_THEME } from "../lib/codeTheme";
 import { cloneRepoToTemp, readMarkdownFiles, removeTempRepo } from "../lib/postsRepo";
+import { showDrafts } from "../lib/briefDrafts";
+import { blogFactCheckOf } from "../lib/blogFactCheck";
 import { join } from "node:path";
 
 export type BlogLocale = "en" | "ja";
@@ -88,6 +90,15 @@ export interface BlogPost {
   readonly relatedLinks?: ReadonlyArray<RelatedLink>;
   readonly headings: ReadonlyArray<Heading>;
   readonly readingTime: number;
+  /**
+   * 下書き（frontmatter の `draft: true`・2026-12-18 CLUBS の回覧にそろえる）。本番のビルドでは
+   * 読み込みで外れ、prerelease と手元にだけ出る（判定は lib/briefDrafts.ts の showDrafts と同じ）。
+   */
+  readonly draft?: boolean;
+  /** AI の事実確認（frontmatter の `factCheck`・CLUBS の回覧と同じ形・lib/blogFactCheck.ts）。 */
+  readonly factCheck?: { readonly by: string; readonly at: string; readonly rev: string; readonly ref?: string };
+  /** 事実確認の指紋を照らす元（frontmatter の生の題名・要約と、Markdown の本文）。下書きだけ持つ。 */
+  readonly rawForFactCheck?: { readonly title: string; readonly abstract: string; readonly body: string };
 }
 
 /**
@@ -240,6 +251,8 @@ interface PostFrontmatter {
   readonly coverLines?: ReadonlyArray<string>;
   readonly tags?: ReadonlyArray<string>;
   readonly relatedLinks?: ReadonlyArray<RelatedLink>;
+  readonly draft?: boolean;
+  readonly factCheck?: { readonly by?: unknown; readonly at?: unknown; readonly rev?: unknown; readonly ref?: unknown };
 }
 
 /* ── Posts repo fetching (git clone at build time) ────────────── */
@@ -435,6 +448,17 @@ function parsePost(filename: string, raw: string): BlogPost | undefined {
                 fm.relatedLinks && fm.relatedLinks.length > 0 ? fm.relatedLinks : undefined,
               headings: extractHeadings(content),
               readingTime: calculateReadingTime(content, parsed.locale),
+              ...(fm.draft === true
+                ? {
+                    draft: true,
+                    rawForFactCheck: {
+                      title: String(fm.title ?? ""),
+                      abstract: String(fm.abstract ?? ""),
+                      body: content,
+                    },
+                  }
+                : {}),
+              ...(blogFactCheckOf(fm.factCheck) ? { factCheck: blogFactCheckOf(fm.factCheck) } : {}),
             }
           : undefined;
       })()
@@ -477,6 +501,8 @@ const loadPosts = (() => {
           return entries
             .map((e) => parsePost(e.name, e.content))
             .filter((p): p is BlogPost => p !== undefined)
+            /* 下書きは本番に出さない（一覧・記事・RSS・関連・OG のすべてがここを通る）。 */
+            .filter((p) => showDrafts || !p.draft)
             .toSorted(byDateDesc);
         })());
 })();
