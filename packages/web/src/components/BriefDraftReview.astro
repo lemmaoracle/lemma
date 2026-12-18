@@ -22,16 +22,29 @@ export interface BriefDraftReviewProps {
   factCheck?: FactCheck;
   rawTitle?: string;
   body?: string;
+  /**
+   * ブログの下書きで使うとき（2026-12-18 CLUBS の回覧にそろえる）。声は CLUBS の prerelease の
+   * 受け口（/review/lemma-blog）へ・残る先は CLUBS の回覧。事実確認の札は呼ぶ側が作る
+   * （ブログは指紋の式が違う・lib/blogFactCheck.ts）。
+   */
+  blog?: {
+    reviewUrl: string;
+    fc: { text: string; state: "ok" | "stale" | "none" };
+    ref?: string;
+  };
 }
-const { locale, briefId, title, fixed = [], factCheck, rawTitle = "", body = "" } = Astro.props as BriefDraftReviewProps;
-const fc = factCheckLabel(factCheck, rawTitle, body, locale);
+const { locale, briefId, title, fixed = [], factCheck, rawTitle = "", body = "", blog } = Astro.props as BriefDraftReviewProps;
+const fc = blog ? blog.fc : factCheckLabel(factCheck, rawTitle, body, locale);
+const fcRef = blog ? blog.ref : factCheck?.ref;
 const isJa = locale === "ja";
 const last = fixed.length > 0 ? fixed[fixed.length - 1] : undefined;
 const md = (d: Date) => d.toISOString().slice(5, 10).replace("-", "/");
 const T = isJa
   ? {
       head: "この下書き、どうでしたか？",
-      sub: "名前つきで CLUBS の「Critical Brief 作成ルール」に残ります。公開は「問題なし」が付いたものから。",
+      sub: blog
+        ? "名前つきで CLUBS の回覧に残ります。公開は「問題なし」が付いたものから。"
+        : "名前つきで CLUBS の「Critical Brief 作成ルール」に残ります。公開は「問題なし」が付いたものから。",
       fixed: "修正済み",
       fixedSub: "「修正したい」を受けて直しました。読み直して「問題なし」を押し直してください。",
       ok: "問題なし",
@@ -49,7 +62,9 @@ const T = isJa
     }
   : {
       head: "How was this draft?",
-      sub: "Saved with your name to CLUBS (Critical Brief rules). Drafts go live once marked “Looks good”.",
+      sub: blog
+        ? "Saved with your name to the CLUBS review. Drafts go live once marked “Looks good”."
+        : "Saved with your name to CLUBS (Critical Brief rules). Drafts go live once marked “Looks good”.",
       fixed: "Fixed",
       fixedSub: "Revised after a “Needs a fix”. Please re-read and mark “Looks good” again.",
       ok: "Looks good",
@@ -73,14 +88,15 @@ const T = isJa
   data-brief-review
   data-brief={briefId}
   data-title={title}
-  data-url={BRIEF_REVIEW_URL}
-  data-case={BRIEF_REVIEW_CASE}
+  data-url={blog ? blog.reviewUrl : BRIEF_REVIEW_URL}
+  data-case={blog ? "" : BRIEF_REVIEW_CASE}
+  data-kind={blog ? "blog" : "brief"}
   aria-labelledby="bdr-h"
 >
   <p class={`bdr-fc is-${fc.state}`}>
     {fc.text}
-    {factCheck?.ref && (
-      <a class="bdr-fcref" href={factCheck.ref} target="_blank" rel="noopener">{factRefLabel(factCheck.ref, locale)}</a>
+    {fcRef && (
+      <a class="bdr-fcref" href={fcRef} target="_blank" rel="noopener">{factRefLabel(fcRef, locale)}</a>
     )}
   </p>
   <h2 id="bdr-h">{T.head}</h2>
@@ -117,7 +133,7 @@ const T = isJa
     var box = document.querySelector("[data-brief-review]");
     if (!box) return;
     var id = box.dataset.brief;
-    var KEY = "lemma:brief-review:" + id;
+    var KEY = "lemma:" + (box.dataset.kind === "blog" ? "blog" : "brief") + "-review:" + id;
     /* 「修正したい」の 1 行（飛ぶ前は :pending に控え、戻ってきたら :note に移す）。 */
     var NOTE = KEY + ":note";
     var PENDING = NOTE + ":pending";
@@ -128,7 +144,7 @@ const T = isJa
       try { return localStorage.getItem(k); } catch (e) { return null; }
     };
     /* 開いた（一覧の「開いた」に出す・この端末だけ）。 */
-    store("lemma:brief-opened:" + id, "1");
+    store("lemma:" + (box.dataset.kind === "blog" ? "blog" : "brief") + "-opened:" + id, "1");
     var mine = box.querySelector("[data-bdr-mine]");
     var noteEl = box.querySelector("[data-bdr-note]");
     var said = box.querySelector("[data-bdr-said]");
@@ -136,12 +152,12 @@ const T = isJa
     var back = location.origin + location.pathname;
     var href = function (v, note) {
       var q = new URLSearchParams({
-        case: box.dataset.case,
         id: id,
         title: box.dataset.title,
         v: v,
         back: back,
       });
+      if (box.dataset.case) q.set("case", box.dataset.case);
       if (note) q.set("note", note);
       return box.dataset.url + "?" + q.toString();
     };

@@ -28,6 +28,9 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
 import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import BlogCover from "../components/BlogCover.astro";
+import BriefDraftReview from "../components/BriefDraftReview.astro";
+import { BLOG_REVIEW_URL } from "../config/blogReview";
+import { blogFactCheckLabel } from "../lib/blogFactCheck";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
 import { resolveCoverImage } from "../lib/coverPhoto";
 import { caseStudyCardSvg } from "../lib/caseStudyCover";
@@ -221,6 +224,8 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
           <span class="eyebrow-cat">{post.category}</span>
           <span class="eyebrow-date">{post.date}</span>
           <span class="eyebrow-time">{readingTimeLabel}</span>
+          {/* 下書きはプレビューにだけ出る（本番では読み込みで外れる・data/blog.ts）。 */}
+          {post.draft && <span class="blog-draft">{isJa ? "下書き" : "Draft"}</span>}
         </div>
         <h1 class="blog-h1">{post.title}</h1>
         {post.abstract && <p class="blog-abstract">{post.abstract}</p>}
@@ -263,6 +268,20 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
             ))}
           </ul>
         </section>
+      )}
+
+      {/* 下書きの記事だけ：「問題なし／修正したい」（CLUBS の回覧へ・2026-12-18）。Brief と同じ箱。 */}
+      {post.draft && (
+        <BriefDraftReview
+          locale={locale}
+          briefId={post.slug}
+          title={post.title}
+          blog={{
+            reviewUrl: BLOG_REVIEW_URL,
+            fc: blogFactCheckLabel(post.factCheck, post.rawForFactCheck, locale),
+            ref: post.factCheck?.ref,
+          }}
+        />
       )}
 
       {/* 証拠ブロック（§B・バリアントA 計器帯）。面を持たせない・ボタンを
@@ -480,6 +499,16 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
     padding: 4px 9px;
   }
   .eyebrow-date,
+  /* 下書きのラベル（プレビューだけ・Brief の .brief-draft と同じ形） */
+  .blog-draft {
+    padding: 1px 8px;
+    border: 1px dashed #4a90b8;
+    border-radius: 999px;
+    color: #2f6f93;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
   .eyebrow-time {
     font-family: var(--font-mono);
     font-size: 11px;
