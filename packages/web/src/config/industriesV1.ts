@@ -8,7 +8,6 @@ import type { Locale } from "../i18n/translations";
 import manufacturingJa from "./industry-v1/manufacturing.ja.html?raw";
 import publicSectorJa from "./industry-v1/public-sector.ja.html?raw";
 import financeJa from "./industry-v1/finance.ja.html?raw";
-import healthcareJa from "./industry-v1/healthcare.ja.html?raw";
 import supplyChainJa from "./industry-v1/supply-chain.ja.html?raw";
 import retailJa from "./industry-v1/retail.ja.html?raw";
 import aiJa from "./industry-v1/ai.ja.html?raw";
@@ -16,7 +15,6 @@ import developersJa from "./industry-v1/developers.ja.html?raw";
 import financeEn from "./industry-v1/finance.en.html?raw";
 import manufacturingEn from "./industry-v1/manufacturing.en.html?raw";
 import publicSectorEn from "./industry-v1/public-sector.en.html?raw";
-import healthcareEn from "./industry-v1/healthcare.en.html?raw";
 import supplyChainEn from "./industry-v1/supply-chain.en.html?raw";
 import retailEn from "./industry-v1/retail.en.html?raw";
 import aiEn from "./industry-v1/ai.en.html?raw";
@@ -80,19 +78,6 @@ export const INDUSTRIES_V1: ReadonlyArray<IndustryEntry> = [
       h1: "Cut out the round-trip. Cut the review time.",
       description: "Judge a document's authenticity on the spot, without querying the issuer. Lemma attaches a proof to the document so the review never stalls.",
       body: financeEn,
-    },
-  },
-  {
-    slug: "healthcare",
-    name: "医療・ヘルスケア",
-    h1: "資格確認は確かに、配置は速く。",
-    description: "資格・研修・就業適格の記録を、コピーを集めずにその場で確認できます。個人情報を預からない仕組みで、配置前の「確認待ち」を大きく減らします。",
-    body: healthcareJa,
-    en: {
-      name: "Healthcare",
-      h1: "Credential checks stay rigorous. Staffing gets faster.",
-      description: "Confirm licenses, training and fitness-to-work on the spot, without collecting copies. Because you never hold the personal data, most of the waiting before an assignment disappears.",
-      body: healthcareEn,
     },
   },
   {
