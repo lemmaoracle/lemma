@@ -23,3 +23,4 @@
 | verifiable-fx-rates-for-payments.jpg | 2026.08.07 決済レートに、証明を付ける（白い中庭を横切る一人 — スケール抽象。金融系カバーが暗く続いたため明るい方向に差し替え） | Jan Genge | https://unsplash.com/photos/GvnIvq7LPkY | Unsplash License |
 | incident-response-record-proof.jpg | 2026.08.26 クレーム・事故対応記録を、非改ざんで証明する（ホテル/レストランのテーブルセッティング — 顧客対応の現場） | Yanhao Fang | https://unsplash.com/photos/wMaKUAsEcSQ | Unsplash License |
 | j-alert-spoofing-origin-verification-gap.jpg | 2026.09.02 Jアラート報道が示す、「発信元証明」の不在（横に流れた光の帯 — 何かが渡っていくが輪郭は確かめられない、の抽象） | Marcel Strauss | https://unsplash.com/photos/aObZjmUI_yA | Unsplash License |
+| ehr-authenticity-after-sign-off.jpg | 2026.12.18 電子カルテの「真正性」とは何か（白い建築のリブが同じ形で乱れず続く — 確定したときのまま変わらない記録の抽象。医療の現場の写真は専門外に見えるため避けた。原画 2.39:1 を 16:9 に中央で切り出し） | jasebergquist | https://unsplash.com/photos/ng7bjW87VAQ | Unsplash License |
