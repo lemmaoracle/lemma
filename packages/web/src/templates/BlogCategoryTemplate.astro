@@ -36,7 +36,7 @@ const SOL_ORDER: SolutionSlug[] = ["record-proof", "agent-authority", "attribute
 // 左の目次は、記事が1本以上あるソリューションだけ（一覧と同じ）
 const allPosts = await getAllPosts(locale);
 const solHas = new Set(allPosts.filter((p) => !isDocCategory(p.category)).map((p) => solutionOf(p)).filter(Boolean));
-const sols = SOL_ORDER.filter((k) => solHas.has(k));
+const sols = SOL_ORDER.filter((k) => solHas.has(k) || k === "impersonation"); // なりすまし対策は記事が無くても出す（12/19）
 const solLabel = (k: SolutionSlug | null) => (k ? SOLUTION_TEXT[k][isJa ? "ja" : "en"][0] : "");
 // あらましは一覧と同じく最初の1文・長ければ字数で切る
 const EX_MAX = isJa ? 48 : 110;

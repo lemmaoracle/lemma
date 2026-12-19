@@ -110,7 +110,10 @@ for (const p of entries) {
   const so = solOf(p);
   if (so) solCounts[so] = (solCounts[so] ?? 0) + 1;
 }
-const sols = SOL_ORDER.filter((k) => (solCounts[k] ?? 0) > 0);
+// なりすまし対策は記事が無くても出す（本人 12/19「なりすましは一覧にしてほしい」）。無いあいだは「準備中」。
+const SOL_ALWAYS: ReadonlyArray<SolutionSlug> = ["impersonation"];
+const sols = SOL_ORDER.filter((k) => (solCounts[k] ?? 0) > 0 || SOL_ALWAYS.includes(k));
+const soon = isJa ? "準備中" : "Soon";
 const solLabel = (k: SolutionSlug | null) => (k ? SOLUTION_TEXT[k][isJa ? "ja" : "en"][0] : "");
 const solSub = (k: SolutionSlug) => SOLUTION_TEXT[k][isJa ? "ja" : "en"][1];
 const solHref = (k: SolutionSlug) => `${base}/solutions/${k}/`;
@@ -173,7 +176,7 @@ const C = isJa
           </button>
           {sols.map((k) => (
             <button class="bi-pill" data-filter={k} type="button">
-              <b>{solLabel(k)}</b><i>{solCounts[k]}</i>
+              <b>{solLabel(k)}</b><i>{solCounts[k] ?? soon}</i>
             </button>
           ))}
         </nav>
@@ -230,7 +233,7 @@ const C = isJa
                     <b>{solLabel(k)}</b>
                     <small>{solSub(k)}</small>
                   </span>
-                  <i>{solCounts[k]}{isJa ? " 本" : ""}</i>
+                  <i>{solCounts[k] ? `${solCounts[k]}${isJa ? " 本" : ""}` : soon}</i>
                 </button>
               ))}
             </div>
@@ -291,6 +294,7 @@ const C = isJa
           <div class="bi-label">
             <b data-filtered-label></b><span data-filtered-count></span>
           </div>
+          <p class="bi-soon" data-soon hidden>{isJa ? "このソリューションの記事は準備中です。くわしくはソリューションのページへ。" : "Articles for this solution are coming soon. See the solution page for details."}</p>
           <div class="bi-grid">
             {entries.map((post) => (
               <a class="bi-card bi-filtered-card" href={blogArticlePath(base, post.slug)} data-category={solOf(post) ?? ""}>
@@ -453,6 +457,10 @@ const C = isJa
         if (label) label.textContent = /^ja/.test(document.documentElement.lang) ? "記事" : "Articles";
         if (count) count.textContent = String(st.count);
       }
+      var soonEl = document.querySelector("[data-soon]");
+      if (soonEl) soonEl.hidden = isAll || st.count > 0;
+      var fGrid = filtered ? filtered.querySelector(".bi-grid") : null;
+      if (fGrid) fGrid.hidden = !isAll && st.count === 0;
     }
 
     function scrollToHead(section) {

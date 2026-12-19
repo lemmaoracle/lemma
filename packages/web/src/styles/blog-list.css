@@ -798,3 +798,14 @@
 .bi-types a.on i {
   color: rgba(255, 255, 255, 0.7);
 }
+
+/* 記事の無いソリューションを選んだとき（なりすまし対策・12/19） */
+.bi-soon {
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hair);
+  font-size: 14px;
+  color: var(--mu);
+}
