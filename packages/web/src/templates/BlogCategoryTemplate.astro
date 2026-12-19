@@ -20,6 +20,7 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
 import "../styles/blog-list.css";
+import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
 import { localePath } from "../lib/urls";
 
@@ -55,60 +56,64 @@ const countLabel = isJa
 
   {/* 一覧（BlogIndexTemplate）と同じ形・同じ CSS（styles/blog-list.css・2026-12-19 新しいデザイン）。 */}
   <main class="bi-page">
-    <div class="bi-container">
-      <nav class="bi-crumb" aria-label="Breadcrumb">
-        <a href={localePath(base)}>{homeLabel}</a>
-        <span>/</span>
-        <a href={blogIndexPath(base)}>{t.blog.title}</a>
-        <span>/</span>
-        <span>{category}</span>
-      </nav>
+    <div class="bi-shell">
+      <aside class="bi-side">
+        <nav class="bi-filter" aria-label={isJa ? "分野" : "Categories"}>
+          <div class="bi-lab">{isJa ? "分野" : "Categories"}</div>
+          <a class="bi-pill" href={blogIndexPath(base)}><b>{t.blog.index.allTag}</b></a>
+          {categories.map((c) => (
+            <a class={c === category ? "bi-pill on" : "bi-pill"} href={blogCategoryPath(base, categorySlug(c))} aria-current={c === category ? "page" : undefined}>
+              <b>{c}</b>
+            </a>
+          ))}
+        </nav>
+        <a class="bi-try" href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_category`} target="_blank" rel="noopener">
+          <b>{isJa ? "エンタープライズ相談" : "Talk to us"}</b>
+          <span>{isJa ? "まずは、30分ほどのご相談から。" : "Start with a 30-minute call."}</span>
+          <i aria-hidden="true">→</i>
+        </a>
+      </aside>
+      <div class="bi-main">
+        <nav class="bi-crumb" aria-label="Breadcrumb">
+          <a href={localePath(base)}>{homeLabel}</a>
+          <span>/</span>
+          <a href={blogIndexPath(base)}>{t.blog.title}</a>
+          <span>/</span>
+          <b>{category}</b>
+        </nav>
+        <section class="bi-hero">
+          <h1 class="bi-h1">{category}</h1>
+          {posts.length > 0 && <p class="bi-lead">{countLabel}</p>}
+        </section>
 
-      <section class="bi-hero">
-        <h1 class="bi-h1">{category}</h1>
-        {posts.length > 0 && <p class="bi-lead">{countLabel}</p>}
-        {categories.length > 1 && (
-          <nav class="bi-filter" aria-label={isJa ? "ほかの分野" : "Other categories"}>
-            <a class="bi-pill" href={blogIndexPath(base)}><b>{t.blog.index.allTag}</b></a>
-            {categories.map((c) => (
-              <a class={c === category ? "bi-pill on" : "bi-pill"} href={blogCategoryPath(base, categorySlug(c))} aria-current={c === category ? "page" : undefined}>
-                <b>{c}</b>
-              </a>
-            ))}
-          </nav>
+        {posts.length === 0 ? (
+          <section class="bi-empty">
+            <p>
+              {isJa
+                ? "この分野の記事は準備中です。"
+                : "Articles in this category are coming soon."}
+            </p>
+          </section>
+        ) : (
+          <section aria-label={category}>
+            <div class="bi-grid">
+              {posts.map((post) => (
+                <a href={blogArticlePath(base, post.slug)} class="bi-card">
+                  <div class="bi-thumb">
+                    <BlogCoverAuto category={post.category} slug={post.slug} coverPhoto={post.coverPhoto} cover={post.cover} tags={post.tags} coverLines={post.coverLines} locale={locale} />
+                  </div>
+                  <div class="bi-meta">
+                    <span class="bi-cat">{post.category}</span>
+                    <time>{post.date}</time>
+                  </div>
+                  <h2 class="bi-card-title">{post.title}</h2>
+                  {post.abstract && <p class="bi-card-ex">{post.abstract}</p>}
+                </a>
+              ))}
+            </div>
+          </section>
         )}
-      </section>
-
-      {posts.length === 0 ? (
-        <section class="bi-empty">
-          <p>
-            {isJa
-              ? "この分野の記事は準備中です。"
-              : "Articles in this category are coming soon."}
-          </p>
-        </section>
-      ) : (
-        <section aria-label={category}>
-          <div class="bi-label"><b>{isJa ? "記事" : "Articles"}</b></div>
-          <div class="bi-grid">
-            {posts.map((post) => (
-              <a href={blogArticlePath(base, post.slug)} class="bi-card">
-                <div class="bi-thumb">
-                  <BlogCoverAuto category={post.category} slug={post.slug} coverPhoto={post.coverPhoto} cover={post.cover} tags={post.tags} coverLines={post.coverLines} locale={locale} />
-                </div>
-                <div class="bi-meta">
-                  <span class="bi-cat">{post.category}</span>
-                  <time>{post.date}</time>
-                </div>
-                <h2 class="bi-card-title">{post.title}</h2>
-                {post.abstract && <p class="bi-card-ex">{post.abstract}</p>}
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <a href={blogIndexPath(base)} class="bi-back">← {t.blog.backToBlog}</a>
+      </div>
     </div>
   </main>
 

@@ -25,6 +25,7 @@ import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
 import "../styles/blog-list.css";
+import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath } from "../lib/urls";
 
 export interface BlogIndexTemplateProps {
@@ -144,33 +145,36 @@ const C = isJa
 >
   <Navigation locale={locale} t={t.nav} base={base} />
 
+  {/* ドキュメントと同じ「左の目次｜本文」の形（2026-12-19）。左は分野の切り替え（押すと下の記事が絞られる）と RSS・相談。 */}
   <main class="bi-page">
-    <div class="bi-container">
+    <div class="bi-shell">
+      <aside class="bi-side">
+        {categories.length > 0 && (
+          <nav class="bi-filter" aria-label={t.blog.index.categoriesLabel}>
+            <div class="bi-lab">{isJa ? "分野" : "Categories"}</div>
+            <button class="bi-pill on" data-filter="all" type="button">
+              <b>{t.blog.index.allTag}</b><i>{entries.length}</i>
+            </button>
+            {categories.map((c) => (
+              <button class="bi-pill" data-filter={c} type="button" title={CATEGORY_DESC[c]?.[locale] ?? ""}>
+                <b>{c}</b><i>{categoryCounts[c]}</i>
+              </button>
+            ))}
+          </nav>
+        )}
+        <a class="bi-rss" href={rssHref}>{C.rss}</a>
+        <a class="bi-try" href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_index`} target="_blank" rel="noopener">
+          <b>{isJa ? "エンタープライズ相談" : "Talk to us"}</b>
+          <span>{isJa ? "まずは、30分ほどのご相談から。" : "Start with a 30-minute call."}</span>
+          <i aria-hidden="true">→</i>
+        </a>
+      </aside>
+      <div class="bi-main">
       <section class="bi-hero">
         {/* 旧 kicker「Blog」は削除 — h1（ブログ/Blog）と同語反復で情報が無い。
             他ページの kicker は情報を足しているので残している。 */}
         <h1 class="bi-h1">{t.blog.title}</h1>
         <p class="bi-lead">{C.lead}</p>
-        <div class="bi-acts">
-          <a href={rssHref}>{C.rss}</a>
-        </div>
-        {/* カテゴリの提示はここ1箇所（説明1行付きのカード型フィルタ）。
-            旧構成では末尾にも説明付きカードがあり二重だったため、丁寧な
-            方の表記を冒頭に統合した。 */}
-        {categories.length > 0 && (
-          <nav class="bi-filter" aria-label={t.blog.index.categoriesLabel}>
-            <button class="bi-pill on" data-filter="all" type="button">
-              <b>{t.blog.index.allTag} <i>{entries.length}</i></b>
-              <span>{C.allDesc}</span>
-            </button>
-            {categories.map((c) => (
-              <button class="bi-pill" data-filter={c} type="button">
-                <b>{c} <i>{categoryCounts[c]}</i></b>
-                <span>{CATEGORY_DESC[c]?.[locale] ?? ""}</span>
-              </button>
-            ))}
-          </nav>
-        )}
       </section>
 
       <div class="bi-view-all">
@@ -275,6 +279,7 @@ const C = isJa
         </div>
         <nav class="bi-pager" data-pager-filtered hidden aria-label="Pagination"></nav>
       </section>
+      </div>
     </div>
   </main>
 
