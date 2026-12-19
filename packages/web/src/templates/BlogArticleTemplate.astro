@@ -37,7 +37,7 @@ import { caseStudyCardSvg } from "../lib/caseStudyCover";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
 import { localePath } from "../lib/urls";
-import { solutionForTags, SOLUTION_TEXT } from "../lib/blogSolution";
+import { solutionOf, SOLUTION_TEXT } from "../lib/blogSolution";
 
 export interface BlogArticleTemplateProps {
   /** 同じ本文が別の正のページにあるとき、その絶対 URL（実装の手引きの6本＝/ja/docs/guides/…）。 */
@@ -116,7 +116,7 @@ const secondH2 = (() => {
   return first === -1 ? -1 : bodyRaw.indexOf("<h2", first + 3);
 })();
 const body = alsoHtml && secondH2 !== -1 ? bodyRaw.slice(0, secondH2) + alsoHtml + bodyRaw.slice(secondH2) : bodyRaw;
-const solutionSlug = solutionForTags(post.tags);
+const solutionSlug = solutionOf(post);
 const solution = solutionSlug ? { slug: solutionSlug, label: SOLUTION_TEXT[solutionSlug][isJa ? "ja" : "en"][0], sub: SOLUTION_TEXT[solutionSlug][isJa ? "ja" : "en"][1] } : null;
 
 /* 写真カバー（§C-2）: coverPhoto が指定され public/ に実在するときだけ。

@@ -10,7 +10,7 @@ import { categorySlug, getAllPosts, isDocCategory } from "../data/blog";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
-import { solutionForTags, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
+import { solutionOf, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
 import "../styles/blog-list.css";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
@@ -35,7 +35,7 @@ const homeLabel = isJa ? "ホーム" : "Home";
 const SOL_ORDER: SolutionSlug[] = ["record-proof", "agent-authority", "attribute-check", "origin-check", "dataless", "impersonation"];
 // 左の目次は、記事が1本以上あるソリューションだけ（一覧と同じ）
 const allPosts = await getAllPosts(locale);
-const solHas = new Set(allPosts.filter((p) => !isDocCategory(p.category)).map((p) => solutionForTags(p.tags)).filter(Boolean));
+const solHas = new Set(allPosts.filter((p) => !isDocCategory(p.category)).map((p) => solutionOf(p)).filter(Boolean));
 const sols = SOL_ORDER.filter((k) => solHas.has(k));
 const solLabel = (k: SolutionSlug | null) => (k ? SOLUTION_TEXT[k][isJa ? "ja" : "en"][0] : "");
 // あらましは一覧と同じく最初の1文・長ければ字数で切る
@@ -105,7 +105,7 @@ const countLabel = isJa
               {posts.map((post) => (
                 <a href={blogArticlePath(base, post.slug)} class="bi-card">
                   <div class="bi-meta">
-                    {solutionForTags(post.tags) ? <span class="bi-cat">{solLabel(solutionForTags(post.tags))}</span> : <span class="bi-cat o">{post.category}</span>}
+                    {solutionOf(post) ? <span class="bi-cat">{solLabel(solutionOf(post))}</span> : <span class="bi-cat o">{post.category}</span>}
                     <time>{post.date}</time>
                   </div>
                   <h2 class="bi-card-title" title={post.title}>{post.title}</h2>

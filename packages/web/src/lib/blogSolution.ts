@@ -28,6 +28,18 @@ export function solutionForTags(tags: ReadonlyArray<string> | undefined): Soluti
   return hit ? hit[0] : null;
 }
 
+const SLUGS: ReadonlyArray<SolutionSlug> = ["impersonation", "dataless", "agent-authority", "attribute-check", "origin-check", "record-proof"];
+
+/**
+ * 記事のソリューション。frontmatter の `solution` があればそれ（"none" は出さない）、無ければタグで決める。
+ * タグだけだと外れる記事がある（例：帳簿の突き合わせが reconciliation でなりすまし対策に入る）ので、外れるものは記事に書く。
+ */
+export function solutionOf(post: { readonly solution?: string; readonly tags?: ReadonlyArray<string> }): SolutionSlug | null {
+  if (post.solution === "none") return null;
+  if (post.solution && (SLUGS as ReadonlyArray<string>).includes(post.solution)) return post.solution as SolutionSlug;
+  return solutionForTags(post.tags);
+}
+
 /** 名前と一言はヘッダーのソリューションの段と同じ。 */
 export const SOLUTION_TEXT: Record<SolutionSlug, { ja: [string, string]; en: [string, string] }> = {
   impersonation: { ja: ["なりすまし対策", "本物そっくりの依頼を、実行の直前で止める"], en: ["Impersonation protection", "Verify the requester before money moves"] },

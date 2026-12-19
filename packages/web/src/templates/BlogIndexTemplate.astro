@@ -21,7 +21,7 @@ import "../styles/blog-list.css";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath } from "../lib/urls";
 import { categorySlug } from "../data/blog";
-import { solutionForTags, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
+import { solutionOf, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
 import { SOLUTION_ICON } from "../lib/blogSolutionArt";
 
 export interface BlogIndexTemplateProps {
@@ -104,7 +104,7 @@ const rssHref = `${base}/rss.xml`;
 // 一覧の主軸は「ソリューション（場面）」（2026-12-19）。記事はタグで6つのどれかに入る（lib/blogSolution.ts・記事の下のカードと同じ振り分け）。
 // 絵は記事ごとの写真を並べず、ソリューションごとに1枚（lib/blogSolutionArt.ts・線のアイコン）。
 const SOL_ORDER: SolutionSlug[] = ["record-proof", "agent-authority", "attribute-check", "origin-check", "dataless", "impersonation"];
-const solOf = (p: BlogPost) => solutionForTags(p.tags);
+const solOf = (p: BlogPost) => solutionOf(p);
 const solCounts: Record<string, number> = {};
 for (const p of entries) {
   const so = solOf(p);
