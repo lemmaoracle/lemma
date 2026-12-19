@@ -23,7 +23,6 @@ import { BLOG_CATEGORIES } from "../data/blog";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
 import { blogArticlePath } from "../lib/urls";
 
@@ -143,7 +142,6 @@ const C = isJa
   pagePath="/blog/"
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   <main class="bi-page">
     <div class="bi-container">

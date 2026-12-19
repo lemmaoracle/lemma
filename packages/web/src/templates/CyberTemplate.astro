@@ -14,7 +14,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import CyberProblem from "../components/CyberProblem.astro";
 import CyberHeroCard from "../components/CyberHeroCard.astro";
 import CyberApproach from "../components/CyberApproach.astro";
@@ -673,7 +672,6 @@ const secureAttackCount = 0;
   pagePath="/cyber/"
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class="cy-page">
     <div class="cy-container">
       <section class="cy-hero" aria-labelledby="cy-title">

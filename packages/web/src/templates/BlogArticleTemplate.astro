@@ -27,7 +27,6 @@ import Layout from "../layouts/Layout.astro";
 import "../styles/docs-v49.css";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import BlogCover from "../components/BlogCover.astro";
 import BriefDraftReview from "../components/BriefDraftReview.astro";
 import { BLOG_REVIEW_URL } from "../config/blogReview";
@@ -63,9 +62,6 @@ export interface BlogArticleTemplateProps {
     title: string;
     slug: string;
   }>;
-  partnerCtaTitle: string;
-  partnerCtaDesc: string;
-  partnerCtaButton: string;
   relatedLabel: string;
   relatedLinksLabel: string;
   readingTimeLabel: string;
@@ -79,9 +75,6 @@ const {
   post,
   navigation,
   related,
-  partnerCtaTitle,
-  partnerCtaDesc,
-  partnerCtaButton,
   relatedLabel,
   relatedLinksLabel,
   readingTimeLabel,
@@ -171,10 +164,6 @@ const blogSchema = {
     : {}),
 };
 
-const builtForHeading = isJa
-  ? "意思決定のために"
-  : "Built for decisions";
-const builtForHeadingItalic = isJa ? "つくられている。" : "that matter.";
 ---
 
 <Layout
@@ -189,7 +178,6 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
   canonicalOverride={canonicalOverride}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   <main class="blog-page docs49" data-locale={locale}>
     <div class="blog-shell">
@@ -345,30 +333,20 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
       {/* CTA は本文のいちばん外側＝フッターの直前（指示書 §2.1 の 9 番）。
           v10 までは タグ → CTA → 前後記事 の順で、記事の続きが CTA の
           あとに来ていた。 */}
+      {/* 記事の下の誘いは、トップの最後の誘いとそろえる（エンタープライズ相談・CLUBS のフォーム・2026-12-19）。
+         パートナープログラムとホワイトペーパー（Tally）はやめた。 */}
       <section class="blog-cta">
-        <div class="cta-eyebrow">{partnerCtaTitle}</div>
         <h2 class="cta-h2">
-          {builtForHeading}<br />
-          <em>{builtForHeadingItalic}</em>
+          {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
         </h2>
-        <p class="cta-text">{partnerCtaDesc}</p>
+        <p class="cta-text">{isJa
+          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
+          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
         <div class="cta-btns">
-          <button
-            type="button"
-            class="btn-cta-main"
-            data-tally-open={isJa ? "xX0VYv" : "7RJXdR"}
-            data-tally-emoji-text=""
-          >
-            {t.ctaSection.finalWpText}
-          </button>
-          <a
-            href={DISCOVERY_CALL_URL[locale]}
-            class="btn-cta-outline"
-            target="_blank"
-            rel="noopener"
-          >
-            {partnerCtaButton}
+          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener">
+            {isJa ? "エンタープライズ相談 →" : "Contact us →"}
           </a>
+          <span class="cta-sm">{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
         </div>
       </section>
     </div>
@@ -814,13 +792,6 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
     position: relative;
     z-index: 2;
   }
-  .cta-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: #9ba296;
-    margin: 0;
-  }
   .cta-h2 {
     font-family: var(--font-serif-jp);
     font-weight: 600;
@@ -847,8 +818,7 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
     gap: 12px;
     flex-wrap: wrap;
   }
-  .btn-cta-main,
-  .btn-cta-outline {
+  .btn-cta-main {
     font-family: var(--font-body);
     font-size: 12.5px;
     font-weight: 600;
@@ -868,14 +838,10 @@ const builtForHeadingItalic = isJa ? "つくられている。" : "that matter."
   .btn-cta-main:hover {
     filter: brightness(1.06);
   }
-  .btn-cta-outline {
-    color: #d8ddd1;
-    border: 1px solid #59645a;
-    background: transparent;
-  }
-  .btn-cta-outline:hover {
-    border-color: #d8ddd1;
-    color: #fff;
+  .cta-btns { align-items: center; }
+  .cta-sm {
+    font-size: 12px;
+    color: #9ba296;
   }
 
   /* ─── NEWSLETTER ─── */

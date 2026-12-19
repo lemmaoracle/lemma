@@ -15,7 +15,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import metaJa from "../config/usecases-v48/meta.ja.json";
 import metaEn from "../config/usecases-v48/meta.en.json";
 import "../styles/usecase-v48.css";
@@ -79,7 +78,6 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class={isJa ? "uc48" : "uc48 en"}>
     <div class="ucback" id="ucback" hidden>
       <div class="wrap"><a href={`${base}/docs/`}>{isJa ? "← ドキュメントに戻る" : "← Back to Docs"}</a></div>

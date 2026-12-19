@@ -123,7 +123,7 @@ export function indexBannerFor(locale: Locale): IndexBanner {
   });
   const href =
     locale === "ja"
-      ? `${DISCOVERY_CALL_URL[locale]}?${params}`
+      ? `${DISCOVERY_CALL_URL[locale]}&${params}`
       : solutionUrl(locale, "brief_index", "brief_index");
   return locale === "ja"
     ? {

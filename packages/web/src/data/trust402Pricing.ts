@@ -162,8 +162,8 @@ export const T402_PRICING: Trust402Pricing = {
       payment: { ja: "請求書払い(銀行振込)", en: "invoice billing (bank transfer)" },
       contact: {
         label: { ja: "相談する →", en: "Talk to us →" },
-        hrefJa: `${DISCOVERY_CALL_URL.ja}?plan=institutional`,
-        hrefEn: `${DISCOVERY_CALL_URL.en}?plan=institutional`,
+        hrefJa: `${DISCOVERY_CALL_URL.ja}&plan=institutional`,
+        hrefEn: `${DISCOVERY_CALL_URL.en}&plan=institutional`,
       },
     },
   ],

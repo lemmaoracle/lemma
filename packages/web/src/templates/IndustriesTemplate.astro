@@ -15,7 +15,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 
 export interface IndustriesTemplateProps {
@@ -131,7 +130,6 @@ const C = isJa
   localesAvailable={["ja", "en"] as ReadonlyArray<Locale>}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   <main class="ind-page">
     <div class="ind-container">

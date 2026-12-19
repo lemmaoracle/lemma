@@ -20,7 +20,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/top-v47.ja.html?raw";
 import bodyEn from "../config/top-v47.en.html?raw";
 import { getCollection } from "astro:content";
@@ -339,12 +338,11 @@ const ogDescription = isJa
   ogImage={`https://lemma.frame00.com/og/home/${locale}.png`}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class="topx" set:html={body} />
   {/* スマホだけの相談のバー（2026-10-25）。ヒーローを過ぎたら出し、下へ読む間は隠す。
       業界の段より下では出したまま、締めの CTA が見えている間は隠す。 */}
   <div class="topbar" id="topbar" aria-hidden="true">
-    <a href={isJa ? "https://tally.so/r/EkBqDX?source=top_bar" : "https://tally.so/r/Pd2Rl5?source=top_bar"} data-top-ev="top_bar_enterprise" tabindex="-1">
+    <a href={isJa ? "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%82%BA%E7%9B%B8%E8%AB%87&source=top_bar" : "https://clubs.place/f/oO3hRWnB-YHCztynTKmKLUFY?topic=Lemma%3A%20Contact&source=top_bar"} data-top-ev="top_bar_enterprise" tabindex="-1">
       {isJa ? "エンタープライズ相談" : "Enterprise consultation"}
     </a>
   </div>

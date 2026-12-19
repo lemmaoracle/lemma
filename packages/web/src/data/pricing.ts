@@ -163,8 +163,8 @@ const WP_URL_PLAN: Localized = {
   en: "https://tally.so/r/7RJXdR",
 };
 const DISCOVERY_URL: Localized = {
-  ja: "https://tally.so/r/EkBqDX",
-  en: "https://tally.so/r/Pd2Rl5",
+  ja: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%82%BA%E7%9B%B8%E8%AB%87",
+  en: "https://clubs.place/f/oO3hRWnB-YHCztynTKmKLUFY?topic=Lemma%3A%20Contact",
 };
 const TRUST402_WAITLIST = "https://tally.so/r/kd0bZR";
 

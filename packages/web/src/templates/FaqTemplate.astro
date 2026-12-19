@@ -31,7 +31,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 
 export interface FaqTemplateProps {
@@ -77,7 +76,6 @@ const faqJsonLd = {
     set:html={JSON.stringify(faqJsonLd)}
   />
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   <main class="fq-page">
     <div class="fq-container">

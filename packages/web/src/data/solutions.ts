@@ -127,7 +127,7 @@ export interface SolutionsContent {
 }
 
 const WP_URL = "https://tally.so/r/xX0VYv";
-const DISCOVERY_URL = "https://tally.so/r/EkBqDX";
+const DISCOVERY_URL = "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%82%BA%E7%9B%B8%E8%AB%87";
 
 export const SOLUTIONS: SolutionsContent = {
   meta: {
