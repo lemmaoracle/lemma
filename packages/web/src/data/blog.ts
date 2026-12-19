@@ -87,6 +87,11 @@ export interface BlogPost {
    */
   readonly coverLines?: ReadonlyArray<string>;
   readonly tags?: ReadonlyArray<string>;
+  /**
+   * この記事のソリューション（frontmatter の `solution`・2026-12-19）。
+   * 6つの slug（lib/blogSolution.ts）か "none"。省略時はタグで決める（solutionOf）。
+   */
+  readonly solution?: string;
   readonly relatedLinks?: ReadonlyArray<RelatedLink>;
   readonly headings: ReadonlyArray<Heading>;
   readonly readingTime: number;
@@ -250,6 +255,7 @@ interface PostFrontmatter {
   readonly coverPhoto?: string;
   readonly coverLines?: ReadonlyArray<string>;
   readonly tags?: ReadonlyArray<string>;
+  readonly solution?: string;
   readonly relatedLinks?: ReadonlyArray<RelatedLink>;
   readonly draft?: boolean;
   readonly factCheck?: { readonly by?: unknown; readonly at?: unknown; readonly rev?: unknown; readonly ref?: unknown };
@@ -444,6 +450,7 @@ function parsePost(filename: string, raw: string): BlogPost | undefined {
               coverPhoto: fm.coverPhoto || undefined,
               coverLines: fm.coverLines && fm.coverLines.length > 0 ? fm.coverLines : undefined,
               tags: fm.tags && fm.tags.length > 0 ? fm.tags : undefined,
+              solution: typeof fm.solution === "string" && fm.solution ? fm.solution : undefined,
               relatedLinks:
                 fm.relatedLinks && fm.relatedLinks.length > 0 ? fm.relatedLinks : undefined,
               headings: extractHeadings(content),
