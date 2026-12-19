@@ -559,14 +559,46 @@
 .bi-sol:hover {
   box-shadow: 0 0 0 1px rgba(18, 20, 14, 0.4);
 }
-.bi-sol img {
+/* 場面の写真：白黒寄りにライムの色味でそろえる（写真ごとの色の差を消す）。左下に白い丸のアイコン */
+.bi-ph {
+  position: relative;
+  display: block;
+}
+.bi-ph img {
   display: block;
   width: 100%;
-  aspect-ratio: 1200 / 630;
-  height: auto;
+  height: 150px;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.02) brightness(1.1);
+}
+.bi-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(168, 224, 16, 0.28), rgba(18, 20, 14, 0.12));
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.bi-ph em {
+  position: absolute;
+  left: 14px;
+  bottom: -22px;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hair), 0 6px 14px -8px rgba(18, 20, 14, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bi-ph em svg {
+  width: 34px;
+  height: 34px;
 }
 .bi-sol-tx {
-  padding: 12px 16px 14px;
+  padding: 32px 16px 14px;
 }
 .bi-sol b {
   display: block;
@@ -582,6 +614,7 @@
   margin-top: 2px;
 }
 .bi-sol i {
+  z-index: 2;
   position: absolute;
   right: 12px;
   bottom: 14px;
@@ -605,11 +638,15 @@
 .bi-solhead[hidden] {
   display: none;
 }
-.bi-solhead img {
-  display: block;
-  width: 100%;
-  height: auto;
+.bi-solhead .bi-ph {
   border-radius: 8px;
+  overflow: hidden;
+}
+.bi-solhead .bi-ph img {
+  height: 170px;
+}
+.bi-solhead .bi-ph em {
+  bottom: 12px;
 }
 .bi-solhead small {
   font-size: 12px;
