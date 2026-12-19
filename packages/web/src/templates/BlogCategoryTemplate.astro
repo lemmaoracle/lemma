@@ -1,24 +1,16 @@
 ---
 /**
- * Lemma blog — category archive page, v24-aligned.
- *
- * Cream page chrome + container 1100px + Sora display + Noto Sans JP
- * body + Space Mono labels + saddle brown accent. Card grid uses the
- * same Brief Index-style brief-card spec as the blog index (mono No /
- * date / Sora title / sub / brown-light primary tag / mono cta / brown
- * top-bar hover).
- *
- * The dark hero (margin-top 64px + black bg + cream text) is replaced
- * with a cream container hero matching the Brief Pillar / Category
- * archives. Sibling category pills are rendered as v24 chips.
+ * Lemma blog — 記事の種類（Industry・Solutions・Technical・Announcements）ごとの一覧（2026-12-19）。
+ * ブログ一覧（BlogIndexTemplate）と同じ形・同じ CSS（styles/blog-list.css）：
+ * 左の目次（ソリューションから読む＝一覧の #slug へ・記事の種類＝いまの種類に印）｜本文は行の一覧。
  */
 import type { Locale, Translations } from "../i18n/translations";
 import type { BlogPost } from "../data/blog";
-import { categorySlug } from "../data/blog";
+import { categorySlug, getAllPosts, isDocCategory } from "../data/blog";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
-import BlogCoverAuto from "../components/BlogCoverAuto.astro";
+import { solutionForTags, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
 import "../styles/blog-list.css";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
@@ -40,6 +32,19 @@ const { locale, t, base, blogPath, category, categories, posts } =
 
 const isJa = locale === "ja";
 const homeLabel = isJa ? "ホーム" : "Home";
+const SOL_ORDER: SolutionSlug[] = ["record-proof", "agent-authority", "attribute-check", "origin-check", "dataless", "impersonation"];
+// 左の目次は、記事が1本以上あるソリューションだけ（一覧と同じ）
+const allPosts = await getAllPosts(locale);
+const solHas = new Set(allPosts.filter((p) => !isDocCategory(p.category)).map((p) => solutionForTags(p.tags)).filter(Boolean));
+const sols = SOL_ORDER.filter((k) => solHas.has(k));
+const solLabel = (k: SolutionSlug | null) => (k ? SOLUTION_TEXT[k][isJa ? "ja" : "en"][0] : "");
+// あらましは一覧と同じく最初の1文・長ければ字数で切る
+const EX_MAX = isJa ? 48 : 110;
+const shortEx = (a?: string) => {
+  if (!a) return "";
+  const first = (isJa ? a.split(/(?<=。)/)[0] : a.split(/(?<=\.)\s/)[0]).trim();
+  return first.length > EX_MAX ? first.slice(0, EX_MAX - 1) + "…" : first;
+};
 const countLabel = isJa
   ? `${posts.length} 件の記事`
   : `${posts.length} ${posts.length === 1 ? "article" : "articles"}`;
@@ -58,13 +63,17 @@ const countLabel = isJa
   <main class="bi-page">
     <div class="bi-shell">
       <aside class="bi-side">
-        <nav class="bi-filter" aria-label={isJa ? "分野" : "Categories"}>
-          <div class="bi-lab">{isJa ? "分野" : "Categories"}</div>
+        <nav class="bi-filter" aria-label={isJa ? "ソリューション" : "Solutions"}>
+          <div class="bi-lab">{isJa ? "ソリューションから読む" : "By solution"}</div>
           <a class="bi-pill" href={blogIndexPath(base)}><b>{t.blog.index.allTag}</b></a>
+          {sols.map((k) => (
+            <a class="bi-pill" href={`${blogIndexPath(base)}#${k}`}><b>{solLabel(k)}</b></a>
+          ))}
+        </nav>
+        <nav class="bi-types" aria-label={isJa ? "記事の種類" : "Article type"}>
+          <div class="bi-lab">{isJa ? "記事の種類" : "Article type"}</div>
           {categories.map((c) => (
-            <a class={c === category ? "bi-pill on" : "bi-pill"} href={blogCategoryPath(base, categorySlug(c))} aria-current={c === category ? "page" : undefined}>
-              <b>{c}</b>
-            </a>
+            <a class={c === category ? "on" : undefined} href={blogCategoryPath(base, categorySlug(c))} aria-current={c === category ? "page" : undefined}>{c}</a>
           ))}
         </nav>
         <a class="bi-try" href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_category`} target="_blank" rel="noopener">
@@ -88,26 +97,19 @@ const countLabel = isJa
 
         {posts.length === 0 ? (
           <section class="bi-empty">
-            <p>
-              {isJa
-                ? "この分野の記事は準備中です。"
-                : "Articles in this category are coming soon."}
-            </p>
+            <p>{isJa ? "この種類の記事は準備中です。" : "Articles in this category are coming soon."}</p>
           </section>
         ) : (
           <section aria-label={category}>
             <div class="bi-grid">
               {posts.map((post) => (
                 <a href={blogArticlePath(base, post.slug)} class="bi-card">
-                  <div class="bi-thumb">
-                    <BlogCoverAuto category={post.category} slug={post.slug} coverPhoto={post.coverPhoto} cover={post.cover} tags={post.tags} coverLines={post.coverLines} locale={locale} />
-                  </div>
                   <div class="bi-meta">
-                    <span class="bi-cat">{post.category}</span>
+                    {solutionForTags(post.tags) ? <span class="bi-cat">{solLabel(solutionForTags(post.tags))}</span> : <span class="bi-cat o">{post.category}</span>}
                     <time>{post.date}</time>
                   </div>
-                  <h2 class="bi-card-title">{post.title}</h2>
-                  {post.abstract && <p class="bi-card-ex">{post.abstract}</p>}
+                  <h2 class="bi-card-title" title={post.title}>{post.title}</h2>
+                  {post.abstract && <p class="bi-card-ex">{shortEx(post.abstract)}</p>}
                 </a>
               ))}
             </div>

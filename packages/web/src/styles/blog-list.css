@@ -345,7 +345,7 @@
 }
 
 /* ─── 変更履歴（白地の行の箱） ─── */
-.bi-narrow > div {
+.bi-narrow > div:not(.bi-label) {
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 0 0 1px var(--hair);
@@ -501,4 +501,258 @@
   .bi-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ─── ソリューションを主軸に（2026-12-19 見本） ─── */
+.bi-types {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eceee9;
+}
+.bi-types a {
+  display: flex;
+  justify-content: space-between;
+  min-height: 32px;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--mu);
+}
+.bi-types a:hover {
+  background: #f3f4f1;
+  color: var(--ink);
+}
+.bi-types i {
+  font-style: normal;
+  font-size: 12px;
+  color: #9aa093;
+}
+.bi-rss {
+  margin-top: 12px;
+}
+
+/* ソリューションの絵（6枚・同じ作り） */
+.bi-sols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.bi-sol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font-family: var(--sans);
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgba(18, 20, 14, 0.05);
+  transition: box-shadow 0.2s;
+}
+.bi-sol:hover {
+  box-shadow: 0 0 0 1px rgba(18, 20, 14, 0.4);
+}
+.bi-sol img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  height: auto;
+}
+.bi-sol-tx {
+  padding: 12px 16px 14px;
+}
+.bi-sol b {
+  display: block;
+  font-size: 14.5px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.bi-sol small {
+  display: block;
+  font-size: 12px;
+  color: var(--mu);
+  line-height: 1.6;
+  margin-top: 2px;
+}
+.bi-sol i {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  font-style: normal;
+  font-size: 12px;
+  color: #9aa093;
+}
+
+/* 選んだソリューションの頭 */
+.bi-solhead {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 26px;
+  padding: 14px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.bi-solhead[hidden] {
+  display: none;
+}
+.bi-solhead img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.bi-solhead small {
+  font-size: 12px;
+  color: var(--deep);
+  font-weight: 700;
+}
+.bi-solhead h2 {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.4;
+  margin: 4px 0 6px;
+}
+.bi-solhead p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #2f332b;
+}
+.bi-solhead a {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline !important;
+  text-decoration-color: var(--ok) !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px;
+}
+
+/* 字が主役の記事カード（絵はソリューションの側に持たせた） */
+.bi-grid .bi-card .bi-meta {
+  margin-top: 16px;
+}
+.bi-grid .bi-card-title {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.bi-grid .bi-card-ex {
+  margin-bottom: 16px;
+}
+.bi-cat.o {
+  background: #f3f4f1;
+  box-shadow: none;
+  color: var(--mu);
+}
+@media (max-width: 1100px) {
+  .bi-sols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bi-solhead {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .bi-types {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .bi-sols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* すべての記事は行の一覧（カードにしない・2026-12-19 見本）。左に題とあらまし、右にソリューションの札と日付。 */
+.bi-grid {
+  display: block;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--hair);
+  overflow: hidden;
+}
+.bi-grid .bi-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 88px;
+  grid-template-areas: "title cat date" "ex cat date";
+  column-gap: 20px;
+  align-items: start;
+  padding: 16px 20px;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.bi-grid .bi-card > :not(.bi-thumb) {
+  margin: 0;
+}
+.bi-grid .bi-card + .bi-card {
+  border-top: 1px solid #eceee9;
+}
+.bi-grid .bi-card:hover {
+  box-shadow: none;
+  background: #f8f8f6;
+}
+.bi-grid .bi-card .bi-meta {
+  display: contents;
+}
+.bi-grid .bi-card .bi-cat {
+  grid-area: cat;
+  justify-self: end;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.bi-grid .bi-card time {
+  grid-area: date;
+  justify-self: end;
+  font-size: 12.5px;
+  color: var(--mu);
+  margin-top: 3px;
+  white-space: nowrap;
+}
+.bi-grid .bi-card-title {
+  grid-area: title;
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bi-grid .bi-card-ex {
+  grid-area: ex;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  -webkit-line-clamp: 1;
+}
+.bi-grid .bi-card-title:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 820px) {
+  .bi-grid .bi-card {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "cat date" "title title" "ex ex";
+    row-gap: 6px;
+  }
+  .bi-grid .bi-card time {
+    justify-self: start;
+  }
+}
+.bi-types a.on {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+.bi-types a.on i {
+  color: rgba(255, 255, 255, 0.7);
 }
