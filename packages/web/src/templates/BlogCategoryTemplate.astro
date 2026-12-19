@@ -17,8 +17,9 @@ import type { BlogPost } from "../data/blog";
 import { categorySlug } from "../data/blog";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
-import Footer from "../components/Footer.astro";
-import BlogCover from "../components/BlogCover.astro";
+import Footer from "../components/FooterRenewal.astro";
+import BlogCoverAuto from "../components/BlogCoverAuto.astro";
+import "../styles/blog-list.css";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
 import { localePath } from "../lib/urls";
 
@@ -52,379 +53,64 @@ const countLabel = isJa
 >
   <Navigation locale={locale} t={t.nav} base={base} />
 
-  <main class="bc-page">
-    <div class="bc-container">
-      <div class="bc-breadcrumb">
+  {/* 一覧（BlogIndexTemplate）と同じ形・同じ CSS（styles/blog-list.css・2026-12-19 新しいデザイン）。 */}
+  <main class="bi-page">
+    <div class="bi-container">
+      <nav class="bi-crumb" aria-label="Breadcrumb">
         <a href={localePath(base)}>{homeLabel}</a>
-        <span class="bc-breadcrumb-sep">/</span>
+        <span>/</span>
         <a href={blogIndexPath(base)}>{t.blog.title}</a>
-        <span class="bc-breadcrumb-sep">/</span>
+        <span>/</span>
         <span>{category}</span>
-      </div>
+      </nav>
 
-      <section class="bc-hero">
-        <div class="bc-eyebrow">{t.blog.title} · {category}</div>
-        <h1 class="bc-h1">{category}</h1>
-        {posts.length > 0 && <div class="bc-count">{countLabel}</div>}
+      <section class="bi-hero">
+        <h1 class="bi-h1">{category}</h1>
+        {posts.length > 0 && <p class="bi-lead">{countLabel}</p>}
+        {categories.length > 1 && (
+          <nav class="bi-filter" aria-label={isJa ? "ほかの分野" : "Other categories"}>
+            <a class="bi-pill" href={blogIndexPath(base)}><b>{t.blog.index.allTag}</b></a>
+            {categories.map((c) => (
+              <a class={c === category ? "bi-pill on" : "bi-pill"} href={blogCategoryPath(base, categorySlug(c))} aria-current={c === category ? "page" : undefined}>
+                <b>{c}</b>
+              </a>
+            ))}
+          </nav>
+        )}
       </section>
 
-      {categories.length > 1 && (
-        <nav class="bc-siblings" aria-label="Other categories">
-          {categories.map((c) => (
-            <a
-              href={blogCategoryPath(base, categorySlug(c))}
-              class={c === category ? "bc-chip is-active" : "bc-chip"}
-            >
-              {c}
-            </a>
-          ))}
-        </nav>
-      )}
-
       {posts.length === 0 ? (
-        <section class="bc-empty">
-          <div class="bc-empty-label">
-            {isJa ? "記事は準備中" : "Essays coming soon"}
-          </div>
-          <p class="bc-empty-body">
+        <section class="bi-empty">
+          <p>
             {isJa
-              ? "このカテゴリの記事は現在編成中です。"
-              : "Articles in this category are currently being compiled."}
+              ? "この分野の記事は準備中です。"
+              : "Articles in this category are coming soon."}
           </p>
-          <a class="bc-empty-cta" href={blogIndexPath(base)}>
-            {t.blog.backToBlog} →
-          </a>
         </section>
       ) : (
-        <section class="bc-grid" aria-label={category}>
-          {posts.map((post) => (
-            <a href={blogArticlePath(base, post.slug)} class="bc-card">
-              <div class="bc-card-thumb">
-                <BlogCover category={post.category} slug={post.slug} />
-              </div>
-              <div class="bc-card-body">
-                <div class="bc-card-meta">
-                  <span class="bc-card-cat">{post.category}</span>
-                  <span class="bc-card-sep">·</span>
-                  <span class="bc-card-date">{post.date}</span>
+        <section aria-label={category}>
+          <div class="bi-label"><b>{isJa ? "記事" : "Articles"}</b></div>
+          <div class="bi-grid">
+            {posts.map((post) => (
+              <a href={blogArticlePath(base, post.slug)} class="bi-card">
+                <div class="bi-thumb">
+                  <BlogCoverAuto category={post.category} slug={post.slug} coverPhoto={post.coverPhoto} cover={post.cover} tags={post.tags} coverLines={post.coverLines} locale={locale} />
                 </div>
-                <h2 class="bc-card-title">{post.title}</h2>
-                <span class="bc-card-cta">
-                  {isJa ? "読む →" : "Read →"}
-                </span>
-              </div>
-            </a>
-          ))}
+                <div class="bi-meta">
+                  <span class="bi-cat">{post.category}</span>
+                  <time>{post.date}</time>
+                </div>
+                <h2 class="bi-card-title">{post.title}</h2>
+                {post.abstract && <p class="bi-card-ex">{post.abstract}</p>}
+              </a>
+            ))}
+          </div>
         </section>
       )}
 
-      <a href={blogIndexPath(base)} class="bc-back-link">← {t.blog.backToBlog}</a>
+      <a href={blogIndexPath(base)} class="bi-back">← {t.blog.backToBlog}</a>
     </div>
   </main>
 
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 </Layout>
-
-<style>
-  .bc-page {
-    --bc-display: var(--font-display);
-    --bc-body: "Noto Sans JP", system-ui, sans-serif;
-    --bc-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --bc-text-1: #1a1a1a;
-    --bc-text-2: #3a3a3a;
-    --bc-text-3: #5a5a5a;
-    --bc-text-4: #9a9a9a;
-
-    background: var(--lemma-cream);
-    color: var(--bc-text-2);
-    font-family: var(--bc-body);
-    font-weight: 400;
-    line-height: 1.65;
-    padding: 0 0 60px;
-    padding-top: 64px; /* sticky ナビ時代の margin-top:64px を padding に変換 — body 背景色の帯を出さない（H1 上の空白修正） */
-  }
-  :root[lang="en"] .bc-page {
-    --bc-body: "Noto Sans JP", system-ui, sans-serif;
-  }
-
-  .bc-container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 40px;
-  }
-
-  a {
-    text-decoration: none;
-    color: inherit;
-  }
-
-  /* ─── BREADCRUMB ─── */
-  .bc-breadcrumb {
-    font-family: var(--bc-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--bc-text-4);
-    padding: 36px 0 0;
-  }
-  .bc-breadcrumb a {
-    color: var(--bc-text-3);
-    transition: color 0.15s;
-  }
-  .bc-breadcrumb a:hover {
-    color: var(--accent);
-  }
-  .bc-breadcrumb-sep {
-    color: var(--lemma-line);
-    margin: 0 8px;
-  }
-
-  /* ─── HERO ─── */
-  .bc-hero {
-    padding: 32px 0 32px;
-    max-width: 880px;
-  }
-  .bc-eyebrow {
-    font-family: var(--bc-mono);
-    font-size: 11px;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    color: var(--bc-text-3);
-    margin: 0 0 22px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .bc-eyebrow::before {
-    content: "";
-    display: inline-block;
-    width: 28px;
-    height: 1px;
-    background: var(--accent);
-  }
-  .bc-h1 {
-    font-family: var(--bc-display);
-    font-size: clamp(40px, 5.4vw, 56px);
-    font-weight: 700;
-    line-height: 1.06;
-    margin: 0 0 22px;
-    color: var(--black);
-    letter-spacing: -0.03em;
-  }
-  :root[lang="ja"] .bc-h1 {
-    font-size: clamp(34px, 4.6vw, 46px);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-  .bc-count {
-    font-family: var(--bc-mono);
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
-    color: var(--accent);
-    padding-top: 16px;
-    border-top: 0.5px solid var(--lemma-line);
-    display: inline-block;
-    padding-right: 24px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ─── SIBLING CHIPS ─── */
-  .bc-siblings {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 48px;
-  }
-  .bc-chip {
-    font-family: "Noto Sans JP", system-ui, sans-serif;
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-    color: var(--bc-text-3);
-    background: var(--white);
-    border: 0.5px solid var(--lemma-line);
-    border-radius: 999px;
-    padding: 9px 16px;
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
-  }
-  .bc-chip:hover {
-    color: var(--accent);
-    border-color: rgba(139, 69, 19, 0.4);
-    background: var(--lemma-brown-light);
-  }
-  .bc-chip.is-active {
-    color: var(--lemma-cream);
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  /* ─── EMPTY STATE ─── */
-  .bc-empty {
-    margin: 24px 0 0;
-    padding: 56px 40px;
-    background: var(--white);
-    border: 0.5px solid var(--lemma-line);
-    border-radius: 16px;
-    text-align: center;
-    max-width: 640px;
-  }
-  .bc-empty-label {
-    font-family: var(--bc-mono);
-    font-size: 11px;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin: 0 0 14px;
-  }
-  .bc-empty-body {
-    font-family: var(--bc-body);
-    font-size: 14.5px;
-    line-height: 1.75;
-    color: var(--bc-text-2);
-    margin: 0 0 22px;
-  }
-  .bc-empty-cta {
-    font-family: var(--bc-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-  }
-
-  /* ─── CARD GRID ─── */
-  .bc-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }
-  .bc-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--white);
-    border: 0.5px solid var(--lemma-line);
-    border-radius: 14px;
-    overflow: hidden;
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-    position: relative;
-  }
-  .bc-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 2px;
-    width: 40px;
-    background: var(--accent);
-    z-index: 1;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .bc-card:hover {
-    border-color: rgba(139, 69, 19, 0.4);
-    box-shadow: 0 10px 28px rgba(139, 69, 19, 0.06);
-    transform: translateY(-2px);
-  }
-  .bc-card:hover::before {
-    width: 100%;
-  }
-  .bc-card-thumb {
-    aspect-ratio: 16 / 9;
-    background-color: var(--lemma-cream-deep);
-    overflow: hidden;
-  }
-  .bc-card-thumb :global(svg) {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-  .bc-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 22px 24px 22px;
-    flex: 1;
-  }
-  .bc-card-meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--bc-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.05em;
-    color: var(--bc-text-3);
-  }
-  .bc-card-cat {
-    color: var(--accent);
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .bc-card-sep {
-    color: var(--lemma-line);
-  }
-  .bc-card-date {
-    font-variant-numeric: tabular-nums;
-  }
-  .bc-card-title {
-    font-family: var(--bc-display);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--black);
-    letter-spacing: -0.015em;
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  :root[lang="ja"] .bc-card-title {
-    line-height: 1.5;
-  }
-  .bc-card-cta {
-    font-family: var(--bc-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 0.5px solid var(--lemma-line);
-    transition: transform 0.2s;
-  }
-  .bc-card:hover .bc-card-cta {
-    transform: translateX(3px);
-  }
-
-  .bc-back-link {
-    display: inline-block;
-    margin-top: 56px;
-    font-family: var(--bc-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--bc-text-3);
-    transition: color 0.15s, transform 0.2s;
-  }
-  .bc-back-link:hover {
-    color: var(--accent);
-    transform: translateX(-3px);
-  }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 960px) {
-    .bc-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 720px) {
-    .bc-container {
-      padding: 0 24px;
-    }
-    .bc-hero {
-      padding: 24px 0 24px;
-    }
-    .bc-grid {
-      grid-template-columns: 1fr;
-    }
-    .bc-empty {
-      padding: 40px 26px;
-    }
-  }
-</style>
