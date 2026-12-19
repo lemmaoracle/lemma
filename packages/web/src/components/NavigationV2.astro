@@ -178,11 +178,12 @@ const UC48_JA: Item[] = [
 ];
 const UC48_FOOT_JA = { label: "▸ ここに無いユースケースも、ご相談ください", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%81%BB%E3%81%8B%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9", note: "業務を伺って、証明の組み合わせからご提案します。" };
 const PRODUCTS48_JA: Item[] = [
-  { icon: ICONS.api, label: "Lemma API", sub: "5つの証明：来歴・認証・権限・推論・属性", href: "/ja/#api" },
+  { icon: ICONS.api, label: "Lemma", sub: "情報の真正性を証明する基盤", href: "/ja/" },
   { icon: ICONS.t402, label: "Trust402", sub: "エージェントに任せ、取引する", href: "/ja/trust402/" },
   { icon: ICONS.seal, label: "Seal", sub: "鍵を渡さない、証明でのサインイン", href: "/ja/seal/" },
 ];
-/* パッケージ：Lemma の証明を、用途ごとにまとめたもの。製品（API・Trust402・Seal）とは段を分ける（本人 2026-12-17）。 */
+/* パッケージ：Lemma の証明を、用途ごとにまとめたもの。製品とは段を分ける（本人 2026-12-17）。
+   製品の名前は「Lemma」。API 単体では売らないので「Lemma API」とは言わず、API・SDK はリソースのドキュメントに置く（本人 2026-12-19）。 */
 const PACKAGES48_JA = [
   { label: "Cyber", sub: "不正な操作を、実行の直前で止める", href: "/ja/cyber/" },
 ];
@@ -190,7 +191,7 @@ const PRODUCTS48_FOOT_JA = { label: "▸ 検証センターで、実際の証明
 const CASE48_HREF = `${base}/blog/metawater-mizudako-resident-record-proof/`;
 const READS48_JA: Item[] = [
   { icon: ICONS.verify, label: "検証センター", sub: "検証・登録の実数", href: "/ja/verify/" },
-  { icon: ICONS.docs, label: "ドキュメント", sub: "API と仕様書", href: "/ja/docs/" },
+  { icon: ICONS.docs, label: "ドキュメント", sub: "API・SDK と仕様書", href: "/ja/docs/" },
   { icon: ICONS.blog, label: "ブログ", sub: "考え方と実装の記録", href: "/ja/blog/" },
   { icon: ICONS.mfg, label: "業界・業務から探す", sub: "9つの業界と、業務の例", href: "/ja/solutions/use-cases/" },
   { icon: ICONS.corp, label: "運営会社", sub: "FRAME00, Inc.", href: "https://corp.frame00.com/", ext: true },
@@ -198,14 +199,13 @@ const READS48_JA: Item[] = [
 ];
 const OLDER48_JA: Item[] = [
   { icon: ICONS.brief, label: "Critical Brief", sub: "事案の分析", href: "/ja/critical/briefs/" },
-  { icon: ICONS.news, label: "料金", sub: "プランと単価", href: "/ja/pricing/" },
   { icon: ICONS.gloss, label: "用語集", sub: "言葉の定義", href: "/ja/glossary/" },
   { icon: ICONS.faq, label: "FAQ", sub: "よくある質問", href: "/ja/faq/" },
 ];
 /* 英語：同じメニューを、言葉とリンク先だけ差し替える（項目を足したら、下の対応表にも足す）。 */
 const N = isJa
-  ? { uc: "ユースケース", products: "製品", packages: "パッケージ", cases: "導入事例", reads: "リソース", readsHead: "読む・確かめる", older: "これまでのコンテンツ", ucAsk: "ここに無いユースケースも、ご相談ください。", ask: "相談する →", verify: "検証センターで確かめる →" }
-  : { uc: "Use cases", products: "Products", packages: "Packages", cases: "Case study", reads: "Resources", readsHead: "Read and verify", older: "More", ucAsk: "Don't see your use case?", ask: "Contact us →", verify: "Open the Verification Center →" };
+  ? { uc: "ユースケース", products: "製品", packages: "パッケージ", pricing: "導入・料金", cases: "導入事例", reads: "リソース", readsHead: "読む・確かめる", older: "これまでのコンテンツ", ucAsk: "ここに無いユースケースも、ご相談ください。", ask: "相談する →", verify: "検証センターで確かめる →" }
+  : { uc: "Use cases", products: "Products", packages: "Packages", pricing: "Plans & pricing", cases: "Case study", reads: "Resources", readsHead: "Read and verify", older: "More", ucAsk: "Don't see your use case?", ask: "Contact us →", verify: "Open the Verification Center →" };
 const EN48: Record<string, string> = {
   "なりすまし対策": "Impersonation protection",
   "本物そっくりの依頼を、実行の直前で止める": "Verify the requester before money moves",
@@ -219,7 +219,8 @@ const EN48: Record<string, string> = {
   "改ざんされていないかを確かめる": "Check it has not been altered",
   "記録・書類の証明": "Verifiable records and documents",
   "記録に、証明を付けて渡す": "Records clients can check",
-  "5つの証明：来歴・認証・権限・推論・属性": "Five proofs: provenance, authentication, authority, inference, attribute",
+  "情報の真正性を証明する基盤": "The foundation for proving the authenticity of information",
+  "API・SDK と仕様書": "API, SDK and specs",
   "エージェントに任せ、取引する": "Let agents act and transact",
   "鍵を渡さない、証明でのサインイン": "Sign in with a proof, without handing over a key",
   "不正な操作を、実行の直前で止める": "Stop unauthorized actions right before they run",
@@ -248,7 +249,7 @@ const EN48: Record<string, string> = {
 const en48Href = (href: string): string =>
   href.startsWith("/ja/") ? href.replace(/^\/ja\//, "/")
   : href === "https://corp.frame00.com/" ? "https://corp.frame00.com/index-en"
-  : href.includes("clubs.place/f/") ? href.replace(/\?topic=.*$/, "?topic=Lemma%3A%20inquiry")
+  : href.includes("clubs.place/f/") ? "https://clubs.place/f/oO3hRWnB-YHCztynTKmKLUFY?topic=Lemma%3A%20Contact"
   : href;
 const en48 = <T extends { label: string; sub?: string; note?: string; href: string }>(it: T): T =>
   isJa ? it : { ...it, label: EN48[it.label] ?? it.label, ...(it.sub !== undefined ? { sub: EN48[it.sub] ?? it.sub } : {}), ...(it.note !== undefined ? { note: EN48[it.note] ?? it.note } : {}), href: en48Href(it.href) };
@@ -274,7 +275,7 @@ const pricingHref = localePath(base, "/pricing/");
       <a href={p.href}><small>PRODUCT</small><b>{p.label}</b><span>{p.sub}</span><i aria-hidden="true">→</i></a>
     ))}</div><div class="mm-pkg"><small>{N.packages}</small>{PACKAGES48.map((p) => (
       <a href={p.href}><b>{p.label}</b><span>{p.sub}</span><i aria-hidden="true">→</i></a>
-    ))}</div><div class="mm-fullfoot"><span>{PRODUCTS48_FOOT.note}</span><a href={PRODUCTS48_FOOT.href}>{N.verify}</a></div></div></div></div><div class="mm-item"><a class="mm-btn" href={CASE48_HREF}>{N.cases}</a></div><div class="mm-item"><button class="mm-btn">{N.reads}<i>▾</i></button><div class="mm-panel full"><div class="mm-full"><div class="mm-two"><div class="mm-grp"><div class="mm-gk">{N.readsHead}</div><div class="mm-list">{READS48.map((p) => (
+    ))}</div><div class="mm-fullfoot"><span>{PRODUCTS48_FOOT.note}</span><a href={PRODUCTS48_FOOT.href}>{N.verify}</a></div></div></div></div><div class="mm-item"><a class="mm-btn" href={pricingHref}>{N.pricing}</a></div><div class="mm-item"><a class="mm-btn" href={CASE48_HREF}>{N.cases}</a></div><div class="mm-item"><button class="mm-btn">{N.reads}<i>▾</i></button><div class="mm-panel full"><div class="mm-full"><div class="mm-two"><div class="mm-grp"><div class="mm-gk">{N.readsHead}</div><div class="mm-list">{READS48.map((p) => (
       <a href={p.href} target={p.ext ? "_blank" : undefined} rel={p.ext ? "noopener" : undefined}><b>{p.label}{p.ext ? " ↗" : ""}</b><span>{p.sub}</span></a>
     ))}</div></div><div class="mm-grp"><div class="mm-gk">{N.older}</div><div class="mm-plain">{OLDER48.map((p) => (
       <a href={p.href}>{p.label}<span>{p.sub}</span></a>
@@ -306,6 +307,7 @@ const pricingHref = localePath(base, "/pricing/");
       <a href={p.href}>{p.label}<small>{N.packages}{isJa ? "：" : ": "}{p.sub}</small></a>
     ))}
   </details>
+  <a class="nv2-drawer-link" href={pricingHref}>{N.pricing}</a>
   <a class="nv2-drawer-link" href={CASE48_HREF}>{N.cases}</a>
   <details>
     <summary>{N.reads}</summary>

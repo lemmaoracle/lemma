@@ -73,10 +73,11 @@ const columnsJa48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
   {
     heading: "製品",
     links: [
-      { label: "Lemma API", href: "/ja/#api" },
+      { label: "Lemma", href: "/ja/" },
+      { label: "Cyber（パッケージ）", href: "/ja/cyber/" },
       { label: "Trust402", href: "/ja/trust402/" },
       { label: "Seal", href: "/ja/seal/" },
-      { label: "Cyber（パッケージ）", href: "/ja/cyber/" },
+      { label: "導入・料金", href: "/ja/pricing/" },
       { label: "CLUBS", href: "https://clubs.place", external: true },
       { label: "Proof Gate", href: "https://clubs.place/proof-gate", external: true },
       { label: "CLUBS for PUBLIC", href: "https://clubs.place/public/", external: true },
@@ -105,7 +106,6 @@ const columnsJa48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
 const olderJa48: FooterLink[] = [
   { label: "Critical Brief", href: "/ja/critical/briefs/" },
   { label: "不正送金の対策チェックツール", href: "/ja/critical/self-check/" },
-  { label: "料金", href: "/ja/pricing/" },
   { label: "用語集", href: "/ja/glossary/" },
   { label: "FAQ", href: "/ja/faq/" },
   { label: "真正性とは", href: "/ja/authenticity/" },
@@ -185,9 +185,11 @@ const columnsEn48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
   {
     heading: "Products",
     links: [
-      { label: "Lemma API", href: "/#api" },
+      { label: "Lemma", href: "/" },
+      { label: "Cyber (package)", href: "/cyber/" },
       { label: "Trust402", href: "/trust402/" },
       { label: "Seal", href: "/seal/" },
+      { label: "Plans & pricing", href: "/pricing/" },
       { label: "CLUBS", href: "https://clubs.place/en", external: true },
     ],
   },
@@ -206,14 +208,13 @@ const columnsEn48: ReadonlyArray<{ heading: string; links: FooterLink[] }> = [
     heading: "Company",
     links: [
       { label: "About us", href: "https://corp.frame00.com/index-en", external: true },
-      { label: "Contact", href: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%3A%20inquiry", external: true },
+      { label: "Contact", href: "https://clubs.place/f/oO3hRWnB-YHCztynTKmKLUFY?topic=Lemma%3A%20Contact", external: true },
       ...(otherLocaleAvailable ? [{ label: languageSwitchLabel, href: languageSwitchHref }] : []),
     ],
   },
 ];
 const olderEn48: FooterLink[] = [
   { label: "Critical Brief", href: "/critical/briefs/" },
-  { label: "Pricing", href: "/pricing/" },
   { label: "Glossary", href: "/glossary/" },
   { label: "FAQ", href: "/faq/" },
   { label: "What is authenticity", href: "/authenticity/" },
