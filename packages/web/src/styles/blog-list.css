@@ -16,7 +16,7 @@
   font-family: var(--sans);
   color: var(--ink);
   background: radial-gradient(900px 380px at 58% -120px, rgba(168, 224, 16, 0.26), transparent 70%), #f8f8f6;
-  padding-top: 64px;
+  /* ナビの高さ分はレイアウトが持つ（ドキュメントと同じ）。ここで足すと上に余白の帯が出る */
 }
 .bi-page *,
 .bi-page *::before,
