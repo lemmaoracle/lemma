@@ -92,7 +92,12 @@ const body = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: strin
   const id = has ? has[1] : `s${toc.length + 1}`;
   toc.push({ id, text: stripTags(inner) });
   return has ? `<h2${attrs}>${inner}</h2>` : `<h2${attrs} id="${id}">${inner}</h2>`;
-});
+}).replace(
+  /* 段落がリンク1つだけの相談（CLUBS のフォーム）は、ボタンの見た目にする（2026-12-19・本文の相談が目立たなかった）。 */
+  /<p>\s*<a href="(https:\/\/clubs\.place\/f\/[^"]*)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g,
+  (_m, href: string, label: string) =>
+    `<p class="blog-ask-p"><a class="blog-ask" href="${href}" target="_blank" rel="noopener">${label}</a></p>`,
+);
 
 /* 写真カバー（§C-2）: coverPhoto が指定され public/ に実在するときだけ。
    無ければ従来どおり category+slug の抽象パターンに落ちる。 */
@@ -228,6 +233,24 @@ const blogSchema = {
 
       <div class="blog-prose dprose" set:html={body} />
 
+      {/* 誘いは本文のすぐあと（2026-12-19 本人：関連記事の下では下すぎる）。前はフッターの直前だった。 */}
+      {/* 記事の下の誘いは、トップの最後の誘いとそろえる（エンタープライズ相談・CLUBS のフォーム・2026-12-19）。
+         パートナープログラムとホワイトペーパー（Tally）はやめた。 */}
+      <section class="blog-cta">
+        <h2 class="cta-h2">
+          {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
+        </h2>
+        <p class="cta-text">{isJa
+          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
+          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
+        <div class="cta-btns">
+          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener">
+            {isJa ? "エンタープライズ相談 →" : "Contact us →"}
+          </a>
+          <span class="cta-sm">{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
+        </div>
+      </section>
+
       {post.relatedLinks && post.relatedLinks.length > 0 && (
         <section class="blog-resources">
           <div class="resources-label">{relatedLinksLabel}</div>
@@ -330,25 +353,6 @@ const blogSchema = {
         </section>
       )}
 
-      {/* CTA は本文のいちばん外側＝フッターの直前（指示書 §2.1 の 9 番）。
-          v10 までは タグ → CTA → 前後記事 の順で、記事の続きが CTA の
-          あとに来ていた。 */}
-      {/* 記事の下の誘いは、トップの最後の誘いとそろえる（エンタープライズ相談・CLUBS のフォーム・2026-12-19）。
-         パートナープログラムとホワイトペーパー（Tally）はやめた。 */}
-      <section class="blog-cta">
-        <h2 class="cta-h2">
-          {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
-        </h2>
-        <p class="cta-text">{isJa
-          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
-          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
-        <div class="cta-btns">
-          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener">
-            {isJa ? "エンタープライズ相談 →" : "Contact us →"}
-          </a>
-          <span class="cta-sm">{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
-        </div>
-      </section>
     </div>
     {toc.length > 1 && (
       <aside class="dtoc blog-toc" aria-label={isJa ? "この記事の見出し" : "Headings in this article"}>
@@ -356,6 +360,12 @@ const blogSchema = {
         {toc.map((h, n) => (
           <a href={`#${h.id}`}><em>{n + 1}</em>{h.text}</a>
         ))}
+        {/* 読んでいる間も見える相談の口（ドキュメントの「試す」と同じ形・2026-12-19）。 */}
+        <a class="dtry" href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_toc&from=${encodeURIComponent(post.slug)}`} target="_blank" rel="noopener">
+          <b>{isJa ? "エンタープライズ相談" : "Contact us"}</b>
+          <span>{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
+          <i aria-hidden="true">→</i>
+        </a>
       </aside>
     )}
     </div>
@@ -426,6 +436,23 @@ const blogSchema = {
   }
   .blog-toc {
     padding-top: 120px;
+  }
+  .blog-prose :global(.blog-ask-p) {
+    margin: 26px 0;
+  }
+  .blog-prose :global(a.blog-ask) {
+    display: inline-flex;
+    align-items: center;
+    padding: 13px 22px;
+    border-radius: 6px;
+    background: #0f1412;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .blog-prose :global(a.blog-ask:hover) {
+    background: #2a312c;
   }
   @media (max-width: 1100px) {
     .blog-shell {
