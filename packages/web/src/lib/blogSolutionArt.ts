@@ -1,18 +1,10 @@
 /**
  * ブログ一覧の「ソリューションから読む」の絵（2026-12-19）。
- * 場面の写真（業界ページの写真を流用・白黒寄りにライムの色味でそろえる）＋白い丸に線のアイコン。
- * アイコンは墨の細い線にライムの印を1つだけ。写真は、ソリューションごとに選び直すまでの仮。
+ * 淡いライムの方眼の地に、白い角丸の札（後ろに傾いた半透明の札）と線のアイコン（styles/blog-list.css の .bi-ph）。
+ * アイコンは墨の細い線にライムの印を1つだけ。線の内側は CSS で淡いライムに塗る。
+ * 写真（業界ページの流用）や共有用画像も試したが、色が濁る・UI を見比べる印象になる・黒くなるのでやめた（12/19）。
  */
 import type { SolutionSlug } from "./blogSolution";
-
-export const SOLUTION_PHOTO: Record<SolutionSlug, string> = {
-  "record-proof": "/industry/public-sector.jpg",
-  "agent-authority": "/industry/developers.jpg",
-  "attribute-check": "/industry/retail.jpg",
-  "origin-check": "/industry/media.jpg",
-  impersonation: "/industry/finance.jpg",
-  dataless: "/industry/healthcare.jpg",
-};
 
 const K = 'stroke="#12140e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 const L = "#a8e010";

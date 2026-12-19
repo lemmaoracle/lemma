@@ -6,7 +6,7 @@
  * 主軸は「ソリューション（場面）」：記事はタグで6つのどれかに入る（lib/blogSolution.ts）。
  * 左で選ぶと記事が絞られ、頭にそのソリューションの絵と一言・ソリューションのページへの道が出る。
  *
- * 構成: ヒーロー → 注目の記事（写真はここだけ）→ ソリューションから読む（場面の写真を同じ色味にそろえ、線のアイコンを重ねる）
+ * 構成: ヒーロー → 注目の記事（写真はここだけ）→ ソリューションから読む（淡いライムの方眼に、白い札の線のアイコン）
  * → すべての記事（行の一覧・15本ずつ・題1行＋あらまし1文）→ 変更履歴。
  * 記事ごとの写真を並べないのは、色も柄も違う写真が並ぶとごちゃごちゃして見えるため（他社の一覧も同じ）。
  */
@@ -22,7 +22,7 @@ import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath } from "../lib/urls";
 import { categorySlug } from "../data/blog";
 import { solutionForTags, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
-import { SOLUTION_PHOTO, SOLUTION_ICON } from "../lib/blogSolutionArt";
+import { SOLUTION_ICON } from "../lib/blogSolutionArt";
 
 export interface BlogIndexTemplateProps {
   locale: Locale;
@@ -102,7 +102,7 @@ const CATEGORY_DESC: Record<string, Record<Locale, string>> = {
 const rssHref = `${base}/rss.xml`;
 
 // 一覧の主軸は「ソリューション（場面）」（2026-12-19）。記事はタグで6つのどれかに入る（lib/blogSolution.ts・記事の下のカードと同じ振り分け）。
-// 絵は記事ごとの写真を並べず、ソリューションごとに1枚（lib/blogSolutionArt.ts・場面の写真＋線のアイコン）。
+// 絵は記事ごとの写真を並べず、ソリューションごとに1枚（lib/blogSolutionArt.ts・線のアイコン）。
 const SOL_ORDER: SolutionSlug[] = ["record-proof", "agent-authority", "attribute-check", "origin-check", "dataless", "impersonation"];
 const solOf = (p: BlogPost) => solutionForTags(p.tags);
 const solCounts: Record<string, number> = {};
@@ -224,7 +224,6 @@ const C = isJa
               {sols.map((k) => (
                 <button class="bi-sol" type="button" data-go={k}>
                   <span class="bi-ph">
-                    <img src={SOLUTION_PHOTO[k]} alt="" loading="lazy" width="1240" height="930" />
                     <em set:html={SOLUTION_ICON[k]} />
                   </span>
                   <span class="bi-sol-tx">
@@ -279,7 +278,6 @@ const C = isJa
           {sols.map((k) => (
             <div class="bi-solhead" data-solhead={k} hidden>
               <span class="bi-ph">
-                <img src={SOLUTION_PHOTO[k]} alt="" width="1240" height="930" />
                 <em set:html={SOLUTION_ICON[k]} />
               </span>
               <div>
