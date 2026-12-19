@@ -1,21 +1,14 @@
 ---
 /**
- * Lemma blog — 一覧ページ。モック `lemma_blog_index_mock_v4.html` の面
- * （`Lemma_コンテンツテンプレート_実装指示_v1_2026-07-30.md` §3）。
+ * Lemma blog — 一覧ページ（2026-12-19 作り直し）。
  *
- * 構成: ヒーロー → フィルタピル → 注目の記事（7:5・カード装飾なし）→
- * すべての記事（3列カードグリッド・ページ送り）→ 変更履歴（3カラム行・
- * カバーなし）→ カテゴリ4枚。
+ * ドキュメントと同じ「左の目次｜本文」の形（styles/blog-list.css・カテゴリのページと共通）。
+ * 主軸は「ソリューション（場面）」：記事はタグで6つのどれかに入る（lib/blogSolution.ts）。
+ * 左で選ぶと記事が絞られ、頭にそのソリューションの絵と一言・ソリューションのページへの道が出る。
  *
- * 旧構成の「最近の記事6件＋72pxミニカバー行の全記事リスト」は 2026-08-04 に
- * 統合した——ミニサムネはカバーの情報量が出ず（特に写真カバー）、閲覧の
- * 主導線はカードの見え方でページ送りしたい、というフィードバックによる。
- * フィルタ結果も同じカードグリッドで出す（写真カバー混在で色相の単調さは
- * 解消済みのため、行に落とす理由がなくなった）。
- *
- * v24 のスクロール reveal は落とした（`prefers-reduced-motion` でホバー以外の
- * アニメーションを無効にする受け入れ基準に対し、消してしまうのが最も確実。
- * テキスト寄りの一覧では出現アニメーションの意味も薄い）。
+ * 構成: ヒーロー → 注目の記事（写真はここだけ）→ ソリューションから読む（淡いライムの方眼に、白い札の線のアイコン）
+ * → すべての記事（行の一覧・15本ずつ・題1行＋あらまし1文）→ 変更履歴。
+ * 記事ごとの写真を並べないのは、色も柄も違う写真が並ぶとごちゃごちゃして見えるため（他社の一覧も同じ）。
  */
 import type { Locale, Translations } from "../i18n/translations";
 import type { BlogPost } from "../data/blog";
@@ -24,7 +17,12 @@ import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
-import { blogArticlePath } from "../lib/urls";
+import "../styles/blog-list.css";
+import { DISCOVERY_CALL_URL } from "../config/cta";
+import { blogArticlePath, blogCategoryPath } from "../lib/urls";
+import { categorySlug } from "../data/blog";
+import { solutionForTags, SOLUTION_TEXT, type SolutionSlug } from "../lib/blogSolution";
+import { SOLUTION_ICON } from "../lib/blogSolutionArt";
 
 export interface BlogIndexTemplateProps {
   locale: Locale;
@@ -103,6 +101,27 @@ const CATEGORY_DESC: Record<string, Record<Locale, string>> = {
 // Brief 一覧（BriefIndexTemplate の `.cb-acts`）と同じ扱い。
 const rssHref = `${base}/rss.xml`;
 
+// 一覧の主軸は「ソリューション（場面）」（2026-12-19）。記事はタグで6つのどれかに入る（lib/blogSolution.ts・記事の下のカードと同じ振り分け）。
+// 絵は記事ごとの写真を並べず、ソリューションごとに1枚（lib/blogSolutionArt.ts・線のアイコン）。
+const SOL_ORDER: SolutionSlug[] = ["record-proof", "agent-authority", "attribute-check", "origin-check", "dataless", "impersonation"];
+const solOf = (p: BlogPost) => solutionForTags(p.tags);
+const solCounts: Record<string, number> = {};
+for (const p of entries) {
+  const so = solOf(p);
+  if (so) solCounts[so] = (solCounts[so] ?? 0) + 1;
+}
+const sols = SOL_ORDER.filter((k) => (solCounts[k] ?? 0) > 0);
+const solLabel = (k: SolutionSlug | null) => (k ? SOLUTION_TEXT[k][isJa ? "ja" : "en"][0] : "");
+const solSub = (k: SolutionSlug) => SOLUTION_TEXT[k][isJa ? "ja" : "en"][1];
+const solHref = (k: SolutionSlug) => `${base}/solutions/${k}/`;
+// 行の一覧では、あらましを最初の1文に、長ければ字数で切る（行が1行に収まるように・2026-12-19）。
+const EX_MAX = isJa ? 48 : 110;
+const shortEx = (a?: string) => {
+  if (!a) return "";
+  const first = (isJa ? a.split(/(?<=。)/)[0] : a.split(/(?<=\.)\s/)[0]).trim();
+  return first.length > EX_MAX ? first.slice(0, EX_MAX - 1) + "…" : first;
+};
+
 // リードは「何が置いてあるか」ではなく**読み手の判断**を書く。旧文は
 // 「証明基盤の設計と実装…技術仕様まで」と成果物を並べていたが、置いてある
 // ものの案内は直下のカテゴリカード4枚が既にやっている。声はトップの
@@ -143,562 +162,156 @@ const C = isJa
 >
   <Navigation locale={locale} t={t.nav} base={base} />
 
+  {/* ドキュメントと同じ「左の目次｜本文」の形（2026-12-19）。左は分野の切り替え（押すと下の記事が絞られる）と RSS・相談。 */}
   <main class="bi-page">
-    <div class="bi-container">
-      <section class="bi-hero">
-        {/* 旧 kicker「Blog」は削除 — h1（ブログ/Blog）と同語反復で情報が無い。
-            他ページの kicker は情報を足しているので残している。 */}
-        <h1 class="bi-h1">{t.blog.title}</h1>
-        <p class="bi-lead">{C.lead}</p>
-        <div class="bi-acts">
-          <a href={rssHref}>{C.rss}</a>
-        </div>
-        {/* カテゴリの提示はここ1箇所（説明1行付きのカード型フィルタ）。
-            旧構成では末尾にも説明付きカードがあり二重だったため、丁寧な
-            方の表記を冒頭に統合した。 */}
-        {categories.length > 0 && (
-          <nav class="bi-filter" aria-label={t.blog.index.categoriesLabel}>
-            <button class="bi-pill on" data-filter="all" type="button">
-              <b>{t.blog.index.allTag} <i>{entries.length}</i></b>
-              <span>{C.allDesc}</span>
+    <div class="bi-shell">
+      <aside class="bi-side">
+        <nav class="bi-filter" aria-label={isJa ? "ソリューション" : "Solutions"}>
+          <div class="bi-lab">{isJa ? "ソリューションから読む" : "By solution"}</div>
+          <button class="bi-pill on" data-filter="all" type="button">
+            <b>{t.blog.index.allTag}</b><i>{entries.length}</i>
+          </button>
+          {sols.map((k) => (
+            <button class="bi-pill" data-filter={k} type="button">
+              <b>{solLabel(k)}</b><i>{solCounts[k]}</i>
             </button>
+          ))}
+        </nav>
+        {categories.length > 0 && (
+          <nav class="bi-types" aria-label={t.blog.index.categoriesLabel}>
+            <div class="bi-lab">{isJa ? "記事の種類" : "Article type"}</div>
             {categories.map((c) => (
-              <button class="bi-pill" data-filter={c} type="button">
-                <b>{c} <i>{categoryCounts[c]}</i></b>
-                <span>{CATEGORY_DESC[c]?.[locale] ?? ""}</span>
-              </button>
+              <a href={blogCategoryPath(base, categorySlug(c))}>{c}<i>{categoryCounts[c]}</i></a>
             ))}
           </nav>
         )}
-      </section>
+        <a class="bi-rss" href={rssHref}>{C.rss}</a>
+        <a class="bi-try" href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_index`} target="_blank" rel="noopener">
+          <b>{isJa ? "エンタープライズ相談" : "Talk to us"}</b>
+          <span>{isJa ? "まずは、30分ほどのご相談から。" : "Start with a 30-minute call."}</span>
+          <i aria-hidden="true">→</i>
+        </a>
+      </aside>
+      <div class="bi-main">
+        <section class="bi-hero">
+          <h1 class="bi-h1">{t.blog.title}</h1>
+          <p class="bi-lead">{C.lead}</p>
+        </section>
 
-      <div class="bi-view-all">
-        {featured && (
-          <section>
-            <div class="bi-label">
-              <b>{C.featured}</b><span>{C.featuredEn}</span>
-            </div>
-            {/* カード装飾は付けない — サムネイル＋テキストのみ（§3.1-3）。 */}
-            <a class="bi-feat" href={blogArticlePath(base, featured.slug)}>
-              <div class="bi-thumb">
-                <BlogCoverAuto category={featured.category} slug={featured.slug} coverPhoto={featured.coverPhoto} cover={featured.cover} tags={featured.tags} coverLines={featured.coverLines} locale={locale} />
-              </div>
-              <div>
-                <div class="bi-meta">
-                  <span class="bi-cat">{featured.category}</span>
-                  <span class="bi-sep">·</span>
-                  <time>{featured.date}</time>
+        <div class="bi-view-all">
+          {featured && (
+            <section>
+              <div class="bi-label"><b>{C.featured}</b></div>
+              <a class="bi-feat" href={blogArticlePath(base, featured.slug)}>
+                <div class="bi-thumb">
+                  <BlogCoverAuto category={featured.category} slug={featured.slug} coverPhoto={featured.coverPhoto} cover={featured.cover} tags={featured.tags} coverLines={featured.coverLines} locale={locale} />
                 </div>
-                <h2 class="bi-feat-title">{featured.title}</h2>
-                {featured.abstract && <p class="bi-feat-ex">{featured.abstract}</p>}
-                <span class="bi-cta">{readCta}</span>
-              </div>
-            </a>
-          </section>
-        )}
-
-        {entries.length > 1 && (
-          <section data-all-section>
-            <div class="bi-label">
-              <b>{C.all}</b><span>All — {entries.length}</span>
-            </div>
-            {/* 注目に出した1本は重複させず、残りをカードで。注目枠は導入事例で
-                固定なので**先頭とは限らない** — 添字ではなく slug で外す。
-                ページ送りは SSR 全件 + 表示切り替え（Brief 一覧と同じ方式）。 */}
-            <div class="bi-grid">
-              {entries.filter((post) => post.slug !== featured?.slug).map((post) => (
-                <a class="bi-card" href={blogArticlePath(base, post.slug)}>
-                  <div class="bi-thumb">
-                    <BlogCoverAuto category={post.category} slug={post.slug} coverPhoto={post.coverPhoto} cover={post.cover} tags={post.tags} coverLines={post.coverLines} locale={locale} />
-                  </div>
+                <div class="bi-feat-body">
                   <div class="bi-meta">
-                    <span class="bi-cat">{post.category}</span>
-                    <span class="bi-sep">·</span>
-                    <time>{post.date}</time>
+                    {solOf(featured) && <span class="bi-cat">{solLabel(solOf(featured))}</span>}
+                    <time>{featured.date}</time>
                   </div>
-                  <h3 class="bi-card-title">{post.title}</h3>
-                  {post.abstract && <p class="bi-card-ex">{post.abstract}</p>}
-                  <span class="bi-cta">{readCta}</span>
-                </a>
+                  <h2 class="bi-feat-title">{featured.title}</h2>
+                  {featured.abstract && <p class="bi-feat-ex">{featured.abstract}</p>}
+                </div>
+              </a>
+            </section>
+          )}
+
+          <section>
+            <div class="bi-label"><b>{isJa ? "ソリューションから読む" : "Read by solution"}</b></div>
+            <div class="bi-sols">
+              {sols.map((k) => (
+                <button class="bi-sol" type="button" data-go={k}>
+                  <span class="bi-ph">
+                    <em set:html={SOLUTION_ICON[k]} />
+                  </span>
+                  <span class="bi-sol-tx">
+                    <b>{solLabel(k)}</b>
+                    <small>{solSub(k)}</small>
+                  </span>
+                  <i>{solCounts[k]}{isJa ? " 本" : ""}</i>
+                </button>
               ))}
             </div>
-            <nav class="bi-pager" data-pager hidden aria-label="Pagination"></nav>
           </section>
-        )}
 
-        {changelog.length > 0 && (
-          <section class="bi-narrow">
-            <div class="bi-label">
-              <b>{C.changelog}</b><span>{C.changelogEn}</span>
-            </div>
-            <div>
-              {changelog.map((post) => (
-                <a class="bi-crow" href={blogArticlePath(base, post.slug)}>
-                  <span class="bi-acat">{post.category}</span>
-                  <span class="bi-ctitle">{post.title}</span>
-                  <span class="bi-adate">{post.date}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-        )}
+          {entries.length > 1 && (
+            <section data-all-section>
+              <div class="bi-label">
+                <b>{C.all}</b><span>{entries.length}</span>
+              </div>
+              <div class="bi-grid">
+                {entries.filter((post) => post.slug !== featured?.slug).map((post) => (
+                  <a class="bi-card" href={blogArticlePath(base, post.slug)}>
+                    <div class="bi-meta">
+                      {solOf(post) ? <span class="bi-cat">{solLabel(solOf(post))}</span> : <span class="bi-cat o">{post.category}</span>}
+                      <time>{post.date}</time>
+                    </div>
+                    <h3 class="bi-card-title" title={post.title}>{post.title}</h3>
+                    {post.abstract && <p class="bi-card-ex">{shortEx(post.abstract)}</p>}
+                  </a>
+                ))}
+              </div>
+              <nav class="bi-pager" data-pager hidden aria-label="Pagination"></nav>
+            </section>
+          )}
 
-      </div>
-
-      {/* フィルタ結果も同じカードグリッド（注目の1本目も対象に含めるため
-          全 entries を持つ。既定表示では非表示なので重複しない）。 */}
-      <section class="bi-filtered" hidden>
-        <div class="bi-label">
-          <b data-filtered-label></b><span data-filtered-count></span>
+          {changelog.length > 0 && (
+            <section class="bi-narrow">
+              <div class="bi-label"><b>{C.changelog}</b></div>
+              <div>
+                {changelog.map((post) => (
+                  <a class="bi-crow" href={blogArticlePath(base, post.slug)}>
+                    <span class="bi-acat">{post.category}</span>
+                    <span class="bi-ctitle">{post.title}</span>
+                    <span class="bi-adate">{post.date}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
-        <div class="bi-grid">
-          {entries.map((post) => (
-            <a
-              class="bi-card bi-filtered-card"
-              href={blogArticlePath(base, post.slug)}
-              data-category={[post.category, ...(post.secondaryCategories ?? [])].join("|")}
-            >
-              <div class="bi-thumb">
-                <BlogCoverAuto category={post.category} slug={post.slug} coverPhoto={post.coverPhoto} cover={post.cover} tags={post.tags} coverLines={post.coverLines} locale={locale} />
+
+        {/* ソリューションを選んだとき：頭にそのソリューションの絵と一言、下に記事。 */}
+        <section class="bi-filtered" hidden>
+          {sols.map((k) => (
+            <div class="bi-solhead" data-solhead={k} hidden>
+              <span class="bi-ph">
+                <em set:html={SOLUTION_ICON[k]} />
+              </span>
+              <div>
+                <small>{isJa ? "ソリューション" : "Solution"}</small>
+                <h2>{solLabel(k)}</h2>
+                <p>{solSub(k)}</p>
+                <a href={solHref(k)} data-blog-ev="blog_index_solution">{isJa ? "ソリューションのページへ →" : "See the solution →"}</a>
               </div>
-              <div class="bi-meta">
-                <span class="bi-cat">{post.category}</span>
-                <span class="bi-sep">·</span>
-                <time>{post.date}</time>
-              </div>
-              <h3 class="bi-card-title">{post.title}</h3>
-              {post.abstract && <p class="bi-card-ex">{post.abstract}</p>}
-              <span class="bi-cta">{readCta}</span>
-            </a>
+            </div>
           ))}
-        </div>
-        <nav class="bi-pager" data-pager-filtered hidden aria-label="Pagination"></nav>
-      </section>
+          <div class="bi-label">
+            <b data-filtered-label></b><span data-filtered-count></span>
+          </div>
+          <div class="bi-grid">
+            {entries.map((post) => (
+              <a class="bi-card bi-filtered-card" href={blogArticlePath(base, post.slug)} data-category={solOf(post) ?? ""}>
+                <div class="bi-meta">
+                  {solOf(post) && <span class="bi-cat">{solLabel(solOf(post))}</span>}
+                  <time>{post.date}</time>
+                </div>
+                <h3 class="bi-card-title" title={post.title}>{post.title}</h3>
+                {post.abstract && <p class="bi-card-ex">{shortEx(post.abstract)}</p>}
+              </a>
+            ))}
+          </div>
+          <nav class="bi-pager" data-pager-filtered hidden aria-label="Pagination"></nav>
+        </section>
+      </div>
     </div>
   </main>
 
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 </Layout>
 
-<style>
-  /* トークンの値は記事テンプレート（BlogArticleTemplate）と同じもの。 */
-  .bi-page {
-    --ok: #a8e010;
-    --ok-ink: #6f9c00;
-    --ink: #0f1412;
-    --lite: #f3f4f1;
-    --lite-2: #eceee9;
-    --card: #fff;
-    --tx: #12140e;
-    --tx-soft: #2f332b;
-    --muted: #5c6156;
-    --line: #e1e3dd;
-    --sh-m: 0 14px 40px rgba(14, 18, 16, 0.09), 0 2px 6px rgba(14, 18, 16, 0.05);
-    --font-serif-jp: "Space Grotesk", "Noto Serif JP", Georgia, serif;
-    --font-body: "Space Grotesk", "Noto Sans JP", "Hiragino Sans", sans-serif;
-    --font-mono: "Space Mono", monospace;
-
-    background: var(--lite);
-    color: var(--tx-soft);
-    font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.95;
-    letter-spacing: 0.01em;
-    padding: 0;
-    padding-top: 64px; /* sticky ナビ時代の margin-top:64px を padding に変換 — body 背景色の帯を出さない（H1 上の空白修正） */
-  }
-  .bi-container {
-    max-width: calc(1180px + 12vw);
-    margin: 0 auto;
-    padding: 0 6vw;
-  }
-  .bi-page a {
-    text-decoration: none;
-    color: inherit;
-  }
-
-  /* ─── HERO + FILTER ─── */
-  .bi-hero {
-    padding: 46px 0 0;
-  }
-  .bi-h1 {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: clamp(28px, 3.2vw, 38px);
-    letter-spacing: 0.04em;
-    color: var(--tx);
-    margin: 0 0 12px;
-  }
-  .bi-lead {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.95;
-    color: var(--tx-soft);
-    max-width: 62ch;
-  }
-  /* 購読導線（RSS）。Brief 一覧の `.cb-acts` と同じ見た目・同じ位置。 */
-  .bi-acts {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin: 14px 0 0;
-    font-size: 12.5px;
-  }
-  .bi-acts a {
-    color: var(--ok-ink);
-    border-bottom: 1px solid rgba(111, 156, 0, 0.3);
-    padding-bottom: 2px;
-    transition: border-color 0.15s;
-  }
-  .bi-acts a:hover {
-    border-color: var(--ok-ink);
-  }
-  /* カテゴリフィルタ — 説明1行付きのカード型（旧・末尾カテゴリカードの
-     表記をフィルタに統合）。 */
-  .bi-filter {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    margin: 30px 0 0;
-  }
-  .bi-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    text-align: left;
-    font-family: var(--font-body);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px 16px 12px;
-    cursor: pointer;
-    transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s, background 0.18s;
-  }
-  .bi-pill:hover {
-    border-color: rgba(124, 175, 0, 0.5);
-    transform: translateY(-2px);
-    box-shadow: var(--sh-m);
-  }
-  .bi-pill b {
-    font-weight: 600;
-    font-size: 13.5px;
-    color: var(--tx);
-  }
-  .bi-pill span {
-    font-size: 11.5px;
-    line-height: 1.6;
-    color: var(--muted);
-  }
-  .bi-pill i {
-    font-style: normal;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 400;
-    color: var(--muted);
-    margin-left: 2px;
-  }
-  /* 選択中は蛍光地に墨文字（§3.1-2）。 */
-  .bi-pill.on {
-    background: var(--ok);
-    border-color: var(--ok);
-  }
-  .bi-pill.on b,
-  .bi-pill.on i {
-    color: var(--ink);
-  }
-  .bi-pill.on span {
-    color: var(--ink);
-    opacity: 0.72;
-  }
-
-  /* ─── SECTION LABEL ───
-     ラベル行の罫線が上境界を兼ねる。直下に別の全幅罫線は置かない（§6-2）。 */
-  .bi-label {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    margin: 60px 0 22px;
-  }
-  .bi-label b {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: 17px;
-    letter-spacing: 0.06em;
-    color: var(--tx);
-  }
-  .bi-label span {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .bi-label::after {
-    content: "";
-    flex: 1;
-    border-top: 1px solid var(--line);
-  }
-
-  /* ─── サムネイル（共通・16:9） ───
-     4:3 は縦が伸びて抽象カバーの存在感が過剰になる（§3.2）。 */
-  .bi-thumb :global(svg),
-  .bi-thumb :global(.cover-photo) {
-    width: 100%;
-    aspect-ratio: 1200 / 630;
-    height: auto;
-    display: block;
-    border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(24, 36, 26, 0.11);
-    transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
-  }
-  /* ホバー時の微アニメーション: 絵全体がわずかに明るくなり、写真では
-     走査線が一段強く光る。動きは既存の持ち上げ（translateY）に任せ、
-     ここでは光量だけを足す — 「検証済みの記号が反応する」以上はやらない。 */
-  .bi-feat:hover .bi-thumb :global(svg),
-  .bi-feat:hover .bi-thumb :global(.cover-photo),
-  .bi-card:hover .bi-thumb :global(svg),
-  .bi-card:hover .bi-thumb :global(.cover-photo) {
-    filter: brightness(1.045);
-  }
-  .bi-feat:hover .bi-thumb :global(.cover-photo)::before,
-  .bi-card:hover .bi-thumb :global(.cover-photo)::before {
-    opacity: 1;
-    box-shadow: 0 0 9px rgba(168, 224, 16, 0.5);
-  }
-
-  /* ─── FEATURED（7:5・装飾なし） ─── */
-  .bi-feat {
-    display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: 38px;
-    align-items: center;
-  }
-  .bi-feat .bi-thumb :global(svg),
-  .bi-feat .bi-thumb :global(.cover-photo) {
-    border-radius: 14px;
-  }
-  .bi-feat:hover .bi-thumb :global(svg),
-  .bi-feat:hover .bi-thumb :global(.cover-photo) {
-    transform: translateY(-3px);
-    box-shadow: 0 22px 48px rgba(24, 36, 26, 0.17);
-  }
-  .bi-feat-title {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: clamp(19px, 2.1vw, 25px);
-    line-height: 1.6;
-    letter-spacing: 0.03em;
-    color: var(--tx);
-    margin: 12px 0 12px;
-  }
-  .bi-feat-ex {
-    margin: 0 0 18px;
-    font-size: 13.5px;
-    line-height: 1.9;
-    color: var(--tx-soft);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* ─── META（共通） ─── */
-  .bi-meta {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-  }
-  .bi-cat {
-    color: var(--ok-ink);
-  }
-  .bi-sep {
-    opacity: 0.5;
-  }
-  .bi-cta {
-    font-size: 12.5px;
-    color: var(--ok-ink);
-  }
-
-  /* ─── RECENT（3列・ホバーはサムネイルだけが浮く） ─── */
-  .bi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 26px;
-  }
-  .bi-card {
-    display: flex;
-    flex-direction: column;
-  }
-  .bi-card .bi-meta {
-    margin: 16px 0 8px;
-  }
-  .bi-card:hover .bi-thumb :global(svg),
-  .bi-card:hover .bi-thumb :global(.cover-photo) {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 40px rgba(24, 36, 26, 0.16);
-  }
-  .bi-card-title {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 1.7;
-    letter-spacing: 0.03em;
-    color: var(--tx);
-    margin: 0 0 10px;
-  }
-  .bi-card-ex {
-    margin: 0 0 14px;
-    font-size: 13px;
-    line-height: 1.85;
-    color: var(--tx-soft);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .bi-card .bi-cta {
-    margin-top: auto;
-  }
-
-  /* .bi-acat / .bi-adate は変更履歴の行（.bi-crow）が使う。 */
-  .bi-acat {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    color: var(--ok-ink);
-  }
-  .bi-adate {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  /* ─── CHANGELOG（3カラム行・カバーなし） ─── */
-  .bi-narrow {
-    max-width: 980px;
-  }
-  .bi-crow {
-    display: grid;
-    grid-template-columns: 112px 1fr auto;
-    gap: 18px;
-    align-items: baseline;
-    padding: 15px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .bi-crow:hover .bi-ctitle {
-    color: var(--ok-ink);
-  }
-  .bi-ctitle {
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--tx);
-    transition: color 0.15s;
-  }
-
-  /* ─── CATEGORIES ─── */
-  /* 末尾のカテゴリカード節は冒頭のフィルタに統合済み（2026-08-04）。
-     ページ下端の余白は .bi-page の padding が持ち、フッターの margin で
-     body 背景色の帯が出ないようにする。 */
-  .bi-page {
-    padding-bottom: 48px;
-  }
-
-  /* ─── ページ送り（Brief 一覧と同じ言語: 現在ページ=蛍光地に墨文字） ─── */
-  .bi-pager {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin: 26px 0 0;
-  }
-  .bi-pager[hidden] {
-    display: none;
-  }
-  .bi-pager :global(.bi-pager-btn) {
-    min-width: 34px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--muted);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0 8px;
-    cursor: pointer;
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
-  }
-  .bi-pager :global(.bi-pager-btn:hover:not([disabled])) {
-    border-color: rgba(124, 175, 0, 0.5);
-    color: var(--tx);
-  }
-  .bi-pager :global(.bi-pager-btn.is-active) {
-    background: var(--ok);
-    border-color: var(--ok);
-    color: var(--ink);
-    font-weight: 700;
-    cursor: default;
-  }
-  .bi-pager :global(.bi-pager-btn[disabled]) {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  /* ─── FILTERED VIEW / ページ送りの表示切り替え ─── */
-  .bi-view-all[hidden],
-  .bi-filtered[hidden],
-  .bi-card[hidden] {
-    display: none !important;
-  }
-  /* フッターの margin-top:80px が下端の余白を持つ。最後のセクションの
-     行リストで途切れないよう最低限だけ足す。 */
-  .bi-view-all > section:last-child,
-  .bi-filtered {
-    padding-bottom: 8px;
-  }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 1020px) {
-    .bi-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .bi-feat {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .bi-filter {
-      grid-template-columns: 1fr 1fr;
-    }
-    .bi-crow {
-      grid-template-columns: 1fr;
-      gap: 5px;
-    }
-  }
-  @media (max-width: 640px) {
-    .bi-container {
-      padding: 0 24px;
-    }
-    .bi-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bi-thumb :global(svg),
-    .bi-thumb :global(.cover-photo),
-    .bi-pill {
-      transition: none;
-    }
-  }
-</style>
 
 <script is:inline>
   // ─── Category filter（既定はカードグリッド＋ページ送り、フィルタ時は
@@ -721,7 +334,7 @@ const C = isJa
     // ページ送り: SSR は全件のまま、表示だけを PAGE_SIZE 行ずつに切る
     // （Brief 一覧と同じ方式）。「すべての記事」とフィルタ結果の両方に効き、
     // 1ページに収まるときはページャー自体を出さない。
-    var PAGE_SIZE = 9; // 3列×3行 — 「まだ下に長い」フィードバックで 12 から縮小
+    var PAGE_SIZE = 15; // 行の一覧で15本ずつ（2026-12-19）
     var pageAll = 1;
     var pageFiltered = 1;
 
@@ -818,6 +431,9 @@ const C = isJa
         p.classList.toggle("on", isAll ? pf === "all" : pf === filter.toLowerCase());
       });
       if (viewAll) viewAll.hidden = !isAll;
+      document.querySelectorAll("[data-solhead]").forEach(function (h) {
+        h.hidden = isAll || h.getAttribute("data-solhead") !== filter;
+      });
       if (filtered) filtered.hidden = isAll;
       // 絞り込みを変えると母集合が変わるので1ページ目へ戻す（URL も揃える）
       writePageToUrl(1);
@@ -826,19 +442,15 @@ const C = isJa
         activeFilter = filter;
         pageFiltered = 1;
         var labelText = filter;
-        rows.forEach(function (r) {
-          var cats = (r.getAttribute("data-category") || "").split("|");
-          if (
-            cats.some(function (cat) {
-              return cat.toLowerCase() === filter.toLowerCase();
-            })
-          ) {
-            labelText = cats[0] || filter;
+        pills.forEach(function (p) {
+          if ((p.getAttribute("data-filter") || "").toLowerCase() === filter.toLowerCase()) {
+            var b = p.querySelector("b");
+            if (b) labelText = b.textContent;
           }
         });
         var st = paginate(rows, matchesFilter, pageFiltered, pagerFiltered);
         pageFiltered = st.current;
-        if (label) label.textContent = labelText;
+        if (label) label.textContent = /^ja/.test(document.documentElement.lang) ? "記事" : "Articles";
         if (count) count.textContent = String(st.count);
       }
     }
@@ -917,6 +529,17 @@ const C = isJa
               : "#" + f.toLowerCase(),
           );
         }
+      });
+    });
+
+    // 「ソリューションから読む」の絵を押したら、左で選んだのと同じに絞る。
+    document.querySelectorAll("[data-go]").forEach(function (g) {
+      g.addEventListener("click", function () {
+        var f = g.getAttribute("data-go");
+        pills.forEach(function (p) {
+          if (p.getAttribute("data-filter") === f) p.click();
+        });
+        window.scrollTo(0, 0);
       });
     });
 
