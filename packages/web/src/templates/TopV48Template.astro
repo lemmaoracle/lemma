@@ -15,7 +15,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/top-v48.ja.html?raw";
 import bodyEn from "../config/top-v48.en.html?raw";
 import { byDateDesc, getAllPosts, postInCategory, type BlogPost } from "../data/blog";
@@ -245,7 +244,6 @@ const jsonLd = [
   ogImage={isJa ? "https://lemma.frame00.com/assets/og-v48/home.jpg" : "https://lemma.frame00.com/assets/og-v48/home-en.jpg"}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class={isJa ? "top48" : "top48 en"} set:html={body} />
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 

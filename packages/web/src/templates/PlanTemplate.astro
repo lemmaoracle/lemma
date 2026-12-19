@@ -26,7 +26,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import CivicIcon, { type CivicIconName } from "../components/civic/CivicIcon.astro";
 import PlanPriceModule from "../components/pricing/PlanPriceModule.astro";
 import { DISCOVERY_CALL_URL } from "../config/cta";
@@ -43,7 +42,7 @@ const { locale, t, base, planKey } = Astro.props as Props;
 
 // ?plan= lets the Tally form (EkBqDX) record which plan page the inquiry
 // came from. planKey is one of civic / critical / compliance.
-const contactUrl = `${DISCOVERY_CALL_URL[locale]}?plan=${planKey}`;
+const contactUrl = `${DISCOVERY_CALL_URL[locale]}&plan=${planKey}`;
 const useCasesUrl = `${base}/solutions/use-cases/`;
 const C = getPlanContent(planKey, locale);
 
@@ -87,7 +86,6 @@ const breadcrumbJsonLd = {
   <script type="application/ld+json" is:inline set:html={JSON.stringify(serviceJsonLd)} />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   <main class="cv-page">
     <div class="cv-container">

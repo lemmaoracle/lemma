@@ -19,7 +19,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/usecases-index-v14.ja.html?raw";
 import bodyEn from "../config/usecases-index-v14.en.html?raw";
 import { USE_CASE_TASK_GROUPS } from "../config/useCaseTaskGroups";
@@ -70,7 +69,6 @@ const metaDescription = isJa
   pagePath="/solutions/use-cases/"
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class="ucx artpage" set:html={body} />
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 </Layout>

@@ -15,7 +15,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/seal-v4.ja.html?raw";
 import bodyEn from "../config/seal-v4.en.html?raw";
 import "../styles/seal-v4.css";
@@ -46,7 +45,6 @@ const metaDescription = isJa
   pagePath="/seal/"
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class="sealx" set:html={body} />
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 </Layout>

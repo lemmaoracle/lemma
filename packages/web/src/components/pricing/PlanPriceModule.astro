@@ -39,7 +39,7 @@ const inquiryHref = DISCOVERY_CALL_URL[locale];
 // Per-plan inquiry links carry ?plan= so the Tally form (EkBqDX) records which
 // plan the visitor came from. The bottom "問い合わせる" stays plan-less (generic).
 const planInquiry = (plan: "civic" | "critical" | "compliance") =>
-  `${inquiryHref}?plan=${plan}`;
+  `${inquiryHref}&plan=${plan}`;
 
 const t = isJa
   ? {

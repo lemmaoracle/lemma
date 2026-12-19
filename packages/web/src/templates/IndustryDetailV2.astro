@@ -9,7 +9,6 @@ import { getConsultUrl } from "../config/useCaseConsult";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import { localePath, useCaseIndexPath } from "../lib/urls";
 
 export interface IndustryDetailV2Props {
@@ -47,7 +46,6 @@ const C = isJa
   pagePath={`/solutions/use-cases/${entry.slug}/`}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class="ind2">
     <div class="w">
       <nav class="bc" aria-label="breadcrumb">

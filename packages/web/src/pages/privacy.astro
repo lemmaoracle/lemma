@@ -8,7 +8,7 @@ const t = getTranslations(locale);
 const base = "";
 // Mirrors /ja/privacy: once the self-check consult moves to the CLUBS form (key set), name it here.
 const formsEn = CONSULT_CLUBS_FORM_KEY
-  ? "Consultations from the self-check are received through a CLUBS form operated by us, and responses are stored in Japan (Tokyo). Submissions are processed on servers in the United States (Vercel Inc.). Internal notifications of new submissions use Slack (Slack Technologies, LLC, United States) and include only the form title and the sender's name. Other forms are provided by Tally (Tally BV, Belgium) and responses are stored in the EU."
+  ? "Consultations and inquiries (including those from the self-check) are received through a CLUBS form operated by us, and responses are stored in Japan (Tokyo). Submissions are processed on servers in the United States (Vercel Inc.). Internal notifications of new submissions use Slack (Slack Technologies, LLC, United States) and include only the form title and the sender's name. Forms for email updates, whitepaper requests and the developer waitlist are provided by Tally (Tally BV, Belgium) and responses are stored in the EU."
   : "Forms are provided by Tally (Tally BV, Belgium) and responses are stored in the EU.";
 
 const sections: LegalSection[] = [
@@ -109,7 +109,7 @@ const description =
   base={base}
   tag="Privacy Policy"
   title="Privacy Policy"
-  lastUpdated="Last updated: October 26, 2026"
+  lastUpdated="Last updated: December 19, 2026"
   intro={`FRAME00 Inc. (&ldquo;we&rdquo;) provides Lemma (the &ldquo;Service&rdquo;) and its website. This policy describes the data we receive, store, and process, given the cryptographic design of the Service.`}
   sections={sections}
   description={description}

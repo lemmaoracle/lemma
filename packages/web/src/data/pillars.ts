@@ -634,7 +634,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
     useCaseSlugs: ["agent-expense-approval", "agent-procurement", "agent-api-billing", "internal-control-approval-proof"],
     primaryCTA: {
       label: "Talk to us",
-      href: "https://tally.so/r/Pd2Rl5",
+      href: "https://clubs.place/f/oO3hRWnB-YHCztynTKmKLUFY?topic=Lemma%3A%20Contact",
       type: "talk-to-us",
     },
     secondaryCTA: {

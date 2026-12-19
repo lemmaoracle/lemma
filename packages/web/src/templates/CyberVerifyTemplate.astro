@@ -10,7 +10,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import { getConsultUrl } from "../config/useCaseConsult";
 import { localePath } from "../lib/urls";
 
@@ -173,7 +172,6 @@ const C = isJa
   noindex
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   {
     /* JS 有効時のみ、クエリ判定より先に fallback 面を隠してちらつきを防ぐ。

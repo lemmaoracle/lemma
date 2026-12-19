@@ -6,10 +6,10 @@ import { CONSULT_CLUBS_FORM_KEY } from "../../config/cta";
 const locale = "ja";
 const t = getTranslations(locale);
 const base = "/ja";
-// セルフチェックの相談を CLUBS のフォームに替えたら（鍵が入ったら）、委託先と保存先に足す。
+// 相談・問い合わせは CLUBS のフォーム（2026-12-19 にサイト全体を移した）。セルフチェックの相談を CLUBS のフォームに替えたら（鍵が入ったら）、委託先と保存先に足す。
 // 保存先は CLUBS 担当が 2026-10-23 に測ったもの。
 const formsJa = CONSULT_CLUBS_FORM_KEY
-  ? "セルフチェックからのご相談は、当社が運営する CLUBS のフォームで受け付け、入力された情報は日本（東京）に保存されます。送信の処理には米国のサーバー（Vercel Inc.）を使います。届いたことの社内への通知には Slack（Slack Technologies, LLC・米国）を使い、フォームの題名と送り主のお名前だけを送ります。そのほかのフォームは Tally（Tally BV・ベルギー）を利用しており、入力された情報は EU 域内に保存されます。"
+  ? "ご相談・お問い合わせ（セルフチェックからのご相談を含む）は、当社が運営する CLUBS のフォームで受け付け、入力された情報は日本（東京）に保存されます。送信の処理には米国のサーバー（Vercel Inc.）を使います。届いたことの社内への通知には Slack（Slack Technologies, LLC・米国）を使い、フォームの題名と送り主のお名前だけを送ります。メールでのお知らせの登録、ホワイトペーパーの請求、開発者向けの先行登録のフォームは Tally（Tally BV・ベルギー）を利用しており、入力された情報は EU 域内に保存されます。"
   : "フォームは Tally（Tally BV・ベルギー）を利用しており、入力された情報は EU 域内に保存されます。";
 
 const sections: LegalSection[] = [
@@ -117,7 +117,7 @@ const description =
   base={base}
   tag="プライバシーポリシー"
   title="プライバシーポリシー"
-  lastUpdated="最終更新日：2026年10月26日"
+  lastUpdated="最終更新日：2026年12月19日"
   intro="FRAME00株式会社（以下「当社」）は、Lemma（以下「本サービス」）とそのウェブサイトの提供にあたり、利用者の個人情報および技術データを適切に取り扱います。本ポリシーは、本サービスの設計上の特性と、当社が取得・保有・処理するデータの範囲を明示するものです。"
   sections={sections}
   description={description}

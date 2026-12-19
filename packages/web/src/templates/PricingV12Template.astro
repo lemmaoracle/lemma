@@ -17,7 +17,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import bodyJa from "../config/pricing-v12.ja.html?raw";
 import bodyEn from "../config/pricing-v12.en.html?raw";
 import "../styles/pricing-v12.css";
@@ -49,7 +48,6 @@ const metaDescription = isJa
   ogImage={`https://lemma.frame00.com/og/pricing/${locale}.png`}
 >
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
   <main class="prx artpage" set:html={body} />
   <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
 </Layout>

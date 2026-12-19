@@ -23,7 +23,6 @@ import type { Locale, Translations } from "../i18n/translations";
 import Layout from "../layouts/Layout.astro";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import HubSpotDrawer from "../components/HubSpotDrawer.astro";
 import ProofCover from "../components/ProofCover.astro";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { localePath } from "../lib/urls";
@@ -39,7 +38,7 @@ const { locale, t, base } = Astro.props as AuthenticityJaTemplateProps;
 const SITE = "https://lemma.frame00.com";
 const pageUrl = `${SITE}${base}/authenticity/`;
 /** 問い合わせの経由面を Tally 側で拾うためのパラメータ（plan 隠しフィールド）。 */
-const discoveryUrl = `${DISCOVERY_CALL_URL[locale]}?plan=authenticity`;
+const discoveryUrl = `${DISCOVERY_CALL_URL[locale]}&plan=authenticity`;
 const anshinUrl = `${SITE}/ai-gyomu-anshin/`;
 const L = (path: string) => localePath(base, path);
 
@@ -297,7 +296,6 @@ const breadcrumbJsonLd = {
     set:html={JSON.stringify(breadcrumbJsonLd)}
   />
   <Navigation locale={locale} t={t.nav} base={base} />
-  <HubSpotDrawer />
 
   <main class="au2-page">
     <div class="au2-wrap">

@@ -17,8 +17,8 @@
 import type { Locale } from "../i18n/translations";
 
 export const DISCOVERY_CALL_URL: Readonly<Record<Locale, string>> = {
-  ja: "https://tally.so/r/EkBqDX",
-  en: "https://tally.so/r/Pd2Rl5",
+  ja: "https://clubs.place/f/a21vFEzWwVzMREdDuPIQib92?topic=Lemma%EF%BC%9A%E3%82%A8%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%82%A4%E3%82%BA%E7%9B%B8%E8%AB%87",
+  en: "https://clubs.place/f/oO3hRWnB-YHCztynTKmKLUFY?topic=Lemma%3A%20Contact",
 } as const;
 
 /**
@@ -70,8 +70,8 @@ export const CONSULT_CLUBS_FORM_KEY: string = "IpXNlCAuqK8retnycFtVN_Y-";
  * BriefWeeklyCta が `&from=` で足す。
  */
 export const BRIEF_DEMO_CTA_URL: Readonly<Record<Locale, string>> = {
-  ja: `${DISCOVERY_CALL_URL.ja}?ref=brief_demo&utm_source=brief_demo&utm_medium=cta&utm_campaign=brief_to_demo`,
-  en: `${DISCOVERY_CALL_URL.en}?ref=brief_demo&utm_source=brief_demo&utm_medium=cta&utm_campaign=brief_to_demo`,
+  ja: `${DISCOVERY_CALL_URL.ja}&ref=brief_demo&utm_source=brief_demo&utm_medium=cta&utm_campaign=brief_to_demo`,
+  en: `${DISCOVERY_CALL_URL.en}&ref=brief_demo&utm_source=brief_demo&utm_medium=cta&utm_campaign=brief_to_demo`,
 } as const;
 
 /** 定期のメールの登録（日本語）。セルフチェックの結果の下の小さな入口。 */
