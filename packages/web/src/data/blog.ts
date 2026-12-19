@@ -568,7 +568,18 @@ export async function getRelatedPosts(
   const posts = (await loadPosts()).filter((p) => p.locale === locale);
   const currentPost = posts.find((p) => p.slug === slug);
 
-  return !currentPost || !currentPost.category
-    ? []
-    : posts.filter((p) => p.slug !== slug && p.category === currentPost.category).slice(0, limit);
+  if (!currentPost) return [];
+  /* 2026-12-19 回遊：同じタグの数を先に見て、次に同じ分野。どちらも無い記事は出さない。
+     同点は posts の並び（新しい順）のまま。 */
+  const tags = new Set(currentPost.tags ?? []);
+  const score = (p: BlogPost): number =>
+    (p.tags ?? []).filter((t) => tags.has(t)).length * 3 +
+    (currentPost.category && p.category === currentPost.category ? 1 : 0);
+  return posts
+    .filter((p) => p.slug !== slug)
+    .map((p, i) => ({ p, i, s: score(p) }))
+    .filter((x) => x.s > 0)
+    .sort((x, y) => y.s - x.s || x.i - y.i)
+    .slice(0, limit)
+    .map((x) => x.p);
 }
