@@ -264,7 +264,11 @@ const blogSchema = {
                   target="_blank"
                 >
                   <span class="resources-link-label">{link.label}</span>
-                  <span class="resources-link-href">{link.href}</span>
+                  {/* 同じサイトの中は行き先を出さない。外のサイトだけ、ドメインを小さく（2026-12-19）。 */}
+                  {!/^(https:\/\/lemma\.frame00\.com)?\//.test(link.href) && /^https?:\/\//.test(link.href) && (
+                    <span class="resources-link-href">{new URL(link.href).hostname}</span>
+                  )}
+                  <i class="resources-arrow" aria-hidden="true">→</i>
                 </a>
               </li>
             ))}
@@ -663,24 +667,15 @@ const blogSchema = {
     padding: 26px 0 0;
     border-top: 1px solid var(--line);
   }
+  /* 見出しはドキュメントの左の段の見出しと同じ形（2026-12-19）。ライムの線は外した（線をラベル代わりにしない）。 */
   .resources-label,
   .related-label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    color: var(--muted);
-    margin: 0 0 16px;
-  }
-  .resources-label::before,
-  .related-label::before {
-    content: "";
-    display: inline-block;
-    width: 28px;
-    height: 2px;
-    background: var(--ok);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--tx);
+    margin: 0 0 14px;
   }
   .resources-list,
   .related-list {
@@ -706,30 +701,42 @@ const blogSchema = {
   .resources-link:hover,
   .related-item:hover,
   .prevnext-card:hover {
-    border-color: rgba(124, 175, 0, 0.45);
-    transform: translateY(-2px);
-    box-shadow: var(--sh-m);
+    border-color: #12140e;
   }
   .resources-link {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 14px 16px;
+    gap: 2px;
+    padding: 14px 48px 14px 18px;
     margin: 0 0 10px;
   }
   .resources-link-label {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
+    font-family: var(--font-body);
+    font-weight: 700;
     font-size: 14.5px;
-    line-height: 1.7;
-    letter-spacing: 0.03em;
+    line-height: 1.65;
     color: var(--tx);
   }
   .resources-link-href {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     color: var(--muted);
-    word-break: break-all;
+  }
+  .resources-arrow {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    margin-top: -12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--tx);
   }
   .related-item {
     display: flex;
@@ -793,82 +800,58 @@ const blogSchema = {
     color: var(--ok-ink);
   }
 
-  /* ─── CTA（暗いグロッシー面） ─── */
+  /* ─── 誘い（2026-12-19 新しい形）：ドキュメントの「試す」カード（.dtry）と同じ墨の地・角 12px。
+     前の暗いグロッシー面（グラデーションとライムの光）はデザインシステムの「飾りの光は使わない」に合わないのでやめた。 ─── */
   .blog-cta {
-    position: relative;
-    overflow: hidden;
-    margin: 56px 0 0;
-    background: linear-gradient(172deg, #3c443d 0%, #333b34 55%, #2e362f 100%);
-    border-radius: 16px;
-    padding: 38px 36px 34px;
+    margin: 48px 0 0;
+    background: #12140e;
+    border-radius: 12px;
+    padding: 34px 36px 32px;
     text-align: left;
-  }
-  .blog-cta::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      125% 78% at 92% -18%,
-      rgba(168, 224, 16, 0.18),
-      rgba(168, 224, 16, 0) 62%
-    );
-  }
-  .blog-cta > * {
-    position: relative;
-    z-index: 2;
   }
   .cta-h2 {
     font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: clamp(20px, 2.2vw, 26px);
-    line-height: 1.6;
-    letter-spacing: 0.03em;
-    color: #ebefe6;
-    margin: 12px 0 10px;
+    font-weight: 700;
+    font-size: clamp(20px, 2.2vw, 24px);
+    line-height: 1.55;
+    color: #fff;
+    margin: 0 0 10px;
   }
   .cta-h2 em {
     font-style: normal;
     color: var(--ok);
   }
   .cta-text {
-    margin: 0 0 24px;
+    margin: 0 0 22px;
     font-size: 13.5px;
     line-height: 1.9;
-    color: #bcc3b6;
+    color: rgba(255, 255, 255, 0.7);
     max-width: 52ch;
   }
   .cta-btns {
     display: flex;
-    justify-content: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: 14px;
     flex-wrap: wrap;
   }
   .btn-cta-main {
+    display: inline-block;
     font-family: var(--font-body);
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    border-radius: 6px;
-    padding: 12px 22px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: filter 0.18s, border-color 0.18s, color 0.18s;
-  }
-  .btn-cta-main {
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 13px 24px;
     background: var(--ok);
-    color: #0f1412;
-    border: none;
-    box-shadow: 0 4px 14px rgba(168, 224, 16, 0.35);
+    color: #12140e;
+    text-decoration: none;
+    transition: filter 0.15s;
   }
   .btn-cta-main:hover {
     filter: brightness(1.06);
   }
-  .cta-btns { align-items: center; }
   .cta-sm {
     font-size: 12px;
-    color: #9ba296;
+    color: rgba(255, 255, 255, 0.55);
   }
 
   /* ─── NEWSLETTER ─── */
