@@ -1,0 +1,42 @@
+/* Cyber の大きなバナー（Lemma の中のパッケージ・本人 2026-12-17「Lemma 内なので大きなバナーに」）。
+   見た目は Cyber のページの最初の画面と同じ：墨の地に、銀のカード。 */
+:is(.uc48,.cybw) .cyb{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:72px;padding:44px 48px;min-height:300px;box-sizing:border-box;border-radius:12px;background:#12140e;color:#f4f7ef;text-decoration:none;overflow:hidden;isolation:isolate}
+:is(.uc48,.cybw) .cyb .cybc{position:absolute;inset:0;z-index:-1;perspective:1300px}
+:is(.uc48,.cybw) .cyb .cybc:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#12140e 34%,rgba(18,20,14,.55) 58%,transparent 84%),linear-gradient(0deg,#12140e,transparent 42%)}
+:is(.uc48,.cybw) .cyb .cybc i{position:absolute;right:-20px;top:-74px;width:600px;aspect-ratio:1.586;border-radius:22px;border:1px solid #f8fafc;background:repeating-linear-gradient(115deg,#2335490a 0 1px,transparent 1px 4px),linear-gradient(142deg,#f8fafc,#b5bdc9 38%,#edf1f5 64%,#a0acb9);transform:rotateZ(-14deg) rotateX(62deg) rotateY(-6deg);transition:transform .8s ease;font-style:normal}
+:is(.uc48,.cybw) .cyb:hover .cybc i,:is(.uc48,.cybw) .cyb:focus-visible .cybc i{transform:rotateZ(-11deg) rotateX(57deg) rotateY(-3deg)}
+:is(.uc48,.cybw) .cyb .cybc em{position:absolute;top:30px;left:34px;font:400 14px/1 "Space Mono",monospace;letter-spacing:.12em;color:#5e6a77}
+:is(.uc48,.cybw) .cyb .cybc u{position:absolute;right:120px;bottom:40px;font:500 64px/1 "Space Grotesk",sans-serif;letter-spacing:-.06em;text-decoration:none;color:#556371}
+:is(.uc48,.cybw) .cyb .cybt{display:block;min-width:0}
+:is(.uc48,.cybw) .cyb .cybt small{display:block;font-size:14px;font-weight:700;line-height:1.7;color:#c9d2bd}
+:is(.uc48,.cybw) .cyb .cybt b{display:block;margin:6px 0 18px;font:500 72px/1.05 "Space Grotesk",sans-serif;letter-spacing:-.05em;color:#f4f7ef}
+:is(.uc48,.cybw) .cyb .cybt b em{font-style:normal;font-size:16px;letter-spacing:.02em;color:#b9c3d3;margin-left:6px}
+:is(.uc48,.cybw) .cyb .cybt strong{display:block;font-size:19px;font-weight:700;line-height:1.7}
+:is(.uc48,.cybw) .cyb .cybt span{display:block;margin-top:6px;font-size:14px;line-height:1.7;color:#c9d2bd}
+:is(.uc48,.cybw) .cyb .cybg{flex:none;padding:13px 22px;border-radius:4px;background:#f4f7ef;color:#12140e;font-size:14.5px;font-weight:700;line-height:1.5}
+@media(max-width:760px){
+  :is(.uc48,.cybw) .cyb{flex-direction:column;align-items:stretch;gap:24px;margin-top:48px;padding:178px 22px 24px}
+  :is(.uc48,.cybw) .cyb .cybc i{width:380px;right:-60px;top:-66px}
+  :is(.uc48,.cybw) .cyb .cybc u{right:96px;bottom:26px;font-size:44px}
+  :is(.uc48,.cybw) .cyb .cybc:after{background:linear-gradient(0deg,#12140e calc(100% - 172px),rgba(18,20,14,.35) calc(100% - 110px),transparent)}
+  :is(.uc48,.cybw) .cyb .cybt b{font-size:56px}:is(.uc48,.cybw) .cyb .cybt strong{font-size:16.5px}
+  :is(.uc48,.cybw) .cyb .cybg{text-align:center}
+}
+@media(prefers-reduced-motion:reduce){:is(.uc48,.cybw) .cyb .cybc i{transition:none}}
+
+/* Critical Brief（components/CyberBanner.astro）に置くとき。外の余白は置く側で決め、
+   狭い枠（一覧の右の列・スマホ）では、枠の幅でスマホの形に切り替える。 */
+.cybw{position:relative;container-type:inline-size}
+.cybw .cyb{margin-top:0}
+.cybw .cybpr{position:absolute;top:12px;left:14px;z-index:2;padding:2px 6px;border-radius:3px;background:#12140e;color:#c9d2bd;font:400 11px/1.4 "Space Mono",monospace;letter-spacing:.1em;pointer-events:none}
+.cybw .cyb:focus-visible{outline:2px solid #12140e;outline-offset:3px}
+@container (max-width:600px){
+  .cybw .cyb{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:24px;height:100%;padding:178px 22px 24px}
+  .cybw .cyb .cybc i{width:380px;right:-60px;top:-66px}
+  .cybw .cyb .cybc u{right:96px;bottom:26px;font-size:44px}
+  .cybw .cyb .cybc:after{background:linear-gradient(0deg,#12140e calc(100% - 172px),rgba(18,20,14,.35) calc(100% - 110px),transparent)}
+  .cybw .cyb .cybt b{font-size:56px}
+  .cybw .cyb .cybt strong{font-size:16.5px}
+  .cybw .cyb .cybg{text-align:center}
+}
+.cybw .cyb{font-weight:400;letter-spacing:normal}
