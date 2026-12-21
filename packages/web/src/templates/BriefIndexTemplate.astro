@@ -67,7 +67,7 @@ import {
   type BriefIndustrySlug,
   type BriefOperationSlug,
 } from "../config/briefFacets";
-import { indexBannerFor } from "../config/briefServiceBanner";
+import CyberBanner from "../components/CyberBanner.astro";
 import {
   LATEST_COUNT,
   briefsArchiveHref,
@@ -149,7 +149,7 @@ const latestBriefs = briefsByPublishedDesc.slice(0, LATEST_COUNT);
 const briefById = new Map(allBriefs.map((b) => [b.id, b]));
 
 /* ── 一覧トップ（2026-10-17・承認済みモック v6）────────────────────────
- * 新着 3 本（自動）→ 注目（config/briefPicks.ts・1〜2 本のピン）→ 対策から読む（4 タイル）＋点検の帯
+ * 新着 3 本（自動）→ 注目（config/briefPicks.ts・1〜2 本のピン）→ 対策から読む＋Cyber のバナー
  * → そのほかの新着（2 列・影響を言葉で）。脅威タイプ（13）と「よく見られて
  * いる」はトップから外した（脅威タイプ別ページは 90 日で計 2 PV）。脅威タイプ
  * の絞り込みはアーカイブ側に残す。 */
@@ -204,7 +204,6 @@ const controlIntro = BRIEF_CONTROL_SLUGS.map((slug) => ({
   desc: FACET_PLAIN[`control:${slug}`]?.[loc] ?? "",
   example: BRIEF_CONTROL_EXAMPLES[slug][loc],
 }));
-const indexBanner = indexBannerFor(locale);
 /* 一覧の絞り込み（業界・業務・手口）で出す候補。タグの付いた Brief がある値だけ。 */
 const usedIndustries = Object.values(BRIEF_INDUSTRIES).filter((f) =>
   allBriefs.some((b) => (b.data.industries as string[] | undefined)?.includes(f.slug)),
@@ -589,12 +588,11 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
                 </a>
               );
             })}
-            <aside class="ix-banner ix-banner--card" aria-label={indexBanner.label} data-index-banner>
-              <span class="ix-banner-k">{indexBanner.label}</span>
-              <b>{indexBanner.head}</b>
-              <span class="ix-banner-b">{indexBanner.body}</span>
-              <a class="ix-banner-btn" href={indexBanner.href} target="_blank" rel="noopener" data-index-ev="brief_index_banner_click" data-cta="index_banner">{indexBanner.button}</a>
-            </aside>
+            <CyberBanner
+              locale={locale}
+              from="brief_index"
+              ev={{ "data-index-ev": "brief_index_banner_click", "data-cta": "index_banner" }}
+            />
           </div>
         </section>
       )}
@@ -1307,72 +1305,6 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
     font-size: 12px;
     color: #8a9083;
   }
-  .ix-banner {
-    position: relative;
-    overflow: hidden;
-    margin-top: 20px;
-    border-radius: 14px;
-    padding: 26px 30px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 18px 32px;
-    color: #ebefe6;
-    background-color: #2f372f;
-    background-image:
-      radial-gradient(rgba(235, 239, 230, 0.07) 1px, transparent 1.2px),
-      radial-gradient(70% 120% at 92% -20%, rgba(168, 224, 16, 0.24), rgba(168, 224, 16, 0) 60%),
-      linear-gradient(168deg, #3c443d 0%, #2f372f 58%, #272e28 100%);
-    background-size: 22px 22px, 100% 100%, 100% 100%;
-  }
-  .ix-banner-pr {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: #9ba296;
-    border: 1px solid #59645a;
-    border-radius: 3px;
-    padding: 1px 5px;
-    line-height: 1.4;
-  }
-  .ix-banner-tx {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1 1 420px;
-  }
-  .ix-banner-k {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    color: var(--ok);
-  }
-  .ix-banner-tx b {
-    font-family: var(--font-serif-jp);
-    font-weight: 600;
-    font-size: 21px;
-    line-height: 1.5;
-    color: #f3f6ec;
-  }
-  .ix-banner-b {
-    font-size: 13px;
-    line-height: 1.8;
-    color: #bcc3b6;
-  }
-  .ix-banner-btn {
-    display: inline-block;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 12px 22px;
-    border-radius: 8px;
-    background: var(--ok);
-    color: #0f1412;
-    text-decoration: none;
-    white-space: nowrap;
-  }
 
   .ix-rest {
     padding-top: 34px;
@@ -1540,34 +1472,6 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
     .ix-ctl-tx b {
       font-size: 14px;
     }
-    /* スマホでは帯を細く（画面の 3 割を暗い面が占めていた）。 */
-    .ix-banner {
-      padding: 12px 14px;
-      gap: 12px;
-      flex-wrap: nowrap;
-      border-radius: 10px;
-    }
-    .ix-banner-pr,
-    .ix-banner-b {
-      display: none;
-    }
-    .ix-banner-k {
-      font-family: var(--font-body);
-      font-size: 10px;
-      letter-spacing: 0;
-      color: #9ba296;
-    }
-    .ix-banner-k::before {
-      content: "PR · ";
-    }
-    .ix-banner-tx b {
-      font-family: var(--font-body);
-      font-size: 14px;
-    }
-    .ix-banner-btn {
-      font-size: 13px;
-      padding: 9px 12px;
-    }
     .ix-filter {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1592,7 +1496,7 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
       padding-top: 8px;
     }
     /* スマホの崩れの直し（2026-11-02）：セルフチェックの帯は、文を下の段へ送る。
-       点検カードは、旧い帯の「PR ·」を出さず、本文も隠さない。新着の絞り込みは、折り返しで並べる。 */
+       新着の絞り込みは、折り返しで並べる。 */
     .ix-self {
       flex-wrap: wrap;
       gap: 8px 12px;
@@ -1605,25 +1509,6 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
     }
     .ix-self-go {
       margin-left: auto;
-    }
-    .ix-banner--card {
-      padding: 18px 18px 16px;
-    }
-    .ix-banner--card .ix-banner-k::before {
-      content: none;
-    }
-    .ix-banner--card .ix-banner-k {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      color: var(--tx-soft);
-    }
-    .ix-banner--card .ix-banner-b {
-      display: block;
-    }
-    .ix-banner--card b {
-      font-family: var(--font-serif-jp);
-      font-size: 18px;
     }
     .ix-rest .ix-filter {
       display: flex;
@@ -2362,7 +2247,7 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
     }
   }
 
-  /* 注目 1 本＋点検サービスのカード（2026-11-02）。濃い緑の面は注目の 1 本だけ。 */
+  /* 注目 1 本＋Cyber のバナー（2026-12-21）。濃い緑の面は注目の 1 本だけ。 */
   .ix-feature {
     margin-top: 34px;
   }
@@ -2372,47 +2257,6 @@ const methodologyHref = `${base}/critical/briefs/methodology/`;
     grid-template-columns: 1.5fr 1fr;
     gap: 16px;
     align-items: stretch;
-  }
-  .ix-banner--card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-    gap: 10px;
-    margin: 0;
-    padding: 24px 24px 22px;
-    background: #fff;
-    background-image: none;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    color: var(--tx);
-    overflow: visible;
-  }
-  .ix-banner--card::before,
-  .ix-banner--card::after {
-    display: none;
-  }
-  .ix-banner--card .ix-banner-k {
-    text-align: left;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--tx-soft);
-  }
-  .ix-banner--card b {
-    text-wrap: balance;
-    font-family: var(--font-serif-jp);
-    font-size: 21px;
-    line-height: 1.45;
-    color: var(--tx);
-  }
-  .ix-banner--card .ix-banner-b {
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--tx-soft);
-  }
-  .ix-banner--card .ix-banner-btn {
-    align-self: flex-start;
-    margin-top: auto;
   }
   @media (max-width: 900px) {
     .ix-feat-grid {

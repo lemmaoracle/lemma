@@ -1,0 +1,39 @@
+---
+/**
+ * Cyber の大きなバナー。ソリューションのページ（config/usecases-v48/ の `.cyb`）と同じ部品を、
+ * Critical Brief の記事末と一覧に置く（2026-12-21 本人）。見た目は styles/cyber-banner.css に1つだけ持つ。
+ * 文を直すときは、ソリューションのページの4ファイルもそろえる。
+ */
+import type { Locale } from "../i18n/translations";
+import "../styles/cyber-banner.css";
+
+interface Props {
+  locale: Locale;
+  /** どこから来たか（`?ref=`）。 */
+  from: string;
+  /** 広告枠の印（隅の「PR」）を出すか。 */
+  pr?: boolean;
+  /** `<a>` に付ける計測の属性。 */
+  ev?: Record<string, string>;
+}
+const { locale, from, pr = false, ev = {} } = Astro.props;
+const isJa = locale === "ja";
+const href = `${isJa ? "/ja" : ""}/cyber/?ref=${encodeURIComponent(from)}`;
+---
+
+<aside class="cybw" aria-label="Cyber by Lemma" data-svc-banner={pr ? "cyber" : undefined}>
+  {pr && <span class="cybpr">PR</span>}
+  <a class="cyb" href={href} {...ev}>
+    <span class="cybc" aria-hidden="true"><i><em>LEMMA</em><u>Cyber</u></i></span>
+    <span class="cybt">
+      <small>{isJa ? "自社のシステムに組み込むなら" : "Build it into your own system"}</small>
+      <b>Cyber <em>by Lemma</em></b>
+      <strong>
+        {isJa ? "なりすましも、改ざんも。" : "Impersonation. Tampering."}<br />
+        {isJa ? "不正な操作を、実行の直前で止める。" : "Stop unauthorized actions right before they run."}
+      </strong>
+      <span>{isJa ? "確かめる、止める、記録する。そのすべてを、ひとつに。" : "Verify, stop, record. All in one package."}</span>
+    </span>
+    <span class="cybg">{isJa ? "Cyber を見る　→" : "See Cyber　→"}</span>
+  </a>
+</aside>
