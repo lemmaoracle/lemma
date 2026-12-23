@@ -144,11 +144,19 @@ interface TitleStyle {
   readonly weight: 600 | 700;
   readonly bottomPad: number;
   readonly balance: boolean;
-  /** 題を下に寄せず、画面のまん中（やや下）に置く。 */
-  readonly center: boolean;
+  /**
+   * ソリューションの絵のときだけ持つ。かたまり（札とラベルの行＋題）の上端の y。
+   * 札は SVG で描くので、文字の側は上端を決め打ちにして、札と同じ行にラベルを置く。
+   */
+  readonly top?: number;
 }
-/** まん中に置くとき、上にだけ足す余白。ワードマークと札の分、重心を少し下げる。 */
-const HERO_TOP_PAD = 56;
+/** 札の一辺。ラベルは札の右に、札の高さのまん中で並べる。 */
+const SOL_CARD_SIZE = 96;
+/** 札とラベルのあいだ／札の行と題のあいだ。 */
+const SOL_LABEL_GAP = 24;
+const SOL_ROW_GAP = 26;
+/** かたまりを上下のまん中に置くとき、上にだけ足す余白（右上のワードマークの分）。 */
+const HERO_TOP_PAD = 24;
 const DEFAULT_TITLE: TitleStyle = {
   size: TITLE_SIZE,
   lineHeight: TITLE_LINE_HEIGHT,
@@ -156,7 +164,6 @@ const DEFAULT_TITLE: TitleStyle = {
   weight: 600,
   bottomPad: BOTTOM_PAD,
   balance: false,
-  center: false,
 };
 const titleUnits = (title: string): number =>
   Array.from(title).reduce((n, ch) => n + (ch.charCodeAt(0) < 0x2000 ? 0.55 : 1), 0);
@@ -165,14 +172,18 @@ const heroTitle = (title: string): TitleStyle => {
   const width = COVER_WIDTH - SIDE_PAD * 2;
   const fits = (size: number, lines: number): boolean => units * size <= width * lines * 0.94;
   const size = fits(68, 2) ? 68 : fits(58, 3) ? 58 : TITLE_SIZE;
+  const lineHeight = 1.36;
+  /* 行数は字数からの見積もり。外れても、かたまりの上下の位置が半行ずれるだけ。 */
+  const lines = Math.min(TITLE_MAX_LINES, Math.max(1, Math.ceil((units * size) / (width * 0.94))));
+  const block = SOL_CARD_SIZE + SOL_ROW_GAP + lines * size * lineHeight;
   return {
     size,
-    lineHeight: 1.36,
+    lineHeight,
     family: "TitleBold",
     weight: 700,
     bottomPad: 0,
     balance: size === 68,
-    center: true,
+    top: Math.round(HERO_TOP_PAD + (COVER_HEIGHT - HERO_TOP_PAD - block) / 2),
   };
 };
 
@@ -188,10 +199,10 @@ const textNode = (
     style: {
       display: "flex",
       flexDirection: "column",
-      justifyContent: t.center ? "center" : "flex-end",
+      justifyContent: t.top === undefined ? "flex-end" : "flex-start",
       width: COVER_WIDTH,
       height: COVER_HEIGHT,
-      padding: `${String(t.center ? HERO_TOP_PAD : 0)}px ${String(SIDE_PAD)}px ${String(t.bottomPad)}px`,
+      padding: `${String(t.top ?? 0)}px ${String(SIDE_PAD)}px ${String(t.bottomPad)}px`,
     },
     children: [
       {
@@ -204,7 +215,15 @@ const textNode = (
             letterSpacing: LABEL_TRACKING,
             color: limeFor(light),
             ...(shadow ? { textShadow: PHOTO_TEXT_SHADOW } : {}),
-            marginBottom: 20,
+            /* ソリューションの絵では、札の右に、札の高さのまん中で並べる。 */
+            ...(t.top === undefined
+              ? { marginBottom: 20 }
+              : {
+                  alignItems: "center",
+                  height: SOL_CARD_SIZE,
+                  paddingLeft: SOL_CARD_SIZE + SOL_LABEL_GAP,
+                  marginBottom: SOL_ROW_GAP,
+                }),
           },
           children: category.toUpperCase(),
         },
@@ -345,21 +364,24 @@ const photoArtwork = (post: BlogPost): string | undefined => {
  * から読む」の札（`styles/blog-list.css` の `.bi-ph`）と同じ、淡いライムの方眼に
  * 白い角丸の札と線のアイコン。深紫の抽象カバーは SNS で暗く沈んでいた。
  *
- * 主役は題。札は右上に小さく置いて、どのソリューションの記事かの印にとどめる。
- * 題は画面のまん中（やや下）に置き、最大3行で右端まで伸びる。札の下端（y≒206）は、
- * 3行のときの1行目の字の上端（y≒250）より上に収まる。カテゴリのラベルは左端なので
- * 札と並んでも重ならない。ワードマークの下。
+ * 主役は題。札は題の左上に小さく置き、右にカテゴリのラベルを並べる——札・ラベル・題が
+ * 左端でそろった1つのかたまりになり、上から順に読める。右上はワードマークだけにする
+ * （札を右上に置くと、ワードマークの真下に印が2つ重なって見えた）。
+ * かたまりは上下のまん中に置く。上端の y は `heroTitle` が題の行数から決める。
  */
-const SOL_CARD = { cx: 1040, cy: 150, size: 112, rx: 27 } as const;
-const SOL_ICON_SIZE = 74;
+const SOL_CARD_RX = 23;
+const SOL_ICON_SIZE = 64;
 const SOL_INK = "#12140E";
 
-const solutionArtwork = (solution: SolutionSlug): string => {
+const solutionArtwork = (solution: SolutionSlug, top: number): string => {
   const w = String(COVER_WIDTH);
   const h = String(COVER_HEIGHT);
-  const { cx, cy, size, rx } = SOL_CARD;
-  const x = cx - size / 2;
-  const y = cy - size / 2;
+  const size = SOL_CARD_SIZE;
+  const rx = SOL_CARD_RX;
+  const x = SIDE_PAD;
+  const y = top;
+  const cx = x + size / 2;
+  const cy = y + size / 2;
   const card = (extra: string): string =>
     `<rect x="${String(x)}" y="${String(y)}" width="${String(size)}" height="${String(size)}" rx="${String(rx)}" ${extra}/>`;
   /* アイコンの線の内側は、一覧の CSS（`[fill="none"] { fill: #f4f8e6 }`）と同じ淡いライム。 */
@@ -381,15 +403,15 @@ const solutionArtwork = (solution: SolutionSlug): string => {
     `<stop offset="0" stop-color="${LIME}" stop-opacity=".32"/>`,
     `<stop offset=".7" stop-color="${LIME}" stop-opacity="0"/>`,
     "</radialGradient>",
-    '<filter id="og-sol-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>',
+    '<filter id="og-sol-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>',
     "</defs>",
     `<rect width="${w}" height="${h}" fill="url(#og-sol-bg)"/>`,
     `<rect width="${w}" height="${h}" fill="url(#og-sol-grid)"/>`,
     `<rect width="${w}" height="${h}" fill="url(#og-sol-glow)"/>`,
     /* 後ろに傾いた半透明の札 */
-    `<g transform="rotate(-9 ${String(cx)} ${String(cy)}) translate(-31 8)">${card(`fill="#FFFFFF" fill-opacity=".55" stroke="${SOL_INK}" stroke-opacity=".08" stroke-width="1"`)}</g>`,
+    `<g transform="rotate(-9 ${String(cx)} ${String(cy)}) translate(-26 7)">${card(`fill="#FFFFFF" fill-opacity=".55" stroke="${SOL_INK}" stroke-opacity=".08" stroke-width="1"`)}</g>`,
     /* 札の影 → 札 → アイコン */
-    `<rect x="${String(x + 12)}" y="${String(y + 32)}" width="${String(size - 24)}" height="${String(size - 22)}" rx="${String(rx)}" fill="${SOL_INK}" fill-opacity=".3" filter="url(#og-sol-shadow)"/>`,
+    `<rect x="${String(x + 10)}" y="${String(y + 28)}" width="${String(size - 20)}" height="${String(size - 20)}" rx="${String(rx)}" fill="${SOL_INK}" fill-opacity=".3" filter="url(#og-sol-shadow)"/>`,
     card(`fill="#FFFFFF" stroke="${SOL_INK}" stroke-opacity=".12" stroke-width="1"`),
     icon,
   ].join("");
@@ -402,19 +424,17 @@ export async function renderBlogOg(post: BlogPost): Promise<Buffer> {
     photo === undefined && !(post.tags?.includes("case-study") ?? false) ? solutionOf(post) : null;
   // 写真はヴェールとスクリムで暗くなるので、明地カバーの文字色は使わない。
   const light = photo === undefined && (solution !== null || isLightCover(post.category));
+  const title = post.ogTitle ?? post.title;
+  const hero = solution !== null ? heroTitle(title) : undefined;
   const textSvg = await satori(
-    textNode(
-      post.category,
-      post.ogTitle ?? post.title,
-      light,
-      photo !== undefined,
-      solution !== null ? heroTitle(post.ogTitle ?? post.title) : DEFAULT_TITLE,
-    ) as Parameters<typeof satori>[0],
+    textNode(post.category, title, light, photo !== undefined, hero ?? DEFAULT_TITLE) as Parameters<
+      typeof satori
+    >[0],
     { width: COVER_WIDTH, height: COVER_HEIGHT, fonts: FONTS },
   );
   const artwork =
-    solution !== null
-      ? solutionArtwork(solution) + logoSvg(true)
+    solution !== null && hero?.top !== undefined
+      ? solutionArtwork(solution, hero.top) + logoSvg(true)
       : photo === undefined
         ? coverArtwork(post.category, post.slug, {
             blockOpacity: OG_BLOCK_OPACITY,
