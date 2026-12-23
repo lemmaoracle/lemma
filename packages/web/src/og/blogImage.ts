@@ -144,7 +144,11 @@ interface TitleStyle {
   readonly weight: 600 | 700;
   readonly bottomPad: number;
   readonly balance: boolean;
+  /** 題を下に寄せず、画面のまん中（やや下）に置く。 */
+  readonly center: boolean;
 }
+/** まん中に置くとき、上にだけ足す余白。ワードマークと札の分、重心を少し下げる。 */
+const HERO_TOP_PAD = 56;
 const DEFAULT_TITLE: TitleStyle = {
   size: TITLE_SIZE,
   lineHeight: TITLE_LINE_HEIGHT,
@@ -152,6 +156,7 @@ const DEFAULT_TITLE: TitleStyle = {
   weight: 600,
   bottomPad: BOTTOM_PAD,
   balance: false,
+  center: false,
 };
 const titleUnits = (title: string): number =>
   Array.from(title).reduce((n, ch) => n + (ch.charCodeAt(0) < 0x2000 ? 0.55 : 1), 0);
@@ -165,8 +170,9 @@ const heroTitle = (title: string): TitleStyle => {
     lineHeight: 1.36,
     family: "TitleBold",
     weight: 700,
-    bottomPad: 84,
+    bottomPad: 0,
     balance: size === 68,
+    center: true,
   };
 };
 
@@ -182,10 +188,10 @@ const textNode = (
     style: {
       display: "flex",
       flexDirection: "column",
-      justifyContent: "flex-end",
+      justifyContent: t.center ? "center" : "flex-end",
       width: COVER_WIDTH,
       height: COVER_HEIGHT,
-      padding: `0 ${String(SIDE_PAD)}px ${String(t.bottomPad)}px`,
+      padding: `${String(t.center ? HERO_TOP_PAD : 0)}px ${String(SIDE_PAD)}px ${String(t.bottomPad)}px`,
     },
     children: [
       {
@@ -340,8 +346,9 @@ const photoArtwork = (post: BlogPost): string | undefined => {
  * 白い角丸の札と線のアイコン。深紫の抽象カバーは SNS で暗く沈んでいた。
  *
  * 主役は題。札は右上に小さく置いて、どのソリューションの記事かの印にとどめる。
- * 題は左下から最大3行で右端まで伸びるので、札の下端（y≒206）を、58px で3行の
- * ときの1行目（y≒310）とカテゴリのラベルより上に収める。ワードマークの下。
+ * 題は画面のまん中（やや下）に置き、最大3行で右端まで伸びる。札の下端（y≒206）は、
+ * 3行のときの1行目の字の上端（y≒250）より上に収まる。カテゴリのラベルは左端なので
+ * 札と並んでも重ならない。ワードマークの下。
  */
 const SOL_CARD = { cx: 1040, cy: 150, size: 112, rx: 27 } as const;
 const SOL_ICON_SIZE = 74;
