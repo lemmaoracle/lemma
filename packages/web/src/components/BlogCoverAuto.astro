@@ -15,6 +15,8 @@
 import BlogCover from "./BlogCover.astro";
 import { resolveCoverImage } from "../lib/coverPhoto";
 import { caseStudyCardSvg } from "../lib/caseStudyCover";
+import { solutionOf } from "../lib/blogSolution";
+import { solutionCoverSvg } from "../lib/blogSolutionArt";
 
 interface Props {
   readonly category: string;
@@ -27,9 +29,11 @@ interface Props {
   /** 生成カバーに載せる主文（1要素 = 1行）。 */
   readonly coverLines?: ReadonlyArray<string>;
   readonly locale?: "ja" | "en";
+  /** frontmatter `solution`。ソリューションが決まる記事は、写真があってもライムの絵にする（2026-12-23）。 */
+  readonly solution?: string;
 }
 
-const { category, slug, coverPhoto, cover, tags, coverLines, locale } = Astro.props;
+const { category, slug, coverPhoto, cover, tags, coverLines, locale, solution } = Astro.props;
 const photoSrc = resolveCoverImage({ coverPhoto, cover });
 /* 導入事例は写真ではなく生成カバー。写真用の色調・ヴェール・走査線は
    図版には掛けない（`saturate(.62)` がライムを潰すため — 詳細は
@@ -42,22 +46,33 @@ const caseSvg =
         key: slug,
       })
     : undefined;
+/* ソリューションが決まる記事は、共有用画像と同じ淡いライムの絵（写真より先）。決まらない記事は今までどおり。 */
+const sol = caseSvg ? null : solutionOf({ solution, tags });
+const solSvg = sol ? solutionCoverSvg(sol) : undefined;
 ---
 
-{caseSvg ? (
-  <span class="cover-art" set:html={caseSvg} />
-) : photoSrc ? (
-  <span class="cover-photo" aria-hidden="true">
-    <img src={photoSrc} alt="" loading="lazy" />
-  </span>
-) : (
-  <BlogCover category={category} slug={slug} />
-)}
+{
+  caseSvg ? (
+    <span class="cover-art" set:html={caseSvg} />
+  ) : solSvg ? (
+    <span class="cover-art" set:html={solSvg} />
+  ) : photoSrc ? (
+    <span class="cover-photo" aria-hidden="true">
+      <img src={photoSrc} alt="" loading="lazy" />
+    </span>
+  ) : (
+    <BlogCover category={category} slug={slug} />
+  )
+}
 
 <style>
   /* 生成カバーは地を自前で持つので、写真用の処理は一切掛けない。 */
-  .cover-art { display: block; overflow: hidden; }
-  .cover-art :global(svg) { width: 100%; height: 100%; display: block; }
+  .cover-art { display: block; overflow: hidden; width: 100%; height: 100%; }
+  .cover-art :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
   .cover-photo {
     --cover-scan-top: 62%;
     --cover-scan-height: 2px;
@@ -100,6 +115,8 @@ const caseSvg =
     opacity: 0.85;
     pointer-events: none;
     z-index: 1;
-    transition: opacity 0.18s, box-shadow 0.18s;
+    transition:
+      opacity 0.18s,
+      box-shadow 0.18s;
   }
 </style>

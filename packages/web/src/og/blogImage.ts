@@ -418,10 +418,10 @@ const solutionArtwork = (solution: SolutionSlug, top: number): string => {
 };
 
 export async function renderBlogOg(post: BlogPost): Promise<Buffer> {
-  const photo = photoArtwork(post);
   // 導入事例は別のカバーを持つので、ここでは替えない。
-  const solution =
-    photo === undefined && !(post.tags?.includes("case-study") ?? false) ? solutionOf(post) : null;
+  // 写真のある記事も、ソリューションが決まればライムの絵にそろえる（2026-12-23 本人）。
+  const solution = (post.tags?.includes("case-study") ?? false) ? null : solutionOf(post);
+  const photo = solution === null ? photoArtwork(post) : undefined;
   // 写真はヴェールとスクリムで暗くなるので、明地カバーの文字色は使わない。
   const light = photo === undefined && (solution !== null || isLightCover(post.category));
   const title = post.ogTitle ?? post.title;
