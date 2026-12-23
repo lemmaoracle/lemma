@@ -71,6 +71,12 @@ const FONTS = [
     style: "normal" as const,
   },
   {
+    name: "TitleBold",
+    data: OG_FONT_DATA.jaBold,
+    weight: 700 as const,
+    style: "normal" as const,
+  },
+  {
     name: "Label",
     data: OG_FONT_DATA.spaceMonoRegular,
     weight: 400 as const,
@@ -125,7 +131,52 @@ const logoHaloSvg = (): string =>
   '<feGaussianBlur stdDeviation="9"/></filter></defs>' +
   `<g filter="url(#og-logo-halo)" opacity=".95" stroke="#0A0E0B" stroke-width="9">${logoPaths("#0A0E0B")}</g>`;
 
-const textNode = (category: string, title: string, light: boolean, shadow: boolean): unknown => ({
+/**
+ * ソリューションの絵（明るいライムの地）では、題を主役にする（2026-12-23）。
+ * 太字にして、題の長さに合わせて大きくする。行の幅は 1040px。全角1字を 1、
+ * 半角を 0.55 と数えて、2行に収まるなら 68px、3行に収まるなら 58px、
+ * それより長ければ既定の 52px（3行を超えた分は「…」）。
+ */
+interface TitleStyle {
+  readonly size: number;
+  readonly lineHeight: number;
+  readonly family: "Title" | "TitleBold";
+  readonly weight: 600 | 700;
+  readonly bottomPad: number;
+  readonly balance: boolean;
+}
+const DEFAULT_TITLE: TitleStyle = {
+  size: TITLE_SIZE,
+  lineHeight: TITLE_LINE_HEIGHT,
+  family: "Title",
+  weight: 600,
+  bottomPad: BOTTOM_PAD,
+  balance: false,
+};
+const titleUnits = (title: string): number =>
+  Array.from(title).reduce((n, ch) => n + (ch.charCodeAt(0) < 0x2000 ? 0.55 : 1), 0);
+const heroTitle = (title: string): TitleStyle => {
+  const units = titleUnits(title);
+  const width = COVER_WIDTH - SIDE_PAD * 2;
+  const fits = (size: number, lines: number): boolean => units * size <= width * lines * 0.94;
+  const size = fits(68, 2) ? 68 : fits(58, 3) ? 58 : TITLE_SIZE;
+  return {
+    size,
+    lineHeight: 1.36,
+    family: "TitleBold",
+    weight: 700,
+    bottomPad: 84,
+    balance: size === 68,
+  };
+};
+
+const textNode = (
+  category: string,
+  title: string,
+  light: boolean,
+  shadow: boolean,
+  t: TitleStyle = DEFAULT_TITLE,
+): unknown => ({
   type: "div",
   props: {
     style: {
@@ -134,7 +185,7 @@ const textNode = (category: string, title: string, light: boolean, shadow: boole
       justifyContent: "flex-end",
       width: COVER_WIDTH,
       height: COVER_HEIGHT,
-      padding: `0 ${String(SIDE_PAD)}px ${String(BOTTOM_PAD)}px`,
+      padding: `0 ${String(SIDE_PAD)}px ${String(t.bottomPad)}px`,
     },
     children: [
       {
@@ -157,10 +208,13 @@ const textNode = (category: string, title: string, light: boolean, shadow: boole
         props: {
           style: {
             display: "block",
-            fontFamily: "Title",
-            fontWeight: 600,
-            fontSize: TITLE_SIZE,
-            lineHeight: TITLE_LINE_HEIGHT,
+            fontFamily: t.family,
+            fontWeight: t.weight,
+            fontSize: t.size,
+            lineHeight: t.lineHeight,
+            /* 2行に収まる題は行の長さをそろえる（2行目に1〜2字だけ残さない）。
+               3行の題に掛けると、satori が幅を狭めすぎて末尾が「…」で切れる。 */
+            ...(t.balance ? { textWrap: "balance" } : {}),
             color: inkFor(light),
             ...(shadow ? { textShadow: PHOTO_TEXT_SHADOW } : {}),
             lineClamp: TITLE_MAX_LINES,
@@ -285,11 +339,12 @@ const photoArtwork = (post: BlogPost): string | undefined => {
  * から読む」の札（`styles/blog-list.css` の `.bi-ph`）と同じ、淡いライムの方眼に
  * 白い角丸の札と線のアイコン。深紫の抽象カバーは SNS で暗く沈んでいた。
  *
- * 札は右上に置く。タイトルは左下から最大3行で右端まで伸びるので、札の下端を
- * 3行のときの1行目（y≒255）より上に収める。ワードマーク（y 20〜52）の下。
+ * 主役は題。札は右上に小さく置いて、どのソリューションの記事かの印にとどめる。
+ * 題は左下から最大3行で右端まで伸びるので、札の下端（y≒206）を、58px で3行の
+ * ときの1行目（y≒310）とカテゴリのラベルより上に収める。ワードマークの下。
  */
-const SOL_CARD = { cx: 990, cy: 168, size: 150, rx: 36 } as const;
-const SOL_ICON_SIZE = 100;
+const SOL_CARD = { cx: 1040, cy: 150, size: 112, rx: 27 } as const;
+const SOL_ICON_SIZE = 74;
 const SOL_INK = "#12140E";
 
 const solutionArtwork = (solution: SolutionSlug): string => {
@@ -316,18 +371,18 @@ const solutionArtwork = (solution: SolutionSlug): string => {
     `<path d="M40 0H0V40" fill="none" stroke="${SOL_INK}" stroke-opacity=".05" stroke-width="1"/>`,
     "</pattern>",
     `<radialGradient id="og-sol-glow" gradientUnits="userSpaceOnUse" cx="${String(cx)}" cy="${String(cy + 20)}" r="420" gradientTransform="translate(0 ${String((cy + 20) * 0.4)}) scale(1 .6)">`,
-    `<stop offset="0" stop-color="${LIME}" stop-opacity=".45"/>`,
+    `<stop offset="0" stop-color="${LIME}" stop-opacity=".32"/>`,
     `<stop offset=".7" stop-color="${LIME}" stop-opacity="0"/>`,
     "</radialGradient>",
-    '<filter id="og-sol-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>',
+    '<filter id="og-sol-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>',
     "</defs>",
     `<rect width="${w}" height="${h}" fill="url(#og-sol-bg)"/>`,
     `<rect width="${w}" height="${h}" fill="url(#og-sol-grid)"/>`,
     `<rect width="${w}" height="${h}" fill="url(#og-sol-glow)"/>`,
     /* 後ろに傾いた半透明の札 */
-    `<g transform="rotate(-9 ${String(cx)} ${String(cy)}) translate(-42 10)">${card(`fill="#FFFFFF" fill-opacity=".55" stroke="${SOL_INK}" stroke-opacity=".08" stroke-width="1"`)}</g>`,
+    `<g transform="rotate(-9 ${String(cx)} ${String(cy)}) translate(-31 8)">${card(`fill="#FFFFFF" fill-opacity=".55" stroke="${SOL_INK}" stroke-opacity=".08" stroke-width="1"`)}</g>`,
     /* 札の影 → 札 → アイコン */
-    `<rect x="${String(x + 16)}" y="${String(y + 44)}" width="${String(size - 32)}" height="${String(size - 30)}" rx="${String(rx)}" fill="${SOL_INK}" fill-opacity=".3" filter="url(#og-sol-shadow)"/>`,
+    `<rect x="${String(x + 12)}" y="${String(y + 32)}" width="${String(size - 24)}" height="${String(size - 22)}" rx="${String(rx)}" fill="${SOL_INK}" fill-opacity=".3" filter="url(#og-sol-shadow)"/>`,
     card(`fill="#FFFFFF" stroke="${SOL_INK}" stroke-opacity=".12" stroke-width="1"`),
     icon,
   ].join("");
@@ -341,9 +396,13 @@ export async function renderBlogOg(post: BlogPost): Promise<Buffer> {
   // 写真はヴェールとスクリムで暗くなるので、明地カバーの文字色は使わない。
   const light = photo === undefined && (solution !== null || isLightCover(post.category));
   const textSvg = await satori(
-    textNode(post.category, post.ogTitle ?? post.title, light, photo !== undefined) as Parameters<
-      typeof satori
-    >[0],
+    textNode(
+      post.category,
+      post.ogTitle ?? post.title,
+      light,
+      photo !== undefined,
+      solution !== null ? heroTitle(post.ogTitle ?? post.title) : DEFAULT_TITLE,
+    ) as Parameters<typeof satori>[0],
     { width: COVER_WIDTH, height: COVER_HEIGHT, fonts: FONTS },
   );
   const artwork =
