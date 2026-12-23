@@ -27,12 +27,10 @@ import Layout from "../layouts/Layout.astro";
 import "../styles/docs-v49.css";
 import Navigation from "../components/Navigation.astro";
 import Footer from "../components/FooterRenewal.astro";
-import BlogCover from "../components/BlogCover.astro";
 import BriefDraftReview from "../components/BriefDraftReview.astro";
 import { BLOG_REVIEW_URL } from "../config/blogReview";
 import { blogFactCheckLabel } from "../lib/blogFactCheck";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
-import { resolveCoverImage } from "../lib/coverPhoto";
 import { caseStudyCardSvg } from "../lib/caseStudyCover";
 import { DISCOVERY_CALL_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
@@ -121,7 +119,6 @@ const solution = solutionSlug ? { slug: solutionSlug, label: SOLUTION_TEXT[solut
 
 /* 写真カバー（§C-2）: coverPhoto が指定され public/ に実在するときだけ。
    無ければ従来どおり category+slug の抽象パターンに落ちる。 */
-const coverPhotoSrc = resolveCoverImage(post);
 /* 導入事例は生成カバー。写真用の処理（色調・ヴェール・走査線）は掛けない。 */
 const caseCoverSvg =
   (post.tags?.includes("case-study") ?? false)
@@ -239,17 +236,8 @@ const blogSchema = {
           走査線は CSS 加工 — §C-3、JPEG に焼き込まない）、無ければ従来の
           カテゴリ+slug 抽象パターン。索引・関連カード・OGP は写真対応まで
           抽象のまま（§C-4 は写真到着後に確定）。 */}
-      {caseCoverSvg ? (
-        <figure class="cover-art" set:html={caseCoverSvg} />
-      ) : coverPhotoSrc ? (
-        <figure class="blog-cover cover--photo">
-          <img src={coverPhotoSrc} alt="" loading="eager" />
-        </figure>
-      ) : (
-        <figure class="blog-cover">
-          <BlogCover category={post.category} slug={post.slug} />
-        </figure>
-      )}
+      {/* 2026-12-23 本人：記事ページのカバー（写真・抽象）は外した。題のすぐ下から本文に入る。導入事例の生成カバーだけ残す。 */}
+      {caseCoverSvg && <figure class="cover-art" set:html={caseCoverSvg} />}
 
       <div class="blog-prose dprose" set:html={body} />
 
@@ -313,7 +301,7 @@ const blogSchema = {
               <li>
                 <a href={blogArticlePath(base, r.slug)} class="related-item" data-blog-ev="blog_related">
                   <div class="related-thumb">
-                    <BlogCoverAuto category={r.category} slug={r.slug} coverPhoto={r.coverPhoto} cover={r.cover} tags={r.tags} coverLines={r.coverLines} locale={locale} />
+                    <BlogCoverAuto category={r.category} slug={r.slug} coverPhoto={r.coverPhoto} cover={r.cover} tags={r.tags} coverLines={r.coverLines} locale={locale} solution={r.solution} />
                   </div>
                   <div class="related-body">
                     <div class="related-cat">
