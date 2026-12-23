@@ -84,7 +84,16 @@ const homeLabel = locale === "ja" ? "ホーム" : "Home";
 const isJa = locale === "ja";
 
 /* 本文の h2 に id を付け、右の「この記事」を作る（ドキュメントと同じ形・2026-12-18）。 */
-const stripTags = (h: string): string => h.replace(/<[^>]+>/g, "").trim();
+/* 見出しの HTML には実体参照（&quot; &#39; など）が入る。目次は文字として出すので、ここで戻す
+   （戻さないと Astro がもう一度エスケープして「&quot;」がそのまま見える・2026-12-23）。&amp; は最後に。 */
+const ENTITY: Record<string, string> = { quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+const decodeEntities = (t: string): string =>
+  t
+    .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_m, dec: string) => String.fromCodePoint(Number(dec)))
+    .replace(/&(quot|apos|lt|gt|nbsp);/g, (_m, name: string) => ENTITY[name] ?? "")
+    .replace(/&amp;/g, "&");
+const stripTags = (h: string): string => decodeEntities(h.replace(/<[^>]+>/g, "")).trim();
 const toc: { id: string; text: string }[] = [];
 const bodyRaw = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: string, inner: string) => {
   const has = /\sid="([^"]+)"/.exec(attrs);
