@@ -26,6 +26,8 @@ import satori from "satori";
 import type { BlogPost } from "../data/blog";
 import { COVER_HEIGHT, COVER_WIDTH, coverArtwork, isLightCover } from "../lib/blogCover";
 import { resolveCoverImage } from "../lib/coverPhoto";
+import { solutionOf, type SolutionSlug } from "../lib/blogSolution";
+import { SOLUTION_ICON } from "../lib/blogSolutionArt";
 import { LEMMA_LOGO_PATHS } from "./lemmaWordmark";
 import { OG_FONT_DATA } from "./ogBase";
 
@@ -277,10 +279,67 @@ const photoArtwork = (post: BlogPost): string | undefined => {
   ].join("");
 };
 
+/**
+ * ソリューションの絵（2026-12-23）。写真を持たない記事のうち、ソリューションが
+ * 決まるものは、暗い抽象カバーではなくこちらにする——ブログ一覧の「ソリューション
+ * から読む」の札（`styles/blog-list.css` の `.bi-ph`）と同じ、淡いライムの方眼に
+ * 白い角丸の札と線のアイコン。深紫の抽象カバーは SNS で暗く沈んでいた。
+ *
+ * 札は右上に置く。タイトルは左下から最大3行で右端まで伸びるので、札の下端を
+ * 3行のときの1行目（y≒255）より上に収める。ワードマーク（y 20〜52）の下。
+ */
+const SOL_CARD = { cx: 990, cy: 168, size: 150, rx: 36 } as const;
+const SOL_ICON_SIZE = 100;
+const SOL_INK = "#12140E";
+
+const solutionArtwork = (solution: SolutionSlug): string => {
+  const w = String(COVER_WIDTH);
+  const h = String(COVER_HEIGHT);
+  const { cx, cy, size, rx } = SOL_CARD;
+  const x = cx - size / 2;
+  const y = cy - size / 2;
+  const card = (extra: string): string =>
+    `<rect x="${String(x)}" y="${String(y)}" width="${String(size)}" height="${String(size)}" rx="${String(rx)}" ${extra}/>`;
+  /* アイコンの線の内側は、一覧の CSS（`[fill="none"] { fill: #f4f8e6 }`）と同じ淡いライム。 */
+  const icon = SOLUTION_ICON[solution]
+    .replace(
+      /<svg[^>]*>/,
+      `<svg x="${String(cx - SOL_ICON_SIZE / 2)}" y="${String(cy - SOL_ICON_SIZE / 2)}" width="${String(SOL_ICON_SIZE)}" height="${String(SOL_ICON_SIZE)}" viewBox="0 0 64 64">`,
+    )
+    .replace(/fill="none"/g, 'fill="#F4F8E6"');
+  return [
+    "<defs>",
+    '<linearGradient id="og-sol-bg" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0" stop-color="#F7FAEE"/><stop offset="1" stop-color="#EAF3CF"/>',
+    "</linearGradient>",
+    '<pattern id="og-sol-grid" width="40" height="40" patternUnits="userSpaceOnUse">',
+    `<path d="M40 0H0V40" fill="none" stroke="${SOL_INK}" stroke-opacity=".05" stroke-width="1"/>`,
+    "</pattern>",
+    `<radialGradient id="og-sol-glow" gradientUnits="userSpaceOnUse" cx="${String(cx)}" cy="${String(cy + 20)}" r="420" gradientTransform="translate(0 ${String((cy + 20) * 0.4)}) scale(1 .6)">`,
+    `<stop offset="0" stop-color="${LIME}" stop-opacity=".45"/>`,
+    `<stop offset=".7" stop-color="${LIME}" stop-opacity="0"/>`,
+    "</radialGradient>",
+    '<filter id="og-sol-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>',
+    "</defs>",
+    `<rect width="${w}" height="${h}" fill="url(#og-sol-bg)"/>`,
+    `<rect width="${w}" height="${h}" fill="url(#og-sol-grid)"/>`,
+    `<rect width="${w}" height="${h}" fill="url(#og-sol-glow)"/>`,
+    /* 後ろに傾いた半透明の札 */
+    `<g transform="rotate(-9 ${String(cx)} ${String(cy)}) translate(-42 10)">${card(`fill="#FFFFFF" fill-opacity=".55" stroke="${SOL_INK}" stroke-opacity=".08" stroke-width="1"`)}</g>`,
+    /* 札の影 → 札 → アイコン */
+    `<rect x="${String(x + 16)}" y="${String(y + 44)}" width="${String(size - 32)}" height="${String(size - 30)}" rx="${String(rx)}" fill="${SOL_INK}" fill-opacity=".3" filter="url(#og-sol-shadow)"/>`,
+    card(`fill="#FFFFFF" stroke="${SOL_INK}" stroke-opacity=".12" stroke-width="1"`),
+    icon,
+  ].join("");
+};
+
 export async function renderBlogOg(post: BlogPost): Promise<Buffer> {
   const photo = photoArtwork(post);
+  // 導入事例は別のカバーを持つので、ここでは替えない。
+  const solution =
+    photo === undefined && !(post.tags?.includes("case-study") ?? false) ? solutionOf(post) : null;
   // 写真はヴェールとスクリムで暗くなるので、明地カバーの文字色は使わない。
-  const light = photo === undefined && isLightCover(post.category);
+  const light = photo === undefined && (solution !== null || isLightCover(post.category));
   const textSvg = await satori(
     textNode(post.category, post.ogTitle ?? post.title, light, photo !== undefined) as Parameters<
       typeof satori
@@ -288,12 +347,14 @@ export async function renderBlogOg(post: BlogPost): Promise<Buffer> {
     { width: COVER_WIDTH, height: COVER_HEIGHT, fonts: FONTS },
   );
   const artwork =
-    photo === undefined
-      ? coverArtwork(post.category, post.slug, {
-          blockOpacity: OG_BLOCK_OPACITY,
-          bottomScrim: true,
-        }) + logoSvg(light)
-      : photo + logoHaloSvg() + logoSvg(false);
+    solution !== null
+      ? solutionArtwork(solution) + logoSvg(true)
+      : photo === undefined
+        ? coverArtwork(post.category, post.slug, {
+            blockOpacity: OG_BLOCK_OPACITY,
+            bottomScrim: true,
+          }) + logoSvg(light)
+        : photo + logoHaloSvg() + logoSvg(false);
   // satori が返す SVG の開き `<svg …>` の直後へ差し込む（＝文字の下に来る）。
   const svg = textSvg.replace(/<svg[^>]*>/, (open) => open + artwork);
   return new Resvg(svg, { fitTo: { mode: "width", value: COVER_WIDTH } }).render().asPng();
