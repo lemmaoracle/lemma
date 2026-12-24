@@ -1,0 +1,35 @@
+# posts の main に下書き（draft: true）が入ったとき、prerelease を作り直す（2026-12-24）。
+#
+# Cloudflare Pages はブランチに新しいコミットが来たときだけ作り直す。posts のマージで
+# 叩かれる deploy hook は本番（main）だけを作り直すので、lemma の main が動くまで、
+# 下書きの記事は prerelease に出なかった（回覧のリンクが 404）。
+# ここでは main の先頭に空のコミットを1つ足して prerelease に push する。次に main が
+# 進めば sync-prerelease.yml が main と同じに戻す。
+# 呼ぶのは lemmaoracle/posts の trigger-lemma-rebuild.yml（手でも回せる）。
+name: Rebuild prerelease
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-prerelease
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Push main plus an empty commit to prerelease
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: rebuild prerelease for posts drafts"
+          git push --force origin HEAD:refs/heads/prerelease
