@@ -260,6 +260,21 @@ const blogSchema = {
 
       <div class="blog-prose dprose" set:html={body} />
 
+      {/* 下書きの記事だけ：「問題なし／修正したい」（CLUBS の回覧へ・2026-12-18）。Brief と同じ箱。
+          本文のすぐ下に置く（2026-12-24：誘いや関連記事の下では届かず、押されなかった）。 */}
+      {post.draft && (
+        <BriefDraftReview
+          locale={locale}
+          briefId={post.slug}
+          title={post.title}
+          blog={{
+            reviewUrl: BLOG_REVIEW_URL,
+            fc: blogFactCheckLabel(post.factCheck, post.rawForFactCheck, locale),
+            ref: post.factCheck?.ref,
+          }}
+        />
+      )}
+
       {!body.includes("blog_body_dashboard") && (
         <p class="blog-try">
           <span>{isJa ? "アカウントを作ると、証明の発行と検証を試せます（testnet・無料）。" : "Create an account to try issuing and verifying proofs (testnet, free)."}</span>
@@ -349,20 +364,6 @@ const blogSchema = {
             ))}
           </ul>
         </section>
-      )}
-
-      {/* 下書きの記事だけ：「問題なし／修正したい」（CLUBS の回覧へ・2026-12-18）。Brief と同じ箱。 */}
-      {post.draft && (
-        <BriefDraftReview
-          locale={locale}
-          briefId={post.slug}
-          title={post.title}
-          blog={{
-            reviewUrl: BLOG_REVIEW_URL,
-            fc: blogFactCheckLabel(post.factCheck, post.rawForFactCheck, locale),
-            ref: post.factCheck?.ref,
-          }}
-        />
       )}
 
       {/* 証拠ブロック（検証は無料・発行 $0.005）は外した（本人 2026-12-18）。古いのは発行の金額で、検証が無料なのは正しい。 */}
