@@ -32,7 +32,7 @@ import { BLOG_REVIEW_URL } from "../config/blogReview";
 import { blogFactCheckLabel } from "../lib/blogFactCheck";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
 import { caseStudyCardSvg } from "../lib/caseStudyCover";
-import { DISCOVERY_CALL_URL } from "../config/cta";
+import { DISCOVERY_CALL_URL, DASHBOARD_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
 import { localePath } from "../lib/urls";
 import { solutionOf, SOLUTION_TEXT } from "../lib/blogSolution";
@@ -105,6 +105,16 @@ const bodyRaw = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: st
   /<p>\s*<a href="(https:\/\/clubs\.place\/f\/[^"]*)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g,
   (_m, href: string, label: string) =>
     `<p class="blog-ask-p"><a class="blog-ask" href="${href}" target="_blank" rel="noopener">${label}</a></p>`,
+).replace(
+  /* 頭の「この記事の結論」（Key points）と箇条書きは、淡いライムの箱にまとめる（2026-12-24・本人
+     「結論や見出しをもう少し強調・ドキュメントくらいの色味」）。本文の頭にあるときだけ。 */
+  /^\s*<p><strong>(この記事の結論|Key points)<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/,
+  (_m, label: string, items: string) => `<aside class="blog-key"><b>${label}</b><ol>${items}</ol></aside>`,
+).replace(
+  /* 「そろえる条件」の一覧：原稿で `- [x] **条件。** 補足` と書いた箇条書きは、白い箱にライムの
+     チェックの行で出す（2026-12-24・本人「条件の5つもくっきり見せたい」）。チェックボックスは外す。 */
+  /<li>(\s*<p>)?\s*<input[^>]*type="checkbox"[^>]*>\s*/g,
+  (_m, p: string | undefined) => `<li class="blog-check">${p ?? ""}`,
 );
 
 /* ─── 回遊（2026-12-19）───
@@ -262,19 +272,28 @@ const blogSchema = {
         </a>
       )}
 
+      {/* 2026-12-24 本人：記事のすぐ下は「相談する」より、ダッシュボードとドキュメントへ（エンジニアに紹介される
+         記事が増えた・アカウントを作ってもらうのが先）。相談は下の1行で残す。右の列の相談はそのまま。 */}
       <section class="blog-cta">
         <h2 class="cta-h2">
           {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
         </h2>
         <p class="cta-text">{isJa
-          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
-          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
+          ? "ダッシュボードでアカウントを作ると、API キーを発行して、証明の発行と検証を試せます（testnet・無料）。"
+          : "Create an account in the dashboard to issue an API key and try issuing and verifying proofs (testnet, free)."}</p>
         <div class="cta-btns">
-          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener">
-            {isJa ? "エンタープライズ相談 →" : "Contact us →"}
+          <a href={DASHBOARD_URL} class="btn-cta-main" target="_blank" rel="noopener" data-blog-ev="blog_tail_dashboard">
+            {isJa ? "ダッシュボードで試す →" : "Try it in the dashboard →"}
           </a>
-          <span class="cta-sm">{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
+          <a href={`${base}/docs/`} class="btn-cta-ghost" data-blog-ev="blog_tail_docs">
+            {isJa ? "ドキュメントを読む" : "Read the docs"}
+          </a>
         </div>
+        <p class="cta-sm">
+          {isJa ? "導入のご相談は、" : "Planning a rollout? "}
+          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} target="_blank" rel="noopener" data-blog-ev="blog_tail_contact">{isJa ? "エンタープライズ相談" : "Contact us"}</a>
+          {isJa ? "へ。" : "."}
+        </p>
       </section>
 
       {post.relatedLinks && post.relatedLinks.length > 0 && (
@@ -602,6 +621,136 @@ const blogSchema = {
   .blog-prose {
     margin-top: 28px;
     overflow-wrap: break-word;
+  }
+
+  /* ─── 結論の箱・見出し（2026-12-24）───
+     結論はドキュメントの淡いライムの箱（.dtwo .in）と番号の丸（.dstep em）の形。
+     見出しは大きくし、前にライムの四角の印を置く（線は足さない）。 */
+  .blog-prose :global(.blog-key) {
+    margin: 0 0 34px;
+    padding: 22px 24px 20px;
+    border-radius: 12px;
+    background: var(--pale);
+    box-shadow: 0 0 0 1px rgba(78, 122, 0, 0.3);
+  }
+  .blog-prose :global(.blog-key > b) {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--deep);
+  }
+  .blog-prose :global(.blog-key ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: bk;
+    display: grid;
+    gap: 12px;
+  }
+  .blog-prose :global(.blog-key li) {
+    counter-increment: bk;
+    position: relative;
+    margin: 0;
+    padding-left: 38px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .blog-prose :global(.blog-key li::before) {
+    content: counter(bk);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--ok);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .blog-prose :global(ul:has(> li.blog-check)) {
+    list-style: none;
+    margin: 18px 0 26px;
+    padding: 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--hair);
+    overflow: hidden;
+  }
+  .blog-prose :global(li.blog-check) {
+    position: relative;
+    margin: 0;
+    padding: 15px 18px 15px 54px;
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .blog-prose :global(li.blog-check + li.blog-check) {
+    border-top: 1px solid #eceee9;
+  }
+  .blog-prose :global(li.blog-check::before) {
+    content: "✓";
+    position: absolute;
+    left: 16px;
+    top: 15px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .blog-prose :global(li.blog-check strong) {
+    display: block;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .blog-prose :global(li.blog-check p) {
+    margin: 0;
+  }
+  .blog-prose :global(h2) {
+    position: relative;
+    font-size: 26px;
+    line-height: 1.45;
+    margin: 60px 0 16px;
+    padding: 26px 0 0 24px;
+  }
+  .blog-prose :global(h2::before) {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(26px + 0.72em - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--ok);
+  }
+  .blog-prose :global(h3) {
+    font-size: 19px;
+    line-height: 1.55;
+    margin: 36px 0 10px;
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .blog-prose :global(.blog-key) {
+      padding: 18px 16px 16px;
+    }
+    .blog-prose :global(h2) {
+      font-size: 22px;
+    }
+    .blog-prose :global(h3) {
+      font-size: 17.5px;
+    }
   }
 
   /* ─── BREADCRUMB ─── */
@@ -980,9 +1129,30 @@ const blogSchema = {
   .btn-cta-main:hover {
     filter: brightness(1.06);
   }
+  .btn-cta-ghost {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 12px 22px;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+    transition: box-shadow 0.15s;
+  }
+  .btn-cta-ghost:hover {
+    box-shadow: 0 0 0 1px #fff;
+  }
   .cta-sm {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.55);
+    margin: 16px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .cta-sm a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* ─── NEWSLETTER ─── */
