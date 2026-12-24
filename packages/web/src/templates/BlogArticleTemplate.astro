@@ -105,6 +105,11 @@ const bodyRaw = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: st
   /<p>\s*<a href="(https:\/\/clubs\.place\/f\/[^"]*)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g,
   (_m, href: string, label: string) =>
     `<p class="blog-ask-p"><a class="blog-ask" href="${href}" target="_blank" rel="noopener">${label}</a></p>`,
+).replace(
+  /* 頭の「この記事の結論」（Key points）と箇条書きは、淡いライムの箱にまとめる（2026-12-24・本人
+     「結論や見出しをもう少し強調・ドキュメントくらいの色味」）。本文の頭にあるときだけ。 */
+  /^\s*<p><strong>(この記事の結論|Key points)<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/,
+  (_m, label: string, items: string) => `<aside class="blog-key"><b>${label}</b><ol>${items}</ol></aside>`,
 );
 
 /* ─── 回遊（2026-12-19）───
@@ -602,6 +607,93 @@ const blogSchema = {
   .blog-prose {
     margin-top: 28px;
     overflow-wrap: break-word;
+  }
+
+  /* ─── 結論の箱・見出し（2026-12-24）───
+     結論はドキュメントの淡いライムの箱（.dtwo .in）と番号の丸（.dstep em）の形。
+     見出しは大きくし、前にライムの四角の印を置く（線は足さない）。 */
+  .blog-prose :global(.blog-key) {
+    margin: 0 0 34px;
+    padding: 22px 24px 20px;
+    border-radius: 12px;
+    background: var(--pale);
+    box-shadow: 0 0 0 1px rgba(78, 122, 0, 0.3);
+  }
+  .blog-prose :global(.blog-key > b) {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--deep);
+  }
+  .blog-prose :global(.blog-key ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: bk;
+    display: grid;
+    gap: 12px;
+  }
+  .blog-prose :global(.blog-key li) {
+    counter-increment: bk;
+    position: relative;
+    margin: 0;
+    padding-left: 38px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .blog-prose :global(.blog-key li::before) {
+    content: counter(bk);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--ok);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .blog-prose :global(h2) {
+    position: relative;
+    font-size: 26px;
+    line-height: 1.45;
+    margin: 60px 0 16px;
+    padding: 26px 0 0 24px;
+  }
+  .blog-prose :global(h2::before) {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(26px + 0.72em - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--ok);
+  }
+  .blog-prose :global(h3) {
+    font-size: 19px;
+    line-height: 1.55;
+    margin: 36px 0 10px;
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .blog-prose :global(.blog-key) {
+      padding: 18px 16px 16px;
+    }
+    .blog-prose :global(h2) {
+      font-size: 22px;
+    }
+    .blog-prose :global(h3) {
+      font-size: 17.5px;
+    }
   }
 
   /* ─── BREADCRUMB ─── */
