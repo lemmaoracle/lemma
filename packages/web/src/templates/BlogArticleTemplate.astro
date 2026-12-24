@@ -102,9 +102,9 @@ const bodyRaw = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: st
   return has ? `<h2${attrs}>${inner}</h2>` : `<h2${attrs} id="${id}">${inner}</h2>`;
 }).replace(
   /* 段落がリンク1つだけの相談（CLUBS のフォーム）は、ボタンの見た目にする（2026-12-19・本文の相談が目立たなかった）。 */
-  /<p>\s*<a href="(https:\/\/clubs\.place\/f\/[^"]*)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g,
+  /<p>\s*<a href="(https:\/\/(?:clubs\.place\/f\/|dashboard\.lemma\.workers\.dev\/)[^"]*)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g,
   (_m, href: string, label: string) =>
-    `<p class="blog-ask-p"><a class="blog-ask" href="${href}" target="_blank" rel="noopener">${label}</a></p>`,
+    `<p class="blog-ask-p"><a class="blog-ask" href="${href}" target="_blank" rel="noopener"${href.includes("dashboard.lemma") ? ' data-blog-ev="blog_body_dashboard"' : ""}>${label}</a></p>`,
 ).replace(
   /* 頭の「この記事の結論」（Key points）と箇条書きは、淡いライムの箱にまとめる（2026-12-24・本人
      「結論や見出しをもう少し強調・ドキュメントくらいの色味」）。本文の頭にあるときだけ。 */
@@ -260,6 +260,13 @@ const blogSchema = {
 
       <div class="blog-prose dprose" set:html={body} />
 
+      {!body.includes("blog_body_dashboard") && (
+        <p class="blog-try">
+          <span>{isJa ? "アカウントを作ると、証明の発行と検証を試せます（testnet・無料）。" : "Create an account to try issuing and verifying proofs (testnet, free)."}</span>
+          <a href={DASHBOARD_URL} target="_blank" rel="noopener" data-blog-ev="blog_body_dashboard">{isJa ? "ダッシュボードで試す →" : "Try it in the dashboard →"}</a>
+        </p>
+      )}
+
       {/* 誘いは本文のすぐあと（2026-12-19 本人：関連記事の下では下すぎる）。前はフッターの直前だった。 */}
       {/* 記事の下の誘いは、トップの最後の誘いとそろえる（エンタープライズ相談・CLUBS のフォーム・2026-12-19）。
          パートナープログラムとホワイトペーパー（Tally）はやめた。 */}
@@ -272,27 +279,25 @@ const blogSchema = {
         </a>
       )}
 
-      {/* 2026-12-24 本人：記事のすぐ下は「相談する」より、ダッシュボードとドキュメントへ（エンジニアに紹介される
-         記事が増えた・アカウントを作ってもらうのが先）。相談は下の1行で残す。右の列の相談はそのまま。 */}
+      {/* 2026-12-24 本人：大きな誘いはエンタープライズ相談。ダッシュボードは記事の近く（本文の終わり・右の列）と、
+         ここの1行で。本文にダッシュボードのボタンが無い記事には、本文のすぐ下に1行を足す。 */}
       <section class="blog-cta">
         <h2 class="cta-h2">
           {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
         </h2>
         <p class="cta-text">{isJa
-          ? "ダッシュボードでアカウントを作ると、API キーを発行して、証明の発行と検証を試せます（testnet・無料）。"
-          : "Create an account in the dashboard to issue an API key and try issuing and verifying proofs (testnet, free)."}</p>
+          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
+          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
         <div class="cta-btns">
-          <a href={DASHBOARD_URL} class="btn-cta-main" target="_blank" rel="noopener" data-blog-ev="blog_tail_dashboard">
-            {isJa ? "ダッシュボードで試す →" : "Try it in the dashboard →"}
-          </a>
-          <a href={`${base}/docs/`} class="btn-cta-ghost" data-blog-ev="blog_tail_docs">
-            {isJa ? "ドキュメントを読む" : "Read the docs"}
+          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener" data-blog-ev="blog_tail_contact">
+            {isJa ? "エンタープライズ相談 →" : "Contact us →"}
           </a>
         </div>
         <p class="cta-sm">
-          {isJa ? "導入のご相談は、" : "Planning a rollout? "}
-          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} target="_blank" rel="noopener" data-blog-ev="blog_tail_contact">{isJa ? "エンタープライズ相談" : "Contact us"}</a>
-          {isJa ? "へ。" : "."}
+          {isJa ? "開発者の方は、" : "Developers: "}
+          <a href={DASHBOARD_URL} target="_blank" rel="noopener" data-blog-ev="blog_tail_dashboard">{isJa ? "ダッシュボードで試す" : "try it in the dashboard"}</a>
+          {isJa ? "・" : " · "}
+          <a href={`${base}/docs/`} data-blog-ev="blog_tail_docs">{isJa ? "ドキュメント" : "docs"}</a>
         </p>
       </section>
 
@@ -410,10 +415,10 @@ const blogSchema = {
         {toc.map((h, n) => (
           <a href={`#${h.id}`}><em>{n + 1}</em>{h.text}</a>
         ))}
-        {/* 読んでいる間も見える相談の口（ドキュメントの「試す」と同じ形・2026-12-19）。 */}
-        <a class="dtry" href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_toc&from=${encodeURIComponent(post.slug)}`} target="_blank" rel="noopener">
-          <b>{isJa ? "エンタープライズ相談" : "Contact us"}</b>
-          <span>{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
+        {/* 読んでいる間も見える口は、ダッシュボード（2026-12-24 本人：記事の近くはダッシュボードへ・相談は下の大きな誘い）。 */}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener" data-blog-ev="blog_toc_dashboard">
+          <b>{isJa ? "ダッシュボードで試す" : "Try it in the dashboard"}</b>
+          <span>{isJa ? "API キーもここで発行します（testnet・無料）。" : "API keys are issued here too (testnet, free)."}</span>
           <i aria-hidden="true">→</i>
         </a>
       </aside>
@@ -540,6 +545,34 @@ const blogSchema = {
     justify-content: center;
     font-style: normal;
     font-size: 12px;
+  }
+  .blog-try {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    flex-wrap: wrap;
+    margin: 40px 0 0;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(18, 20, 14, 0.14);
+    font-size: 14px;
+    line-height: 1.7;
+    color: #2f332b;
+  }
+  .blog-try a {
+    flex: none;
+    padding: 10px 18px;
+    border-radius: 4px;
+    background: #12140e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13.5px;
+    text-decoration: none;
+  }
+  .blog-try a:hover {
+    background: #2a2e24;
   }
   .blog-solution {
     position: relative;
@@ -1128,21 +1161,6 @@ const blogSchema = {
   }
   .btn-cta-main:hover {
     filter: brightness(1.06);
-  }
-  .btn-cta-ghost {
-    display: inline-block;
-    font-family: var(--font-body);
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 4px;
-    padding: 12px 22px;
-    color: #fff;
-    text-decoration: none;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
-    transition: box-shadow 0.15s;
-  }
-  .btn-cta-ghost:hover {
-    box-shadow: 0 0 0 1px #fff;
   }
   .cta-sm {
     margin: 16px 0 0;
