@@ -13,7 +13,7 @@
 <div class="pc fr"><div class="ph">Change of bank details<small>Supplier B · Chat</small></div><div class="pr"><span>New account</span><b>Bank ****4821</b></div><div class="pr"><span>Applies</span><b>Next payment</b></div><div class="pr"><span>Deadline</span><span class="tagy">Today</span></div></div>
 <div class="pc nt stop"><i>✓</i><div><small><b class="pn">Proof Gate</b> · now<u class="pcb">CLUBS</u></small><b class="r">Bank detail change blocked</b><span>No proof from Company B's registered contact</span></div></div>
 </div>
-<div class="apil"><span>POST /v1/proofs/verify</span><i>account-change-v1</i><i>→</i><b>{ "valid": false }</b></div>
+<div class="apil"><span>POST /v1/proofs/verify</span><i>account-change-v1.1</i><i>→</i><b>{ "valid": false }</b></div>
 </div>
 </div></section>
 
@@ -41,7 +41,7 @@
 <div class="ag">
 <div>
 <div class="spc">
-<div><small>Circuit</small><span><code>account-change-v1</code>(binds key, role and request in one)</span></div>
+<div><small>Circuit</small><span><code>account-change-v1.1</code>(binds key, role and request in one)</span></div>
 <div><small>Proof generation</small><span>In the requester's browser. The key never leaves it</span></div>
 <div><small>Call</small><span><code>POST /v1/proofs/verify</code> → <code>POST /v1/proofs</code></span></div>
 <div><small>Cost to verify</small><span>Free. No key or account needed</span></div>
@@ -59,7 +59,7 @@
 <div>
 <div class="flowx"><div><b>Requester</b>Generates the proof locally</div><span>→</span><div><b>Your system</b>Verifies before running</div><span>→</span><div class="lm"><b>Lemma</b>Verifies and records</div></div>
 <div class="term"><div class="th"><span>payment-gate.ts</span><span>On your system</span></div>
-<pre><span class="c">// Verify the attached proof before executing the transfer</span><br><span class="k">import</span> { guardrail } <span class="k">from</span> <span class="s">"@lemmaoracle/verify"</span>;<br><br><span class="k">try</span> {<br><span class="hl">  <span class="k">await</span> <span class="f">guardrail</span>({ circuitId: <span class="s">"account-change-v1"</span>, proof, publicSignals }, { throw: <span class="k">true</span> });</span><br>} <span class="k">catch</span> (e) {<br>  <span class="k">return</span> <span class="f">reject</span>(request);   <span class="c">// verification failed: stop here</span><br>}<br><br><span class="k">await</span> <span class="f">executeTransfer</span>(request);         <span class="c">// runs only if verification passed</span><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, { docHash, circuitId: <span class="s">"account-change-v1"</span>, proof, inputs });</pre>
+<pre><span class="c">// Verify the attached proof before executing the transfer</span><br><span class="k">import</span> { guardrail } <span class="k">from</span> <span class="s">"@lemmaoracle/verify"</span>;<br><br><span class="k">try</span> {<br><span class="hl">  <span class="k">await</span> <span class="f">guardrail</span>({ circuitId: <span class="s">"account-change-v1.1"</span>, proof, publicSignals }, { throw: <span class="k">true</span> });</span><br>} <span class="k">catch</span> (e) {<br>  <span class="k">return</span> <span class="f">reject</span>(request);   <span class="c">// verification failed: stop here</span><br>}<br><br><span class="k">await</span> <span class="f">executeTransfer</span>(request);         <span class="c">// runs only if verification passed</span><br><span class="k">await</span> proofs.<span class="f">submit</span>(client, { docHash, circuitId: <span class="s">"account-change-v1.1"</span>, proof, inputs });</pre>
 <div class="out"><span>→</span><span>Throws on failure · Not executed · Reason recorded</span></div></div>
 
 </div>
