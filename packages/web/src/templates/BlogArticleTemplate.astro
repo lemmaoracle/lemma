@@ -32,7 +32,7 @@ import { BLOG_REVIEW_URL } from "../config/blogReview";
 import { blogFactCheckLabel } from "../lib/blogFactCheck";
 import BlogCoverAuto from "../components/BlogCoverAuto.astro";
 import { caseStudyCardSvg } from "../lib/caseStudyCover";
-import { DISCOVERY_CALL_URL } from "../config/cta";
+import { DISCOVERY_CALL_URL, DASHBOARD_URL } from "../config/cta";
 import { blogArticlePath, blogCategoryPath, blogIndexPath } from "../lib/urls";
 import { localePath } from "../lib/urls";
 import { solutionOf, SOLUTION_TEXT } from "../lib/blogSolution";
@@ -272,19 +272,28 @@ const blogSchema = {
         </a>
       )}
 
+      {/* 2026-12-24 本人：記事のすぐ下は「相談する」より、ダッシュボードとドキュメントへ（エンジニアに紹介される
+         記事が増えた・アカウントを作ってもらうのが先）。相談は下の1行で残す。右の列の相談はそのまま。 */}
       <section class="blog-cta">
         <h2 class="cta-h2">
           {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
         </h2>
         <p class="cta-text">{isJa
-          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
-          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
+          ? "ダッシュボードでアカウントを作ると、API キーを発行して、証明の発行と検証を試せます（testnet・無料）。"
+          : "Create an account in the dashboard to issue an API key and try issuing and verifying proofs (testnet, free)."}</p>
         <div class="cta-btns">
-          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener">
-            {isJa ? "エンタープライズ相談 →" : "Contact us →"}
+          <a href={DASHBOARD_URL} class="btn-cta-main" target="_blank" rel="noopener" data-blog-ev="blog_tail_dashboard">
+            {isJa ? "ダッシュボードで試す →" : "Try it in the dashboard →"}
           </a>
-          <span class="cta-sm">{isJa ? "まずは、30分ほどのご相談から。" : "A short email is enough to start."}</span>
+          <a href={`${base}/docs/`} class="btn-cta-ghost" data-blog-ev="blog_tail_docs">
+            {isJa ? "ドキュメントを読む" : "Read the docs"}
+          </a>
         </div>
+        <p class="cta-sm">
+          {isJa ? "導入のご相談は、" : "Planning a rollout? "}
+          <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} target="_blank" rel="noopener" data-blog-ev="blog_tail_contact">{isJa ? "エンタープライズ相談" : "Contact us"}</a>
+          {isJa ? "へ。" : "."}
+        </p>
       </section>
 
       {post.relatedLinks && post.relatedLinks.length > 0 && (
@@ -1120,9 +1129,30 @@ const blogSchema = {
   .btn-cta-main:hover {
     filter: brightness(1.06);
   }
+  .btn-cta-ghost {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 12px 22px;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+    transition: box-shadow 0.15s;
+  }
+  .btn-cta-ghost:hover {
+    box-shadow: 0 0 0 1px #fff;
+  }
   .cta-sm {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.55);
+    margin: 16px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .cta-sm a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* ─── NEWSLETTER ─── */
