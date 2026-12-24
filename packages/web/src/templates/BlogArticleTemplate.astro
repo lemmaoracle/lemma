@@ -285,9 +285,11 @@ const blogSchema = {
         <h2 class="cta-h2">
           {isJa ? "データを渡さずに、" : "Check "}<em>{isJa ? "確かめる仕組みへ。" : "without handing over data."}</em>
         </h2>
-        <p class="cta-text">{isJa
-          ? "業務のどこに、どの証明を置くかから、ご一緒します。技術的な詳細や、機密情報の開示は不要です。"
-          : "We start by working out where proofs fit in your operations. No technical details or confidential information needed."}</p>
+        {/* 文ごとに行を分ける（2026-12-24 本人：「技術的／な詳細」で折れていた）。狭い画面では文節で折る。 */}
+        <p class="cta-text">
+          <span>{isJa ? "業務のどこに、どの証明を置くかから、ご一緒します。" : "We start by working out where proofs fit in your operations."}</span>
+          <span>{isJa ? "技術的な詳細や、機密情報の開示は不要です。" : "No technical details or confidential information needed."}</span>
+        </p>
         <div class="cta-btns">
           <a href={`${DISCOVERY_CALL_URL[locale]}&ref=blog_tail&from=${encodeURIComponent(post.slug)}`} class="btn-cta-main" target="_blank" rel="noopener" data-blog-ev="blog_tail_contact">
             {isJa ? "エンタープライズ相談 →" : "Contact us →"}
@@ -1139,7 +1141,11 @@ const blogSchema = {
     font-size: 13.5px;
     line-height: 1.9;
     color: rgba(255, 255, 255, 0.7);
-    max-width: 52ch;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+  }
+  .cta-text span {
+    display: block;
   }
   .cta-btns {
     display: flex;
