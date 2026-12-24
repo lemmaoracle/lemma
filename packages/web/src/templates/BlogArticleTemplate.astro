@@ -110,6 +110,11 @@ const bodyRaw = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: st
      「結論や見出しをもう少し強調・ドキュメントくらいの色味」）。本文の頭にあるときだけ。 */
   /^\s*<p><strong>(この記事の結論|Key points)<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/,
   (_m, label: string, items: string) => `<aside class="blog-key"><b>${label}</b><ol>${items}</ol></aside>`,
+).replace(
+  /* 「そろえる条件」の一覧：原稿で `- [x] **条件。** 補足` と書いた箇条書きは、白い箱にライムの
+     チェックの行で出す（2026-12-24・本人「条件の5つもくっきり見せたい」）。チェックボックスは外す。 */
+  /<li>(\s*<p>)?\s*<input[^>]*type="checkbox"[^>]*>\s*/g,
+  (_m, p: string | undefined) => `<li class="blog-check">${p ?? ""}`,
 );
 
 /* ─── 回遊（2026-12-19）───
@@ -660,6 +665,49 @@ const blogSchema = {
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .blog-prose :global(ul:has(> li.blog-check)) {
+    list-style: none;
+    margin: 18px 0 26px;
+    padding: 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--hair);
+    overflow: hidden;
+  }
+  .blog-prose :global(li.blog-check) {
+    position: relative;
+    margin: 0;
+    padding: 15px 18px 15px 54px;
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .blog-prose :global(li.blog-check + li.blog-check) {
+    border-top: 1px solid #eceee9;
+  }
+  .blog-prose :global(li.blog-check::before) {
+    content: "✓";
+    position: absolute;
+    left: 16px;
+    top: 15px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .blog-prose :global(li.blog-check strong) {
+    display: block;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .blog-prose :global(li.blog-check p) {
+    margin: 0;
   }
   .blog-prose :global(h2) {
     position: relative;
