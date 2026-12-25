@@ -31,3 +31,17 @@ const groups = docsNav(base, locale);
     </Fragment>
   ))}
 </nav>
+
+<script is:inline>
+  /* スマホの目次は横に送る1行（docs-v49.css）。開いているページの札を、左から少し入った位置へ送る
+     （ページは動かさない・目次の中だけ）。PC では目次が縦なので何もしない。 */
+  (function () {
+    var nav = document.querySelector(".dnav");
+    if (!nav) return;
+    var on = nav.querySelector("a.on");
+    if (!on || nav.scrollWidth <= nav.clientWidth) return;
+    /* 前の札が少しのぞく位置（左にも続きがあると分かる）。 */
+    var d = on.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    nav.scrollLeft = Math.max(0, nav.scrollLeft + d - 44);
+  })();
+</script>
