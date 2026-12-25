@@ -459,8 +459,8 @@ function parsePost(filename: string, raw: string): BlogPost | undefined {
                 ? {
                     draft: true,
                     rawForFactCheck: {
-                      title: String(fm.title ?? ""),
-                      abstract: String(fm.abstract ?? ""),
+                      title: fm.title,
+                      abstract: fm.abstract ?? "",
                       body: content,
                     },
                   }

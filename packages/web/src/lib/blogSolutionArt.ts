@@ -9,7 +9,7 @@ import type { SolutionSlug } from "./blogSolution";
 const K = 'stroke="#12140e" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 const L = "#a8e010";
 const CHECK = (cx: number, cy: number, r = 9) =>
-  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${L}"/><path ${K} d="M${cx - 4} ${cy}l3 3 5-6"/>`;
+  `<circle cx="${String(cx)}" cy="${String(cy)}" r="${String(r)}" fill="${L}"/><path ${K} d="M${String(cx - 4)} ${String(cy)}l3 3 5-6"/>`;
 
 export const SOLUTION_ICON: Record<SolutionSlug, string> = {
   "record-proof": `<svg viewBox="0 0 64 64" aria-hidden="true"><path ${K} d="M18 10h20l10 10v32a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z"/><path ${K} d="M38 10v10h10M23 28h18M23 35h18M23 42h10"/>${CHECK(44, 46)}</svg>`,
