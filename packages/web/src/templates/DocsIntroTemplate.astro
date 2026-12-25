@@ -39,8 +39,17 @@ const C = isJa
         "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。登録・証明・検証のしくみと、最初のコード。",
       headline: "Lemma とは：データを渡さずに確かめる API",
       h1: "データを渡さずに、確かめる。",
-      leadB: "Lemma は、データを渡さずに「本物か」「条件を満たすか」を確かめる API です。",
-      leadRest: "原本や個人情報は手元に置いたまま、その事実だけを、ゼロ知識証明で相手に示します。",
+      leadB: "Lemma は、プライバシー強化技術のひとつです。データを渡さずに「本物か」「条件を満たすか」を確かめる API で、",
+      leadRest: "原本や個人情報は手元に置いたまま、その事実だけをゼロ知識証明で相手に示します。",
+      leadP: [
+        "近い技術に秘密計算があります。秘密計算が「データを暗号にかけたまま、計算する」仕組みなのに対して、Lemma は「中身を見せずに、確かめる」仕組みです。渡すのは約200バイトの証明だけです。",
+        "検証は無料で、回数の制限も、API キーも要りません。検証鍵があれば、証明そのものは手元でも確かめられます。発行した側への往復もないので、何回確かめられても費用は増えません。",
+        "使い方は大きく2つあります。",
+      ],
+      uses: [
+        { b: "不正を止める：", d: "なりすましや、任された範囲を超える送金・操作、登録したときから変わった記録を、実行の前に止められます。" },
+        { b: "活用を広げる：", d: "年齢や資格の確認、企業どうしのデータ共有、AI に必要な項目だけの開示のように、これまで渡せなかったデータを、渡さずに使えます。" },
+      ],
       go: [
         { k: "試す", b: "Seal でログインして動かす", s: "ログインそのものが、最初の証明です" },
         { k: "しくみ", b: "登録・証明・検証", s: "3つの呼び出しで1周します" },
@@ -112,8 +121,17 @@ const C = isJa
         "Lemma is an API that verifies whether something is genuine, or whether it meets a condition, without handing over the data. Originals and personal information stay with you; only the fact itself is shown to the other party, with a zero-knowledge proof. How registering, proving and verifying work, and your first code.",
       headline: "What is Lemma: an API that verifies without handing over data",
       h1: "Verify, without handing over data.",
-      leadB: "Lemma is an API that verifies whether something is genuine, or whether it meets a condition, without handing over the data.",
+      leadB: "Lemma is a privacy-enhancing technology (PET). It is an API that verifies whether something is genuine, or whether it meets a condition, without handing over the data.",
       leadRest: " Originals and personal information stay with you; only the fact itself is shown to the other party, with a zero-knowledge proof.",
+      leadP: [
+        "A related technology is secure computation. Where secure computation computes on data while it stays encrypted, Lemma verifies without revealing the contents. All that changes hands is a proof of about 200 bytes.",
+        "Verification is free, with no limit on the number of checks and no API key required. With the verification key, the proof itself can also be checked locally. There is no round trip back to the issuer, so the cost does not rise no matter how often it is verified.",
+        "There are two broad uses.",
+      ],
+      uses: [
+        { b: "Stop abuse: ", d: "It stops impersonation, payments or operations beyond the delegated scope, and records changed since registration, before they take effect." },
+        { b: "Widen what data can do: ", d: "Age and credential checks, data sharing between companies, and disclosing only the fields an AI needs: data that could not be handed over can be used without handing it over." },
+      ],
       go: [
         { k: "Try", b: "Sign in with Seal and run it", s: "Signing in is itself your first proof" },
         { k: "How it works", b: "Register, prove, verify", s: "One round takes three calls" },
@@ -218,6 +236,8 @@ const jsonLd = {
         <p class="dlead">
           <b>{C.leadB}</b>{C.leadRest}
         </p>
+        {C.leadP.map((x) => <p>{x}</p>)}
+        {C.uses.map((u) => <p><b>{u.b}</b>{u.d}</p>)}
 
         <div class="dgo">
           <a href={DASHBOARD_URL} target="_blank" rel="noopener">
