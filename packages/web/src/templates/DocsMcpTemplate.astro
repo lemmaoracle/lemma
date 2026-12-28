@@ -2,8 +2,8 @@
 /**
  * AI エージェントから使う（MCP）— `/ja/docs/mcp/`・英語は `/docs/mcp/`（2026-12-28）
  *
- * MCP サーバー `@lemmaoracle/mcp`（packages/mcp）のつなぎ方と、使える道具。
- * 中身は packages/mcp/README.md に合わせる。道具を足したら（Phase 2 の登録・証明の送信など）ここも直す。
+ * MCP サーバー `@lemmaoracle/mcp`（packages/mcp）のつなぎ方と、使えるツール。
+ * 中身は packages/mcp/README.md に合わせる。ツールを足したら（Phase 2 の登録・証明の送信など）ここも直す。
  * 画面の字は C に持つ（ja と en）。英語は日本語の訳で、足したり削ったりしない。
  */
 import type { Locale, Translations } from "../i18n/translations";
@@ -38,7 +38,7 @@ const NPM = "https://www.npmjs.com/package/@lemmaoracle/mcp";
 const README = "https://github.com/lemmaoracle/lemma/tree/main/packages/mcp#readme";
 
 const TOOLS: ReadonlyArray<{ name: string; ja: string; en: string }> = [
-  { name: "lemma_query_verified_attributes", ja: "条件に合う、確かめ済みの属性を問い合わせる。最初に使う道具", en: "Query verified attributes that match given conditions. The main entry point" },
+  { name: "lemma_query_verified_attributes", ja: "条件に合う、確かめ済みの属性を問い合わせる。最初に使うツール", en: "Query verified attributes that match given conditions. The main entry point" },
   { name: "lemma_get_schema", ja: "スキーマ（属性の形）を ID で取り出す", en: "Retrieve a schema (attribute structure) by ID" },
   { name: "lemma_get_circuit", ja: "回路（条件と検証器）を ID で取り出す", en: "Retrieve a circuit (constraints and verifier) by ID" },
   { name: "lemma_get_generator", ja: "ジェネレーター（入力と出力の形）を ID で取り出す", en: "Retrieve a generator (input/output spec) by ID" },
@@ -49,14 +49,14 @@ const C = isJa
   ? {
       title: "AI エージェントから使う（MCP）｜Lemma ドキュメント",
       description:
-        "Lemma の MCP サーバー（@lemmaoracle/mcp）のつなぎ方と、使える道具。AI エージェントは、確かめ済みの属性だけを推論の根拠にできます。",
+        "Lemma の MCP サーバー（@lemmaoracle/mcp）のつなぎ方と、使えるツール。AI エージェントは、確かめ済みの属性だけを推論の根拠にできます。",
       group: "はじめに",
       crumb: "AI エージェントから使う",
       h1: "AI エージェントから使う（MCP）",
       lead: "AI エージェントは、MCP（Model Context Protocol）で Lemma につなげます。原本を見ずに、確かめ済みの属性だけを問い合わせ、推論の根拠にできます。",
       whatH: "できること",
       whatP: [
-        "MCP サーバー `@lemmaoracle/mcp` が、Lemma の API を AI エージェントの道具として出します。AI は、確かめ済みの属性を条件で問い合わせたり、証明が検証されたかを確かめたりできます。",
+        "MCP サーバー `@lemmaoracle/mcp` が、Lemma の API を AI エージェントのツールとして出します。AI は、確かめ済みの属性を条件で問い合わせたり、証明が検証されたかを確かめたりできます。",
         "Lemma に届くのは、指紋（ハッシュ）・コミットメント・証明だけです。原本の文書は、MCP サーバーも Lemma も受け取りません。",
       ],
       connectH: "つなぐ",
@@ -67,13 +67,13 @@ const C = isJa
       smitheryP: "ホストされた MCP の入口を使います。コマンドのあとで API キーを聞かれます。すぐに試すときに向いています。",
       desktopH: "Claude Desktop の設定に書く（npx）",
       desktopP: "Claude Desktop の MCP の設定に、次を足します。YOUR_API_KEY を、作った API キーに置きかえます。",
-      toolsH: "使える道具",
-      toolsP: "今は、読むための道具が5つです。",
-      toolsTh: ["道具", "すること"],
-      notYet: "ドキュメントの登録と証明の送信は、まだ MCP の道具にありません（準備中）。登録と証明は、SDK か API で行います。",
+      toolsH: "使えるツール",
+      toolsP: "今は、読むためのツールが5つです。",
+      toolsTh: ["ツール", "すること"],
+      notYet: "ドキュメントの登録と証明の送信は、まだ MCP のツールにありません（準備中）。登録と証明は、SDK か API で行います。",
       nextH: "次に読む",
       next: [
-        { href: `${base}/docs/api/`, b: "API リファレンス", s: "MCP の道具が呼んでいる API" },
+        { href: `${base}/docs/api/`, b: "API リファレンス", s: "MCP のツールが呼んでいる API" },
         { href: `${base}/docs/guides/query-verified-attributes/`, b: "検証済み属性をクエリする", s: "問い合わせの考え方" },
         { href: NPM, b: "@lemmaoracle/mcp（npm）", s: "版と README", ext: true },
       ],
