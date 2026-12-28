@@ -60,7 +60,7 @@ const CONTACT_URL = `${DISCOVERY_CALL_URL[locale]}&plan=top-preview`;
 /* 開発者向けドキュメント帯のリンク先（指示 §3.5）。slug は posts リポジトリに実在。 */
 const DOC_COLUMNS: ReadonlyArray<{
   readonly heading: string;
-  readonly links: ReadonlyArray<{ readonly label: string; readonly slug: string }>;
+  readonly links: ReadonlyArray<{ readonly label: string; readonly slug: string; readonly path?: string }>;
 }> = [
   {
     heading: "生データを渡さない",
@@ -80,7 +80,7 @@ const DOC_COLUMNS: ReadonlyArray<{
     heading: "当事者から独立している",
     links: [
       { label: "消えることのない来歴", slug: "provenance-that-never-disappears" },
-      { label: "Lemma Oracle 仕様", slug: "lemma-oracle-specs" },
+      { label: "Lemma Oracle 仕様", slug: "lemma-oracle-specs", path: "/docs/specs/" },
     ],
   },
 ];
@@ -455,7 +455,7 @@ const MEGA: ReadonlyArray<{
                 <span class="ek">{col.heading}</span>
                 <div class="eklinks">
                   {col.links.map((lk) => (
-                    <a href={L(`/blog/${lk.slug}`)}>{lk.label}</a>
+                    <a href={L(lk.path ?? `/blog/${lk.slug}`)}>{lk.label}</a>
                   ))}
                 </div>
               </div>

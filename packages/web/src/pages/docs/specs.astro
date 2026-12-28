@@ -1,0 +1,15 @@
+---
+/* Lemma 仕様（2026-12-28）。本文はブログの記事 lemma-oracle-specs の「仕様サマリー」から読む。 */
+import DocsSpecsTemplate from "../../templates/DocsSpecsTemplate.astro";
+import { getAllPosts } from "../../data/blog";
+import { getTranslations } from "../../i18n/translations";
+
+const SLUG = "lemma-oracle-specs";
+const locale = "en" as const;
+const t = getTranslations(locale);
+const base = "";
+const post = (await getAllPosts(locale)).find((p) => p.slug === SLUG);
+if (!post) return Astro.redirect(`${base}/blog/${SLUG}/`);
+---
+
+<DocsSpecsTemplate locale={locale} t={t} base={base} post={post} />

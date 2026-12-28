@@ -15,7 +15,6 @@ import Footer from "../components/Footer.astro";
 import CoreCryptoSections from "../components/CoreCryptoSections.astro";
 import { DASHBOARD_URL } from "../config/cta";
 import DocsNav from "../components/DocsNav.astro";
-import { blogArticlePath } from "../lib/urls";
 import "../styles/docs-v49.css";
 
 export interface DocsHowItWorksTemplateProps {
@@ -101,7 +100,7 @@ const jsonLd = {
           variant="docs"
           mechId="flow"
           coresId="core-crypto"
-          specsHref={blogArticlePath(base, "lemma-oracle-specs")}
+          specsHref={`${base}/docs/specs/`}
         />
 
         <h2 id="next">{C.nextH}</h2>

@@ -286,7 +286,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
           },
         ],
         links: [
-          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/blog/lemma-oracle-specs/" },
+          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/docs/specs/" },
           { label: { ja: "Developer Guides", en: "Developer guides" }, href: "/docs/" },
         ],
       },
@@ -512,7 +512,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
           },
         ],
         links: [
-          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/blog/lemma-oracle-specs/" },
+          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/docs/specs/" },
           { label: { ja: "Developer Guides", en: "Developer guides" }, href: "/docs/" },
         ],
       },
@@ -822,7 +822,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
           },
         ],
         links: [
-          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/blog/lemma-oracle-specs/" },
+          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/docs/specs/" },
           { label: { ja: "Developer Guides", en: "Developer guides" }, href: "/docs/" },
         ],
       },
@@ -1040,7 +1040,7 @@ const PILLARS: ReadonlyArray<Pillar> = [
           },
         ],
         links: [
-          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/blog/lemma-oracle-specs/" },
+          { label: { ja: "Lemma 仕様書", en: "Lemma specs" }, href: "/docs/specs/" },
           { label: { ja: "Developer Guides", en: "Developer guides" }, href: "/docs/" },
         ],
       },

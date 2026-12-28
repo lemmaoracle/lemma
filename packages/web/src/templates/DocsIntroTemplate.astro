@@ -50,6 +50,8 @@ const C = isJa
         { b: "不正を止める：", d: "なりすましや、任された範囲を超える送金・操作、登録したときから変わった記録を、実行の前に止められます。" },
         { b: "活用を広げる：", d: "年齢や資格の確認、企業どうしのデータ共有、AI に必要な項目だけの開示のように、これまで渡せなかったデータを、渡さずに使えます。" },
       ],
+      /* 2つの使い方を横から使う相手として、AI を1段落で（2026-12-28・見出しは2つのまま）。 */
+      ai: "どちらも、AI エージェントから MCP で使えます。AI に向けては、Lemma は真実レイヤーとして働きます。AI は、改ざんされていない・誰が出したか分かる・条件を満たすデータだけを、推論の根拠にできます。",
       go: [
         { k: "試す", b: "Seal でログインして動かす", s: "ログインそのものが、最初の証明です" },
         { k: "しくみ", b: "登録・証明・検証", s: "3つの呼び出しで1周します" },
@@ -132,6 +134,7 @@ const C = isJa
         { b: "Stop abuse: ", d: "It stops impersonation, payments or operations beyond the delegated scope, and records changed since registration, before they take effect." },
         { b: "Widen what data can do: ", d: "Age and credential checks, data sharing between companies, and disclosing only the fields an AI needs: data that could not be handed over can be used without handing it over." },
       ],
+      ai: "Both are available to AI agents over MCP. For AI, Lemma works as a truth layer: an agent can ground its reasoning only in data that is untampered, from a known issuer, and meets the required conditions.",
       go: [
         { k: "Try", b: "Sign in with Seal and run it", s: "Signing in is itself your first proof" },
         { k: "How it works", b: "Register, prove, verify", s: "One round takes three calls" },
@@ -238,6 +241,7 @@ const jsonLd = {
         </p>
         {C.leadP.map((x) => <p>{x}</p>)}
         {C.uses.map((u) => <p><b>{u.b}</b>{u.d}</p>)}
+        <p>{C.ai}</p>
 
         <div class="dgo">
           <a href={DASHBOARD_URL} target="_blank" rel="noopener">
@@ -350,7 +354,7 @@ const jsonLd = {
         <h2 id="more">{C.moreH}</h2>
         <div class="dmore">
           <a href={`${base}/docs/how-it-works/#core-crypto`}><b>{C.more[0].b}</b><span>{C.more[0].s}</span></a>
-          <a href={`${base}/blog/lemma-oracle-specs/`}><b>{C.more[1].b}</b><span>{C.more[1].s}</span></a>
+          <a href={`${base}/docs/specs/`}><b>{C.more[1].b}</b><span>{C.more[1].s}</span></a>
           <a href={`${base}/glossary/`}><b>{C.more[2].b}</b><span>{C.more[2].s}</span></a>
         </div>
       </article>

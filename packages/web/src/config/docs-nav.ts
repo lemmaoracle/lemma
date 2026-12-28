@@ -183,7 +183,7 @@ export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<Docs
     {
       label: L.read,
       items: [
-        { key: "specs", label: L.specs, href: `${base}/blog/lemma-oracle-specs/` },
+        { key: "specs", label: L.specs, href: `${base}/docs/specs/` },
         { key: "glossary", label: L.glossary, href: `${base}/glossary/` },
         { key: "compare", label: L.compare, href: `${base}/compare/` },
       ],
