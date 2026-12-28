@@ -1,0 +1,164 @@
+---
+/**
+ * 用語集の1語 — `/ja/glossary/<slug>/`・英語は `/glossary/<slug>/`（2026-12-28）
+ *
+ * ドキュメントと同じ形（目次｜本文｜このページ）で出す。左の目次は「仕様・読みもの」の「用語集」。
+ * 中身（lead・定義・実装・関連・ctaH2）は data/glossary.ts・glossary.en.ts のまま、字は変えない。
+ * URL・構造化データ（DefinedTerm・BreadcrumbList）・canonicalOverride・noindexFollow も前のまま。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import type { GlossaryTerm } from "../data/glossary";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import DocsNav from "../components/DocsNav.astro";
+import { DISCOVERY_CALL, DISCOVERY_CALL_URL } from "../config/cta";
+import { getGlossaryTerm } from "../data/glossary";
+import { getEnCategoryLabel, getGlossaryTermEn } from "../data/glossary.en";
+import "../styles/docs-v49.css";
+
+export interface GlossaryTermTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+  term: GlossaryTerm;
+}
+const { locale, t, base, term } = Astro.props as GlossaryTermTemplateProps;
+
+const isJa = locale === "ja";
+const name = isJa ? term.nameJa : term.nameEn;
+const alt = isJa ? term.nameEn : term.nameJa;
+const category = isJa ? term.category : getEnCategoryLabel(term.category);
+const lookup = isJa ? getGlossaryTerm : getGlossaryTermEn;
+
+const C = isJa
+  ? {
+      titleSuffix: " — Lemma 用語集",
+      docs: "ドキュメント",
+      glossary: "用語集",
+      definition: "定義",
+      implementation: term.implementationHeading ?? "Lemma での実装",
+      related: "関連する用語",
+      start: "はじめる",
+      whitepaper: "ホワイトペーパーをダウンロード",
+      whitepaperUrl: "https://tally.so/r/xX0VYv",
+      back: "← 用語集の一覧",
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+    }
+  : {
+      titleSuffix: " — Lemma Glossary",
+      docs: "Docs",
+      glossary: "Glossary",
+      definition: "Definition",
+      implementation: term.implementationHeading ?? "Lemma implementation",
+      related: "Related terms",
+      start: "Get started",
+      whitepaper: "Download whitepaper",
+      whitepaperUrl: "https://tally.so/r/7RJXdR",
+      back: "← All glossary terms",
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+    };
+const call = isJa ? DISCOVERY_CALL.ja : DISCOVERY_CALL.en;
+const callUrl = isJa ? DISCOVERY_CALL_URL.ja : DISCOVERY_CALL_URL.en;
+const sep = isJa ? "　/　" : " / ";
+
+const SITE = "https://lemma.frame00.com";
+const pageUrl = `${SITE}${base}/glossary/${term.slug}/`;
+const definedTermJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "DefinedTerm",
+  name,
+  alternateName: alt,
+  description: term.description,
+  inDefinedTermSet: `${SITE}${base}/glossary/`,
+  url: pageUrl,
+  termCode: term.slug,
+  inLanguage: locale,
+};
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Lemma", item: `${SITE}${base}/` },
+    { "@type": "ListItem", position: 2, name: C.glossary, item: `${SITE}${base}/glossary/` },
+    { "@type": "ListItem", position: 3, name, item: pageUrl },
+  ],
+};
+const toc = [
+  { id: "definition", text: C.definition },
+  { id: "implementation", text: C.implementation },
+  { id: "related", text: C.related },
+];
+---
+
+<Layout
+  locale={locale}
+  metaType="page"
+  pagePath={`/glossary/${term.slug}/`}
+  title={`${name}${C.titleSuffix}`}
+  description={term.description}
+  canonicalOverride={term.canonicalOverride}
+  noindexFollow={term.noindexFollow}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(definedTermJsonLd)} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="glossary" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{C.docs}</a>{sep}<a href={`${base}/glossary/`}>{C.glossary}</a>{sep}<b>{name}</b>
+        </div>
+        <div class="dgl-cat-tag">{category}</div>
+        <h1>{name}</h1>
+        <p class="dgl-alt">{alt}</p>
+        <p class="dlead dgl-lead" set:html={term.lead} />
+
+        <div class="dprose">
+          <h2 id="definition">{C.definition}</h2>
+          {term.definition.map((p) => <p set:html={p} />)}
+          <h2 id="implementation">{C.implementation}</h2>
+          {term.implementation.map((p) => <p set:html={p} />)}
+        </div>
+
+        <h2 id="related">{C.related}</h2>
+        <div class="dmore dgl-rel">
+          {term.related.map((rel) => {
+            const target = lookup(rel.slug);
+            const relName = target ? (isJa ? target.nameJa : target.nameEn) : rel.slug;
+            return (
+              <a href={`${base}/glossary/${rel.slug}/`}>
+                <b>{relName}</b><span>{rel.desc}</span>
+              </a>
+            );
+          })}
+        </div>
+
+        <section class="dgl-cta">
+          <small>{C.start}</small>
+          <h2>{term.ctaH2}</h2>
+          <div>
+            <a class="p" href={callUrl} target="_blank" rel="noopener">{call.buttonLabel}</a>
+            <a class="s" href={C.whitepaperUrl} target="_blank" rel="noopener">{C.whitepaper}</a>
+          </div>
+        </section>
+
+        <p class="dsm"><a href={`${base}/glossary/`}>{C.back}</a></p>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {toc.map((h, n) => (
+          <a href={`#${h.id}`}><em>{n + 1}</em>{h.text}</a>
+        ))}
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
