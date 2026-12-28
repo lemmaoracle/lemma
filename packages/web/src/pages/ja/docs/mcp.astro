@@ -1,0 +1,11 @@
+---
+/* AI エージェントから使う（MCP）（2026-12-28）。 */
+import DocsMcpTemplate from "../../../templates/DocsMcpTemplate.astro";
+import { getTranslations } from "../../../i18n/translations";
+
+const locale = "ja" as const;
+const t = getTranslations(locale);
+const base = "/ja";
+---
+
+<DocsMcpTemplate locale={locale} t={t} base={base} />

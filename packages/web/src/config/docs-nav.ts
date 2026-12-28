@@ -96,6 +96,7 @@ const JA = {
   intro: "Lemma とは",
   quickstart: "5分で試す",
   api: "API リファレンス",
+  mcp: "AI エージェントから使う",
   guides: "考え方（6つの段）",
   deep: "しくみを深く",
   flow: "発行・開示・検証の流れ",
@@ -123,6 +124,7 @@ const EN: typeof JA = {
   intro: "What is Lemma",
   quickstart: "Try it in 5 minutes",
   api: "API reference",
+  mcp: "Use from AI agents",
   guides: "Concepts (six steps)",
   deep: "How it works, in depth",
   flow: "Issue, disclose, verify",
@@ -154,6 +156,7 @@ export const docsNav = (base: string, locale: Locale = "ja"): ReadonlyArray<Docs
         { key: "intro", label: L.intro, href: `${base}/docs/` },
         { key: "quickstart", label: L.quickstart, href: `${base}/docs/quickstart/` },
         { key: "api", label: L.api, href: `${base}/docs/api/` },
+        { key: "mcp", label: L.mcp, href: `${base}/docs/mcp/` },
       ],
     },
     {

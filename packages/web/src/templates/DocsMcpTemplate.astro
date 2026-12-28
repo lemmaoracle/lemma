@@ -1,0 +1,198 @@
+---
+/**
+ * AI エージェントから使う（MCP）— `/ja/docs/mcp/`・英語は `/docs/mcp/`（2026-12-28）
+ *
+ * MCP サーバー `@lemmaoracle/mcp`（packages/mcp）のつなぎ方と、使える道具。
+ * 中身は packages/mcp/README.md に合わせる。道具を足したら（Phase 2 の登録・証明の送信など）ここも直す。
+ * 画面の字は C に持つ（ja と en）。英語は日本語の訳で、足したり削ったりしない。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import DocsNav from "../components/DocsNav.astro";
+import "../styles/docs-v49.css";
+
+export interface DocsMcpTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as DocsMcpTemplateProps;
+const isJa = locale === "ja";
+
+const SMITHERY = "npx -y smithery mcp add lemmaoracle/lemma";
+const DESKTOP = `{
+  "mcpServers": {
+    "lemma": {
+      "command": "npx",
+      "args": ["-y", "@lemmaoracle/mcp"],
+      "env": {
+        "LEMMA_API_KEY": "YOUR_API_KEY"
+      }
+    }
+  }
+}`;
+const NPM = "https://www.npmjs.com/package/@lemmaoracle/mcp";
+const README = "https://github.com/lemmaoracle/lemma/tree/main/packages/mcp#readme";
+
+const TOOLS: ReadonlyArray<{ name: string; ja: string; en: string }> = [
+  { name: "lemma_query_verified_attributes", ja: "条件に合う、確かめ済みの属性を問い合わせる。最初に使う道具", en: "Query verified attributes that match given conditions. The main entry point" },
+  { name: "lemma_get_schema", ja: "スキーマ（属性の形）を ID で取り出す", en: "Retrieve a schema (attribute structure) by ID" },
+  { name: "lemma_get_circuit", ja: "回路（条件と検証器）を ID で取り出す", en: "Retrieve a circuit (constraints and verifier) by ID" },
+  { name: "lemma_get_generator", ja: "ジェネレーター（入力と出力の形）を ID で取り出す", en: "Retrieve a generator (input/output spec) by ID" },
+  { name: "lemma_get_proof_status", ja: "証明の検証の状態を verificationId で確かめる", en: "Check a proof's verification status by verificationId" },
+];
+
+const C = isJa
+  ? {
+      title: "AI エージェントから使う（MCP）｜Lemma ドキュメント",
+      description:
+        "Lemma の MCP サーバー（@lemmaoracle/mcp）のつなぎ方と、使える道具。AI エージェントは、確かめ済みの属性だけを推論の根拠にできます。",
+      group: "はじめに",
+      crumb: "AI エージェントから使う",
+      h1: "AI エージェントから使う（MCP）",
+      lead: "AI エージェントは、MCP（Model Context Protocol）で Lemma につなげます。原本を見ずに、確かめ済みの属性だけを問い合わせ、推論の根拠にできます。",
+      whatH: "できること",
+      whatP: [
+        "MCP サーバー `@lemmaoracle/mcp` が、Lemma の API を AI エージェントの道具として出します。AI は、確かめ済みの属性を条件で問い合わせたり、証明が検証されたかを確かめたりできます。",
+        "Lemma に届くのは、指紋（ハッシュ）・コミットメント・証明だけです。原本の文書は、MCP サーバーも Lemma も受け取りません。",
+      ],
+      connectH: "つなぐ",
+      keyP1: "API キーを ",
+      keyLink: "Lemma Dashboard",
+      keyP2: " で作ってから、どちらかの方法でつなぎます。",
+      smitheryH: "Smithery から（インストールなし）",
+      smitheryP: "ホストされた MCP の入口を使います。コマンドのあとで API キーを聞かれます。すぐに試すときに向いています。",
+      desktopH: "Claude Desktop の設定に書く（npx）",
+      desktopP: "Claude Desktop の MCP の設定に、次を足します。YOUR_API_KEY を、作った API キーに置きかえます。",
+      toolsH: "使える道具",
+      toolsP: "今は、読むための道具が5つです。",
+      toolsTh: ["道具", "すること"],
+      notYet: "ドキュメントの登録と証明の送信は、まだ MCP の道具にありません（準備中）。登録と証明は、SDK か API で行います。",
+      nextH: "次に読む",
+      next: [
+        { href: `${base}/docs/api/`, b: "API リファレンス", s: "MCP の道具が呼んでいる API" },
+        { href: `${base}/docs/guides/query-verified-attributes/`, b: "検証済み属性をクエリする", s: "問い合わせの考え方" },
+        { href: NPM, b: "@lemmaoracle/mcp（npm）", s: "版と README", ext: true },
+      ],
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+    }
+  : {
+      title: "Use from AI agents (MCP) | Lemma Docs",
+      description:
+        "How to connect Lemma's MCP server (@lemmaoracle/mcp), and the tools it provides. AI agents can ground their reasoning only in verified attributes.",
+      group: "Getting started",
+      crumb: "Use from AI agents",
+      h1: "Use from AI agents (MCP)",
+      lead: "AI agents connect to Lemma over MCP (Model Context Protocol). Without seeing the originals, they query only verified attributes and can ground their reasoning in them.",
+      whatH: "What it does",
+      whatP: [
+        "The MCP server `@lemmaoracle/mcp` exposes the Lemma API as tools for AI agents. An agent can query verified attributes by condition, and check whether a proof has been verified.",
+        "Only fingerprints (hashes), commitments and proofs reach Lemma. Neither the MCP server nor Lemma receives the original documents.",
+      ],
+      connectH: "Connect",
+      keyP1: "Create an API key in the ",
+      keyLink: "Lemma Dashboard",
+      keyP2: ", then connect in one of two ways.",
+      smitheryH: "From Smithery (no install)",
+      smitheryP: "Uses a hosted MCP endpoint. After the command, you are asked for your API key. Good for trying it quickly.",
+      desktopH: "In the Claude Desktop config (npx)",
+      desktopP: "Add the following to Claude Desktop's MCP config, replacing YOUR_API_KEY with the key you created.",
+      toolsH: "Tools",
+      toolsP: "There are five read-only tools today.",
+      toolsTh: ["Tool", "What it does"],
+      notYet: "Registering documents and submitting proofs are not MCP tools yet (in preparation). Use the SDK or the API for those.",
+      nextH: "Read next",
+      next: [
+        { href: `${base}/docs/api/`, b: "API reference", s: "The API the MCP tools call" },
+        { href: `${base}/docs/guides/query-verified-attributes/`, b: "Query verified attributes", s: "How querying works" },
+        { href: NPM, b: "@lemmaoracle/mcp (npm)", s: "Versions and README", ext: true },
+      ],
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+    };
+
+const code = (s: string): string =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/`([^`]+)`/g, "<code>$1</code>");
+const toc = [
+  { id: "what", text: C.whatH },
+  { id: "connect", text: C.connectH },
+  { id: "tools", text: C.toolsH },
+  { id: "next", text: C.nextH },
+];
+---
+
+<Layout
+  locale={locale}
+  title={C.title}
+  description={C.description}
+  metaType="page"
+  pagePath="/docs/mcp/"
+  ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}
+>
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="mcp" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{isJa ? "ドキュメント" : "Docs"}</a>{isJa ? "　/　" : " / "}{C.group}{isJa ? "　/　" : " / "}<b>{C.crumb}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">{C.lead}</p>
+
+        <h2 id="what">{C.whatH}</h2>
+        {C.whatP.map((p) => <p set:html={code(p)} />)}
+
+        <h2 id="connect">{C.connectH}</h2>
+        <p>{C.keyP1}<a href={DASHBOARD_URL} target="_blank" rel="noopener">{C.keyLink}</a>{C.keyP2}</p>
+        <h3>{C.smitheryH}</h3>
+        <p>{C.smitheryP}</p>
+        <div class="code">
+          <div class="ch"><span>Smithery</span><span>shell</span></div>
+          <pre>{SMITHERY}</pre>
+        </div>
+        <h3>{C.desktopH}</h3>
+        <p>{C.desktopP}</p>
+        <div class="code">
+          <div class="ch"><span>claude_desktop_config.json</span><span>JSON</span></div>
+          <pre>{DESKTOP}</pre>
+        </div>
+
+        <h2 id="tools">{C.toolsH}</h2>
+        <p>{C.toolsP}</p>
+        <table class="dpar">
+          <tr>{C.toolsTh.map((h) => <th>{h}</th>)}</tr>
+          {TOOLS.map((x) => (
+            <tr>
+              <td class="mono"><b>{x.name}</b></td>
+              <td>{isJa ? x.ja : x.en}</td>
+            </tr>
+          ))}
+        </table>
+        <p class="dsm">{C.notYet}</p>
+
+        <h2 id="next">{C.nextH}</h2>
+        <div class="dmore">
+          {C.next.map((n) => (
+            <a href={n.href} {...(n.ext ? { target: "_blank", rel: "noopener" } : {})}><b>{n.b}</b><span>{n.s}</span></a>
+          ))}
+        </div>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {toc.map((h, n) => (
+          <a href={`#${h.id}`}><em>{n + 1}</em>{h.text}</a>
+        ))}
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
