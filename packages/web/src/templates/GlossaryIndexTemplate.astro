@@ -1,0 +1,183 @@
+---
+/**
+ * 用語集の一覧 — `/ja/glossary/`・英語は `/glossary/`（2026-12-28）
+ *
+ * ドキュメントと同じ形（目次｜本文｜このページ）で出す。左の目次は「仕様・読みもの」の「用語集」。
+ * URL・構造化データ（BreadcrumbList・DefinedTermSet）・分類の id（#cat-…）は前の用語集のまま。
+ * 用語の数は、説明文に手で書かず GLOSSARY_TERMS の数から出す（「23 用語」のまま古くなっていた）。
+ * 語が増えても探せるように（2026-12-28）：頭に絞り込みの欄（名前の日英と説明に当てる・その場で隠すだけ）と、
+ * 分類へ飛ぶ札を置く。行の説明は1行に切り詰める（全文は1語のページ）。絞り込みは JS が無くても一覧はそのまま読める。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import DocsNav from "../components/DocsNav.astro";
+import { DASHBOARD_URL } from "../config/cta";
+import { GLOSSARY_TERMS, getGlossaryByCategory } from "../data/glossary";
+import { GLOSSARY_TERMS_EN, getGlossaryByCategoryEn } from "../data/glossary.en";
+import "../styles/docs-v49.css";
+
+export interface GlossaryIndexTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+}
+const { locale, t, base } = Astro.props as GlossaryIndexTemplateProps;
+
+const isJa = locale === "ja";
+const terms = isJa ? GLOSSARY_TERMS : GLOSSARY_TERMS_EN;
+const groups = isJa ? getGlossaryByCategory() : getGlossaryByCategoryEn();
+const n = terms.length;
+const nameOf = (term: (typeof terms)[number]): string => (isJa ? term.nameJa : term.nameEn);
+const altOf = (term: (typeof terms)[number]): string => (isJa ? term.nameEn : term.nameJa);
+/* 「01 · 暗号レイヤ」の後ろだけを見出しに。 */
+const titleOf = (label: string): string => label.split(" · ").slice(1).join(" · ") || label;
+
+const C = isJa
+  ? {
+      title: "用語集 — Lemma",
+      description: `Lemma が扱う暗号レイヤ、検証可能AI、エージェントプロトコル、規制適合の中核用語。${n} 用語を製品文脈と一次ソースで解説。`,
+      docs: "ドキュメント",
+      read: "仕様・読みもの",
+      h1: "用語集",
+      lead: `Lemma が扱う暗号レイヤ、検証可能 AI、エージェントプロトコル、規制適合の中核用語。製品文脈に直結する定義のみを掲載する（${n} 用語）。`,
+      count: (k: number) => `${k} 件`,
+      find: "用語を探す（例：x402、ゼロ知識、KYC）",
+      findAria: "用語集を絞り込む",
+      none: "当てはまる用語がありません。別の言い方でも探してみてください。",
+      jumpAria: "分類へ飛ぶ",
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+      tryB: "Seal でログインして試す",
+      tryS: "ブラウザの中で動かせます",
+      setName: "Lemma 用語集",
+    }
+  : {
+      title: "Glossary — Lemma",
+      description: `Core terminology in cryptography, verifiable AI, agent protocols, and AI regulation as Lemma uses them. ${n} definitions written under code review, anchored to first sources.`,
+      docs: "Docs",
+      read: "Specs and reading",
+      h1: "Glossary",
+      lead: `Core terminology in cryptography, verifiable AI, agent protocols, and AI regulation as Lemma uses them. Only definitions that map back to the product (${n} terms).`,
+      count: (k: number) => `${k} ${k === 1 ? "term" : "terms"}`,
+      find: "Find a term (e.g. x402, zero-knowledge, KYC)",
+      findAria: "Filter the glossary",
+      none: "No matching terms. Try another wording.",
+      jumpAria: "Jump to a category",
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+      tryB: "Sign in with Seal to try it",
+      tryS: "Runs right in your browser",
+      setName: "Lemma Glossary",
+    };
+
+const SITE = "https://lemma.frame00.com";
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Lemma", item: `${SITE}${base}/` },
+    { "@type": "ListItem", position: 2, name: C.h1, item: `${SITE}${base}/glossary/` },
+  ],
+};
+const definedTermSetJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "DefinedTermSet",
+  name: C.setName,
+  inLanguage: locale,
+  url: `${SITE}${base}/glossary/`,
+  hasDefinedTerm: terms.map((term) => ({
+    "@type": "DefinedTerm",
+    name: nameOf(term),
+    alternateName: altOf(term),
+    url: `${SITE}${base}/glossary/${term.slug}/`,
+  })),
+};
+---
+
+<Layout locale={locale} metaType="page" pagePath="/glossary/" title={C.title} description={C.description}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(definedTermSetJsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="glossary" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{C.docs}</a>{isJa ? "　/　" : " / "}{C.read}{isJa ? "　/　" : " / "}<b>{C.h1}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">{C.lead}</p>
+
+        <div class="dgl-find">
+          <input id="dgl-q" type="search" placeholder={C.find} aria-label={C.findAria} autocomplete="off" />
+          <nav class="dgl-chips" aria-label={C.jumpAria}>
+            {groups.map((group) => (
+              <a href={`#cat-${group.category}`}>{titleOf(group.label)}<small>{group.terms.length}</small></a>
+            ))}
+          </nav>
+        </div>
+        <p class="dgl-none" id="dgl-none" hidden>{C.none}</p>
+
+        {groups.map((group) => (
+          <section class="dgl-cat" id={`cat-${group.category}`}>
+            <h2>{titleOf(group.label)}<small>{C.count(group.terms.length)}</small></h2>
+            <p class="dsm">{group.description}</p>
+            <ul class="dgl">
+              {group.terms.map((term) => (
+                <li data-q={`${term.nameJa} ${term.nameEn} ${term.slug} ${term.description}`.normalize("NFKC").toLowerCase()}>
+                  <a href={`${base}/glossary/${term.slug}/`}>
+                    <span><b>{nameOf(term)}</b><em>{term.description}</em></span>
+                    <i>→</i>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {groups.map((group, k) => (
+          <a href={`#cat-${group.category}`}><em>{k + 1}</em>{titleOf(group.label)}</a>
+        ))}
+        <a class="dtry" href={DASHBOARD_URL} target="_blank" rel="noopener">
+          <b>{C.tryB}</b><span>{C.tryS}</span><i>→</i>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <script is:inline>
+    /* 絞り込み：打った字（空白で区切ると全部を含むもの）に当たる語だけを残す。当たる語の無い分類は見出しごと隠す。 */
+    (function () {
+      var q = document.getElementById("dgl-q");
+      var none = document.getElementById("dgl-none");
+      if (!q) return;
+      var cats = Array.prototype.slice.call(document.querySelectorAll(".dgl-cat"));
+      q.addEventListener("input", function () {
+        var words = q.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        /* 絞っているあいだは分類の件数（全部の数）を隠す。 */
+        document.documentElement.classList.toggle("dgl-filtering", words.length > 0);
+        var total = 0;
+        cats.forEach(function (cat) {
+          var shown = 0;
+          cat.querySelectorAll("li[data-q]").forEach(function (li) {
+            var hit = words.every(function (w) { return li.getAttribute("data-q").indexOf(w) >= 0; });
+            li.hidden = !hit;
+            if (hit) shown++;
+          });
+          cat.hidden = shown === 0;
+          total += shown;
+        });
+        none.hidden = total > 0;
+      });
+    })();
+  </script>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
