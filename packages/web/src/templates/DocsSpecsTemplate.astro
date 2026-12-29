@@ -1,0 +1,152 @@
+---
+/**
+ * Lemma 仕様 — `/ja/docs/specs/`・英語は `/docs/specs/`（2026-12-28）
+ *
+ * ブログの記事 lemma-oracle-specs（posts リポジトリ）の「仕様サマリー」の節だけを、ドキュメントの形で出す。
+ * 本文はその記事から読む（文を写さない・正本は記事1か所）。ドキュメントと重なる「概要」「ユースケース」
+ * 「開発者ワークフロー」は出さない。記事はブログにも残る。
+ * 節の頭（**ドキュメントモデル** など）を h2 にして、右の「このページ」を作る。本文の字は変えない。
+ * 記事の中身を今の実装に合わせる直しは posts #145（Aggre さんのレビュー）。
+ */
+import type { Locale, Translations } from "../i18n/translations";
+import type { BlogPost } from "../data/blog";
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import DocsNav from "../components/DocsNav.astro";
+import "../styles/docs-v49.css";
+
+export interface DocsSpecsTemplateProps {
+  locale: Locale;
+  t: Translations;
+  base: string;
+  post: BlogPost;
+}
+const { locale, t, base, post } = Astro.props as DocsSpecsTemplateProps;
+const isJa = locale === "ja";
+
+const C = isJa
+  ? {
+      title: "Lemma 仕様｜Lemma ドキュメント",
+      description:
+        "Lemma が扱うドキュメント、スキーマと正規化、コミットメントと ZK、選択的開示、オンチェーン来歴、5層のアーキテクチャと信頼境界の要約。",
+      docs: "ドキュメント",
+      group: "仕様・読みもの",
+      h1: "Lemma 仕様",
+      lead: "Lemma が何を受け取り、何を記録し、何を信頼するか。その仕様を、6つの観点でまとめます。",
+      moreH: "ほかの内容",
+      more: [
+        { href: "/docs/", b: "Lemma とは", s: "全体の考え方と、API の1周" },
+        { href: "/docs/how-it-works/#core-crypto", b: "3つの中核の技術", s: "ゼロ知識証明・選択的開示・オンチェーン来歴を図で" },
+        { href: "/docs/quickstart/", b: "5分で試す", s: "インストールから検証までの開発の流れ" },
+        { href: "/solutions/", b: "ユースケース", s: "業務ごとの使いどころ" },
+      ],
+      tocAria: "このページの見出し",
+      onPage: "このページ",
+    }
+  : {
+      title: "Lemma Specs | Lemma Docs",
+      description:
+        "A summary of what Lemma handles: documents, schemas and normalization, commitments and ZK, selective disclosure, on-chain provenance, and the 5-layer architecture and trust boundary.",
+      docs: "Docs",
+      group: "Specs and reading",
+      h1: "Lemma Specs",
+      lead: "What Lemma receives, what it records, and what it trusts, summarized in six parts.",
+      moreH: "Elsewhere in the docs",
+      more: [
+        { href: "/docs/", b: "What is Lemma", s: "The overall idea and one round of the API" },
+        { href: "/docs/how-it-works/#core-crypto", b: "The three core technologies", s: "Zero-knowledge proofs, selective disclosure and on-chain provenance, in diagrams" },
+        { href: "/docs/quickstart/", b: "Try it in 5 minutes", s: "The developer flow from install to verification" },
+        { href: "/solutions/", b: "Use cases", s: "Where Lemma fits, by business process" },
+      ],
+      tocAria: "Headings on this page",
+      onPage: "On this page",
+    };
+
+
+/* 記事の本文（HTML）から「仕様サマリー」の節を取り出し、頭の太字ごとに分ける。 */
+const ID_OF: Record<string, string> = {
+  ドキュメントモデル: "document-model", "Document model": "document-model",
+  スキーマと正規化: "schema", "Schemas and normalization": "schema",
+  "コミットメントと ZK": "commitments", "Commitments and ZK": "commitments",
+  "選択的開示（BBS+）": "disclosure", "Selective disclosure (BBS+)": "disclosure",
+  オンチェーン来歴とフック: "provenance", "On-chain provenance and hooks": "provenance",
+  アーキテクチャと信頼: "architecture", "Architecture and trust": "architecture",
+};
+const found = /<h2[^>]*>(?:仕様サマリー|Spec summary)<\/h2>([\s\S]*?)(?=<h2|<hr|$)/.exec(post.body);
+const section = (found ? found[1] : "").trim().replace(/^<ul>\s*/, "").replace(/\s*<\/ul>$/, "");
+const hits = [...section.matchAll(/<li><strong>([^<]+)<\/strong>\s*(?=<ul>)/g)];
+const secs = hits.map((h, i) => ({
+  id: ID_OF[h[1]] ?? `s${i + 1}`,
+  h: h[1],
+  html: section
+    .slice((h.index ?? 0) + h[0].length, i + 1 < hits.length ? hits[i + 1].index : section.length)
+    .trim()
+    .replace(/<\/li>$/, "")
+    .trim(),
+}));
+
+const sep = isJa ? "　/　" : " / ";
+const SITE = "https://lemma.frame00.com";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: C.h1,
+  description: C.description,
+  inLanguage: locale,
+  url: `${SITE}${base}/docs/specs/`,
+  publisher: { "@type": "Organization", name: "FRAME00, Inc." },
+};
+---
+
+<Layout
+  locale={locale}
+  title={C.title}
+  description={C.description}
+  metaType="page"
+  pagePath="/docs/specs/"
+  ogImage={`https://lemma.frame00.com/assets/og-v48/docs-${locale === "ja" ? "ja" : "en"}.jpg`}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <Navigation locale={locale} t={t.nav} base={base} />
+
+  <main class="docs49">
+    <div class="dshell">
+      <DocsNav base={base} current="specs" locale={locale} />
+
+      <article class="dmain">
+        <div class="crumb">
+          <a href={`${base}/docs/`}>{C.docs}</a>{sep}{C.group}{sep}<b>{C.h1}</b>
+        </div>
+        <h1>{C.h1}</h1>
+        <p class="dlead">{C.lead}</p>
+
+        <div class="dprose">
+          {secs.map((x) => (
+            <Fragment>
+              <h2 id={x.id}>{x.h}</h2>
+              <Fragment set:html={x.html} />
+            </Fragment>
+          ))}
+        </div>
+
+        <h2 id="more">{C.moreH}</h2>
+        <div class="dmore dgl-rel">
+          {C.more.map((m) => (
+            <a href={`${base}${m.href}`}><b>{m.b}</b><span>{m.s}</span></a>
+          ))}
+        </div>
+      </article>
+
+      <aside class="dtoc" aria-label={C.tocAria}>
+        <small>{C.onPage}</small>
+        {secs.map((x, n) => (
+          <a href={`#${x.id}`}><em>{n + 1}</em>{x.h}</a>
+        ))}
+        <a href="#more"><em>{secs.length + 1}</em>{C.moreH}</a>
+      </aside>
+    </div>
+  </main>
+
+  <Footer locale={locale} t={t.nav} footerT={t.footer} base={base} />
+</Layout>
