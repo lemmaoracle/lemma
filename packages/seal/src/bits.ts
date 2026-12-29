@@ -1,8 +1,10 @@
 /**
  * Bit-level conversions between secret strings, circuit witness
- * signals, and SHA-256 hashes. Pure and dependency-free.
+ * signals, and SHA-256 hashes. Validation delegates to the SDK's shared
+ * sync `raise` boundary.
  */
 
+import { raise } from "@lemmaoracle/sdk";
 import type { Bit } from "./types.js";
 
 /** The seal circuit's fixed pre-image length: a 64-byte ASCII secret. */
@@ -17,13 +19,6 @@ export const SEAL_SECRET_BITS = SEAL_SECRET_BYTES * 8;
  */
 const byteToBits = (byte: number): ReadonlyArray<Bit> =>
   Array.from({ length: 8 }, (_, i): Bit => ((byte >> (7 - i)) & 1) as Bit);
-
-/** Raise a validation error at the API boundary. */
-const raise = (message: string): never => {
-  // imperative: pre-condition validation — no functional alternative for call-site abort
-  // eslint-disable-next-line functional/no-throw-statements
-  throw new Error(message);
-};
 
 /**
  * Convert a raw secret string into the `keyBits` witness signal — the
