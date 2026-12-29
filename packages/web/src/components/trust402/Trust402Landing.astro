@@ -52,6 +52,8 @@ const C = ja
       tryP: "Lemma のダッシュボードで、証明を実際に作れます。エージェントの上限を、許す範囲より大きくしてみてください。証明が作れず、そこで止まります。",
       tryNote: "無料。GitHub・Google・メールのどれかでサインイン。",
       codeH: "手元で動かす", codeP: "デモの流れを、ウォレットも鍵も無しでたどれます（取引は送りません）。",
+      docsH: "ドキュメント",
+      docs: [["5min", "クイックスタート", "サインインから、最初の API キーまで。", "quickstart/"], ["API", "API リファレンス", "証明を記録する・確かめる。", "api/"], ["MCP", "MCP サーバー", "使っている AI から、そのまま呼ぶ。", "mcp/"], ["ZK", "ゼロ知識証明とは", "中身を見せずに確かめるしくみ。", "#zk"]],
       recH: ["世界の舞台で、", "試してきた。"],
       rec: [
         ["18/258", "IJCAI 2026 AI エージェントの攻撃と防御コンペ", "チーム Lemma。予選は満点、258チーム中の決勝18位。エージェントをだます側に立って、手口を作った。", `${CORP}/talks/ijcai-2026-security-challenge`],
@@ -89,6 +91,8 @@ const C = ja
       tryP: "Generate a real proof in the Lemma dashboard. Set the agent's limit above what you allow: no proof can be made, and it stops there.",
       tryNote: "Free. Sign in with GitHub, Google or email.",
       codeH: "Run it locally", codeP: "Walk through the demo with no wallet and no keys. Nothing is sent on-chain.",
+      docsH: "Docs",
+      docs: [["5min", "Quickstart", "From sign-in to your first API key.", "quickstart/"], ["API", "API reference", "Record a proof, verify a proof.", "api/"], ["MCP", "MCP server", "Call it from the AI you already use.", "mcp/"], ["ZK", "Zero-knowledge proofs", "Check without seeing the data.", "#zk"]],
       recH: ["Tested on", "the world stage."],
       rec: [
         ["18/258", "IJCAI 2026 agent attack & defense challenge", "Team Lemma. Perfect score in the qualifier, 18th of 258 teams in the final. We played the attacker and wrote the tricks.", "https://ai-safety-workshop-ijcai2026.github.io/Track1.html"],
@@ -224,6 +228,10 @@ pnpm --filter "@trust402/demo-agent^..." build
 cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
     </div>
   </section>
+
+  <nav class="docs" aria-label={C.docsH}>
+    {C.docs.map(([w, h, p, u]) => <a href={`${base}/docs/${u}`}><span class="dw" aria-hidden="true">{w}</span><strong>{h}</strong><span>{p}</span></a>)}
+  </nav>
 
   <section class="end" data-slice-stage data-slice-view>
     <div class="end-mega"><Sliced text="402" /></div>
@@ -373,6 +381,15 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .local .term { margin: 0; min-width: 0; font-size: clamp(13px, 1.15vw, 16px); white-space: pre; }
   .local code { font: inherit; }
 
+  /* docs */
+  .docs { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .docs a { display: flex; flex-direction: column; padding: clamp(28px, 3vw, 48px) clamp(20px, 2.2vw, 36px) clamp(28px, 3vw, 44px); min-height: clamp(280px, 27vw, 420px); text-decoration: none; transition: background .18s, color .18s; }
+  .docs a + a { border-left: 2px solid #fff; }
+  .docs .dw { margin-bottom: auto; color: var(--lime); font: 700 clamp(64px, 9.6vw, 164px)/1 var(--mono); letter-spacing: -.1em; white-space: nowrap; }
+  .docs strong { margin-top: 32px; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; }
+  .docs a:is(:hover, :focus-visible) { background: #fff; color: var(--ink); }
+  .docs a:is(:hover, :focus-visible) .dw { color: inherit; }
+
   .end { background: var(--lime); color: var(--ink); overflow: hidden; padding-bottom: 110px; --hot: #fff; }
   .end-mega { display: flex; justify-content: center; font-size: 62vw; margin-bottom: clamp(40px, 5vw, 72px); height: .5em; align-items: flex-end; overflow: hidden; }
   .end .lead { margin: 22px 0 30px; font-weight: 500; }
@@ -381,6 +398,11 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
 
   @media (max-width: 900px) {
     .two, .band { grid-template-columns: 1fr; align-items: start; }
+    .docs { grid-template-columns: 1fr 1fr; }
+    .docs a { min-height: 0; }
+    .docs a + a:nth-child(3) { border-left: 0; }
+    .docs a:nth-child(n+3) { border-top: 2px solid #fff; }
+    .docs .dw { font-size: 17.5vw; }
     .duel, .trio, .local { grid-template-columns: 1fr; }
     .num { font-size: 47vw; }
     .recs a { grid-template-columns: 1fr auto; }
@@ -403,7 +425,7 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   }
   @media (prefers-reduced-motion: reduce) {
     .tape-run, .wr { animation: none; }
-    .rows li, .b, .cell, .recs a { transition: none; }
+    .rows li, .b, .cell, .recs a, .docs a { transition: none; }
   }
 </style>
 
