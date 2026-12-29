@@ -27,20 +27,21 @@ const DEMO = "https://ethglobal.com/showcase/trust402-3rfy0";
 const C = ja
   ? {
       h1: ["鍵を預けずに、", "AI を動かす。"],
-      sub: "AI エージェントの支払いと取引に、「誰が・どの権限で・いくらまで」の証明を添える。範囲を超えるものは、署名の前に止める。",
+      sub: "AI エージェントの自動売買・発注・支払いに、「誰が・どの権限で・いくらまで」の証明を添える。範囲を超えるものは、署名の前に止める。",
       cta: "ダッシュボードで試す ↗", gh: "GitHub を見る ↗", bazaar: "オープンソース", sample: "動きの例",
       demoH: ["人が「はい」と言っても、", "超えたら止まる。"],
-      demoP: "日用品の買い足しを AI に任せるデモ。上限は月50ドル。AI が自分で上げることはできない。",
-      ok: ["洗剤", "上限の内。証明が通り、署名して取引が進む。", "署名した"],
-      ng: ["柔軟剤のまとめ買い", "人が「はい」と答えた。それでも上限を超えるので、証明が作れない。", "署名しない"],
-      demoNote: "ETHGlobal Agentic Markets に出したデモ。テスト用のネットワークで動かしたもの。", demoGo: "デモの動画を見る ↗",
+      demoP: "AI エージェントが見積もりを取り、自分で署名して WETH を USDC に替える。上限は月50ドル。AI が自分で上げることはできない。",
+      ok: ["WETH → USDC", "役割・宛先・期限・上限が、任せた範囲の内。証明が通り、取引が進む。", "署名した"],
+      ng: ["WETH → USDC", "人が「はい」と答えた。それでも上限を超えるので、証明が作れない。", "署名しない"],
+      demoNote: "ETHGlobal Agentic Markets に出したデモ（題材は日用品の買い足し）。テスト用のネットワークで動かしたもの。", demoGo: "デモの動画を見る ↗",
       riskH: ["鍵を渡したエージェントは、", "止められない。"],
-      riskP: "暴走しても、だまされても、指示を読み違えても、払い続ける。記録に残るのは、お金が消えたあと。",
-      give: ["渡すのは、鍵ではなく、", "上限つきの権限。"],
-      addsH: "支払いに信頼を添える。",
+      riskP: "暴走しても、だまされても、指示を読み違えても、売り、買い、契約し続ける。気づくのは、終わったあと。",
+      give: ["渡すのは、鍵ではなく、", "誰が・何を・いくらまで。"],
+      ask: ["誰が？", "どの権限で？", "いくらまで？"],
+      addsH: "取引に、証明を添える。",
       addsP: "x402 がお金を決済する。Trust402 はその上に、証明可能な権限・身元・範囲を足す — 誰が誰の代わりに、どの範囲で、どのデータに対して支払ったかを記録する。",
       adds: [["誰が", "ZK 身元"], ["どの権限で", "ロール所属"], ["いくらまで", "支払い上限"], ["改ざん検知可能な証跡", "オンチェーン記録"]],
-      sum: ["信頼検証済みの支払い", "証明が無ければ通さない · 監査証跡 · 独立検証可能"],
+      sum: ["検証済みの取引", "証明が無ければ通さない · 監査証跡 · 独立検証可能"],
       scopeH: ["範囲外は、", "そもそも実行されない。"],
       scopeP: "エージェントは委譲した権限の中だけで動く。範囲外なら、呼び出しが送られる前に停止する — 手書きのガードレールは不要。",
       scope: [["送られる前に止まる。", "証明の検証に失敗した呼び出しは、送信前に停止する（フェイルクローズド）。", "fail-closed"], ["権限はコードでなく宣言する。", "ロール・上限・範囲を証明として宣言 — コードに認可分岐を書かない。", "scope: payments:autonomous"], ["停止はすべて証跡に残る。", "許可も停止も、独立検証可能な監査証跡に記録される。", "監査証跡 · 検証可能"]],
@@ -58,7 +59,7 @@ const C = ja
       rec: [
         ["18/258", "IJCAI 2026 AI エージェントの攻撃と防御コンペ", "チーム Lemma。予選は満点、258チーム中の決勝18位。エージェントをだます側に立って、手口を作った。", `${CORP}/talks/ijcai-2026-security-challenge`],
         ["AGNTCon", "AGNTCon + MCPCon Japan 2026 登壇", "The Linux Foundation 主催。「ログから証明へ」と題して、エージェントの支払いを実行の前に確かめる話をした。", `${CORP}/talks`],
-        ["ETHGlobal", "Agentic Markets に出場", "取引の署名の前に、証明で確かめる版を作った。上の洗剤のデモ。", `${CORP}/talks/ethglobal-agentic-markets`],
+        ["ETHGlobal", "Agentic Markets に出場", "取引の署名の前に、証明で確かめる版を作った。上の WETH → USDC のデモ。", `${CORP}/talks/ethglobal-agentic-markets`],
         ["ETHGlobal", "Open Agents に出場", "Trust402 の最初の版。0.01ドルの支払いは通り、500ドルは止まる。", `${CORP}/talks/ethglobal-open-agents`],
       ],
       sell: "データをエージェントに売りたい方は、Trust402 Sell へ →",
@@ -66,20 +67,21 @@ const C = ja
     }
   : {
       h1: ["Run AI without", "holding the keys."],
-      sub: "Trust402 attaches proof of who, by what authority, and up to how much to every payment and trade your AI agent makes. Anything over the limit stops before it's signed.",
+      sub: "Trust402 attaches proof of who, by what authority, and up to how much to every trade, order and payment your AI agent makes. Anything out of bounds stops before it's signed.",
       cta: "Try it in the dashboard ↗", gh: "View on GitHub ↗", bazaar: "Open source", sample: "Example",
       demoH: ["The human said yes.", "It still stopped."],
-      demoP: "A demo that hands household restocking to an AI agent. The cap is $50 a month, and the agent can't raise it.",
-      ok: ["Detergent", "Within the cap. The proof passes, the trade is signed and goes ahead.", "SIGNED"],
-      ng: ["Fabric softener, multipack", "The human approved it. It's still over the cap, so no proof can be made.", "NOT SIGNED"],
-      demoNote: "Built for ETHGlobal Agentic Markets. Run on a test network.", demoGo: "Watch the demo ↗",
+      demoP: "An AI agent gets a quote, signs, and swaps WETH for USDC on its own. The cap is $50 a month, and the agent can't raise it.",
+      ok: ["WETH → USDC", "Role, recipient, expiry and cap all check out. The proof passes and the trade goes ahead.", "SIGNED"],
+      ng: ["WETH → USDC", "The human approved it. It's still over the cap, so no proof can be made.", "NOT SIGNED"],
+      demoNote: "Built for ETHGlobal Agentic Markets, where the agent restocks household goods. Run on a test network.", demoGo: "Watch the demo ↗",
       riskH: ["An agent holding your keys", "can't be stopped."],
-      riskP: "Runaway loop, prompt injection, misread instruction: it keeps paying. Your logs find out after the money is gone.",
-      give: ["Don't hand over the keys.", "Delegate a limit."],
-      addsH: "Attach trust to the payment.",
+      riskP: "Runaway loop, prompt injection, misread instruction: it keeps buying, selling and signing. You find out afterwards.",
+      give: ["Don't hand over the keys.", "Delegate who, what, how much."],
+      ask: ["WHO?", "BY WHAT AUTHORITY?", "UP TO HOW MUCH?"],
+      addsH: "Attach proof to the trade.",
       addsP: "x402 settles the money. Trust402 adds provable authority, identity, and scope on top — recording who paid on behalf of whom, within what bounds, against what data.",
       adds: [["Who", "ZK identity"], ["By what authority", "role membership"], ["Up to how much", "spend limit"], ["Tamper-evident trail", "on-chain anchor"]],
-      sum: ["Trust-verified payment", "fail-closed · audit trail · independently verifiable"],
+      sum: ["A verified trade", "fail-closed · audit trail · independently verifiable"],
       scopeH: ["Out of scope,", "it never runs."],
       scopeP: "Your agent runs only within the authority you delegate. Out of scope, it stops before the call is sent — no hand-rolled guardrails.",
       scope: [["Stopped before it's sent.", "Calls that fail proof verification stop before they're sent (fail-closed).", "fail-closed"], ["Authority is declared, not coded.", "Declare role, limits and scope as a proof — no authorization branches in your code.", "scope: payments:autonomous"], ["Every stop leaves a trail.", "Every allow and every stop lands in an independently verifiable audit trail.", "audit trail · verifiable"]],
@@ -97,16 +99,17 @@ const C = ja
       rec: [
         ["18/258", "IJCAI 2026 agent attack & defense challenge", "Team Lemma. Perfect score in the qualifier, 18th of 258 teams in the final. We played the attacker and wrote the tricks.", "https://ai-safety-workshop-ijcai2026.github.io/Track1.html"],
         ["AGNTCon", "Speaker, AGNTCon + MCPCon Japan 2026", "Hosted by the Linux Foundation. “From Logs to Proofs”: checking agent payments before they run.", "https://agntconmcpconjapan26.sched.com/event/2VRYC/from-logs-to-proofs-cryptographic-compliance-for-agentic-payments-aggre-hiroyuki-lemma-oracle"],
-        ["ETHGlobal", "Agentic Markets", "Added the check before a trade is signed. That's the detergent demo above.", `${CORP}/en/talks/ethglobal-agentic-markets`],
+        ["ETHGlobal", "Agentic Markets", "Added the check before a trade is signed. That's the WETH → USDC demo above.", `${CORP}/en/talks/ethglobal-agentic-markets`],
         ["ETHGlobal", "Open Agents", "The first Trust402. A $0.01 payment goes through, a $500 one stops.", "https://ethglobal.com/showcase/trust402-g33f4"],
       ],
       sell: "Want to sell data to agents? See Trust402 Sell →",
       endH: ["Ready to open up", "the agent economy?"], endP: "Keys let an agent pay. Trusting it takes proof.",
     };
 
-// 鍵だけを渡したエージェントが払い続ける様子（見本）
-const PAID = [["$62", "$240", "$18", "$500", "$96"], ["$500", "$35", "$120", "$62", "$310"], ["$88", "$410", "$62", "$27", "$150"], ["$205", "$62", "$740", "$54", "$33"], ["$19", "$130", "$500", "$62", "$270"]];
-const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USDC"], ["STOP", "POST /transfer", "500 USDC"], ["OK", "GET /weather", "0.001 USDC"], ["STOP", "POST /order", "240 USDC"], ["OK", "POST /inference", "0.03 USDC"]];
+// 鍵だけを渡したエージェントが、売買・発注・契約を続ける様子（見本）。動作の横で「誰が？」を問い、帯が答える
+const ACTS = [["SELL 120 ETH", "SIGN CONTRACT", "BUY 50,000 USDC"], ["ORDER 3,000 UNITS", "SWAP WETH → USDC", "RENEW LICENSE"], ["BUY 40 BTC", "SIGN NDA", "SELL 9,000 SHARES"], ["TRANSFER $80,000", "ACCEPT TERMS", "ORDER 12 GPUS"], ["SIGN CONTRACT", "SELL 700 SOL", "BUY 2,400 UNITS"]];
+// 金額だけでなく、役割・宛先・期限で止まる例も混ぜる（見本）
+const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USDC", ja ? "上限を超えた" : "over limit"], ["OK", "ORDER /parts", "42 USDC"], ["STOP", "ORDER /parts", ja ? "その役割に権限が無い" : "role not allowed"], ["OK", "GET /market-data", "0.01 USDC"], ["STOP", "PAY 0x91…c4", ja ? "宛先が違う" : "wrong recipient"], ["STOP", "SWAP USDC → WETH", ja ? "期限切れ" : "expired"]];
 ---
 
 <main class="t4">
@@ -162,7 +165,7 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
     <div class="wall">
       <span class="wall-tag">{C.sample}</span>
       <div class="wall-rows" aria-hidden="true">
-        {PAID.map((row) => <div class="wr">{[0, 1].map(() => <span>{row.map((a) => <i><b>PAID</b>{a}</i>)}</span>)}</div>)}
+        {ACTS.map((row, n) => <div class="wr">{[0, 1].map(() => <span>{row.map((a, i) => <i>{a}<b>{C.ask[(n + i) % 3]}</b></i>)}</span>)}</div>)}
       </div>
       <p class="give"><span>{C.give[0]}</span> <span>{C.give[1]}</span></p>
     </div>
@@ -319,11 +322,11 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .risk { padding-top: clamp(96px, 12vw, 176px); }
   .wall { position: relative; margin-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(28px, 4vw, 60px); overflow: hidden; }
   .wall-tag { position: absolute; z-index: 1; left: 0; top: 0; background: #fff; color: var(--ink); font-weight: 700; font-size: 13px; padding: 4px 18px 4px clamp(20px, 4vw, 64px); }
-  .wr { display: flex; width: max-content; font: 700 clamp(64px, 11.5vw, 190px)/1.02 var(--mono); letter-spacing: -.07em; white-space: pre; animation: run 34s linear infinite; }
-  .wr:nth-child(even) { animation-direction: reverse; animation-duration: 46s; }
-  .wr:nth-child(3n) { animation-duration: 26s; }
+  .wr { display: flex; width: max-content; font: 700 clamp(56px, 9.6vw, 160px)/1.16 "Space Mono", "Noto Sans JP", monospace; letter-spacing: -.07em; white-space: pre; animation: run 70s linear infinite; }
+  .wr:nth-child(even) { animation-direction: reverse; animation-duration: 90s; }
+  .wr:nth-child(3n) { animation-duration: 56s; }
   .wr i { font-style: normal; margin-right: .62em; }
-  .wr b { color: #5d6350; margin-right: .2em; }
+  .wr b { color: #747c62; margin-left: .28em; }
   .give { position: absolute; z-index: 2; left: -4vw; right: -4vw; top: 50%; transform: translateY(-50%) rotate(-3deg); background: var(--lime); color: var(--ink); padding: clamp(20px, 2.6vw, 44px) calc(4vw + clamp(20px, 4vw, 64px)) !important; font-size: clamp(27px, 5.9vw, 98px); font-weight: 700; line-height: 1.2; white-space: nowrap; letter-spacing: -.045em; }
   .give span { display: block; }
   .give span + span { text-align: right; }
@@ -422,6 +425,8 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
     .band h1 { font-size: 11.6vw; }
     :lang(ja) .band h1 { font-size: 12vw; }
     .steps .n { font-size: 34vw; }
+    .give { font-size: 6.1vw; }
+    :lang(ja) .give { font-size: 7vw; }
   }
   @media (prefers-reduced-motion: reduce) {
     .tape-run, .wr { animation: none; }
