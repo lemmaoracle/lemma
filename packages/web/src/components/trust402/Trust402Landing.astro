@@ -54,9 +54,8 @@ const C = ja
       codeH: "手元で動かす", codeP: "デモの流れを、ウォレットも鍵も無しでたどれます（取引は送りません）。",
       docsH: "ドキュメント",
       docs: [["5min", "クイックスタート", "サインインから、最初の API キーまで。", "quickstart/"], ["API", "API リファレンス", "証明を記録する・確かめる。", "api/"], ["MCP", "MCP サーバー", "使っている AI から、そのまま呼ぶ。", "mcp/"], ["ZK", "ゼロ知識証明とは", "中身を見せずに確かめるしくみ。", "#zk"]],
-      recH: ["世界の舞台で、", "試してきた。"],
       rec: [
-        ["18/258", "IJCAI 2026 AI エージェントの攻撃と防御コンペ", "チーム Lemma。予選は満点、258チーム中の決勝18位。エージェントをだます側に立って、手口を作った。", `${CORP}/talks/ijcai-2026-security-challenge`],
+        ["IJCAI", "決勝18位／世界258チーム", "IJCAI 2026 併設、AI エージェントの攻撃と防御を競うコンペ。チーム Lemma で参加し、予選は満点。", `${CORP}/talks/ijcai-2026-security-challenge`],
         ["AGNTCon", "AGNTCon + MCPCon Japan 2026 登壇", "The Linux Foundation 主催。「ログから証明へ」と題して、エージェントの支払いを実行の前に確かめる話をした。", `${CORP}/talks`],
         ["ETHGlobal", "Agentic Markets に出場", "取引の署名の前に、証明で確かめる版を作った。上の WETH → USDC のデモ。", `${CORP}/talks/ethglobal-agentic-markets`],
         ["ETHGlobal", "Open Agents に出場", "Trust402 の最初の版。0.01ドルの支払いは通り、500ドルは止まる。", `${CORP}/talks/ethglobal-open-agents`],
@@ -93,9 +92,8 @@ const C = ja
       codeH: "Run it locally", codeP: "Walk through the demo with no wallet and no keys. Nothing is sent on-chain.",
       docsH: "Docs",
       docs: [["5min", "Quickstart", "From sign-in to your first API key.", "quickstart/"], ["API", "API reference", "Record a proof, verify a proof.", "api/"], ["MCP", "MCP server", "Call it from the AI you already use.", "mcp/"], ["ZK", "Zero-knowledge proofs", "Check without seeing the data.", "#zk"]],
-      recH: ["Tested on", "the world stage."],
       rec: [
-        ["18/258", "IJCAI 2026 agent attack & defense challenge", "Team Lemma. Perfect score in the qualifier, 18th of 258 teams in the final. We played the attacker and wrote the tricks.", "https://ai-safety-workshop-ijcai2026.github.io/Track1.html"],
+        ["IJCAI", "18th of 258 teams in the final", "The agent attack and defense challenge at IJCAI 2026. Entered as Team Lemma, with a perfect score in the qualifier.", "https://ai-safety-workshop-ijcai2026.github.io/Track1.html"],
         ["AGNTCon", "Speaker, AGNTCon + MCPCon Japan 2026", "Hosted by the Linux Foundation. “From Logs to Proofs”: checking agent payments before they run.", "https://agntconmcpconjapan26.sched.com/event/2VRYC/from-logs-to-proofs-cryptographic-compliance-for-agentic-payments-aggre-hiroyuki-lemma-oracle"],
         ["ETHGlobal", "Agentic Markets", "Added the check before a trade is signed. That's the WETH → USDC demo above.", `${CORP}/en/talks/ethglobal-agentic-markets`],
         ["ETHGlobal", "Open Agents", "The first Trust402. A $0.01 payment goes through, a $500 one stops.", "https://ethglobal.com/showcase/trust402-g33f4"],
@@ -212,7 +210,7 @@ const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USD
   </section>
 
   <section class="rec" id="record">
-    <div class="wrap"><h2 class="xl">{C.recH[0]}<br /><em>{C.recH[1]}</em></h2></div>
+    <h2 class="seen" aria-label="Seen at" data-slice-gain=".4" data-slice-stage data-slice-view><Sliced text="SEEN AT" /></h2>
     <ul class="recs">
       {C.rec.map(([big, h, p, u]) => <li><a href={u} target="_blank" rel="noopener"><span class="big">{big}</span><span class="rb"><strong>{h}</strong><span>{p}</span></span><span class="ar" aria-hidden="true">↗</span></a></li>)}
     </ul>
@@ -367,13 +365,12 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .how-end code { font-family: var(--mono); margin-left: .6em; }
 
   /* record */
-  .rec { padding: clamp(96px, 11vw, 168px) 0 0; }
-  .recs { list-style: none; margin: clamp(48px, 6vw, 80px) 0 0; padding: 0; }
+  .rec { padding: clamp(80px, 9vw, 140px) 0 0; overflow: hidden; }
+  .seen { display: flex; justify-content: center; color: var(--lime); font-size: 23.5vw; line-height: 1; }
+  .recs { list-style: none; margin: clamp(32px, 4.5vw, 68px) 0 0; padding: 0; }
   .recs a { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 16px clamp(24px, 4vw, 64px); align-items: center; padding: clamp(18px, 2vw, 30px) clamp(20px, 4vw, 64px); border-top: 2px solid #fff; text-decoration: none; transition: background .18s, color .18s; }
   .recs a:is(:hover, :focus-visible) { background: var(--lime); color: var(--ink); }
   .big { font-size: clamp(56px, 10vw, 164px); font-weight: 700; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
-  .recs li:first-child .big { color: var(--lime); }
-  .recs li:first-child a:is(:hover, :focus-visible) .big { color: inherit; }
   .rb strong { display: block; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.4; margin-bottom: 4px; }
   .ar { font-size: 30px; }
 
