@@ -239,7 +239,8 @@ const columns = isJa ? columnsJa48 : columnsEn48;
           {isJa ? "ダッシュボード" : "Dashboard"} <span class="rfooter-ext">↗</span>
         </a>
         <div class="rfooter-social">
-          <a href="https://x.com/trust402" target="_blank" rel="noopener" aria-label="X">X</a>
+          {/* 日本語は会社の X、英語は Trust402 の X へ（2026-12-29） */}
+          <a href={isJa ? "https://x.com/FRAME00COM" : "https://x.com/trust402"} target="_blank" rel="noopener" aria-label="X">X</a>
           <a href="https://github.com/lemmaoracle" target="_blank" rel="noopener" aria-label="GitHub">GH</a>
           <a href="https://www.linkedin.com/company/lemmaoracle/" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
         </div>
