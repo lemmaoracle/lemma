@@ -35,10 +35,8 @@ const C = ja
       ng: ["柔軟剤のまとめ買い", "人が「はい」と答えた。それでも上限を超えるので、証明が作れない。", "署名しない"],
       demoNote: "ETHGlobal Agentic Markets に出したデモ。テスト用のネットワークで動かしたもの。", demoGo: "デモの動画を見る ↗",
       riskH: ["鍵を渡したエージェントは、", "止められない。"],
-      riskP: "上限のない API キーを持ったエージェントは、暴走しても、プロンプトインジェクションで騙されても、指示を誤解しても — 支払い続けます。事故が証跡に残るのは、お金が消えたあとです。",
-      pivot: "Trust402 では、範囲外はそもそも実行されない。",
-      card: ["エージェントに渡すのは、鍵ではなく、", "限度額つきのカード。"],
-      riskNote: "x402 で課金されるリソースが増えるほど、必要になるのは支払う側の統制です。",
+      riskP: "暴走しても、だまされても、指示を読み違えても、払い続ける。記録に残るのは、お金が消えたあと。",
+      give: ["渡すのは、鍵ではなく、", "上限つきの権限。"],
       addsH: "支払いに信頼を添える。",
       addsP: "x402 がお金を決済する。Trust402 はその上に、証明可能な権限・身元・範囲を足す — 誰が誰の代わりに、どの範囲で、どのデータに対して支払ったかを記録する。",
       adds: [["誰が", "ZK 身元"], ["どの権限で", "ロール所属"], ["いくらまで", "支払い上限"], ["改ざん検知可能な証跡", "オンチェーン記録"]],
@@ -54,7 +52,7 @@ const C = ja
       tryP: "Lemma のダッシュボードで、証明を実際に作れます。エージェントの上限を、許す範囲より大きくしてみてください。証明が作れず、そこで止まります。",
       tryNote: "無料。GitHub・Google・メールのどれかでサインイン。",
       codeH: "手元で動かす", codeP: "デモの流れを、ウォレットも鍵も無しでたどれます（取引は送りません）。",
-      recH: ["作って、攻めて、", "人前で話す。"],
+      recH: ["世界の舞台で、", "試してきた。"],
       rec: [
         ["18/258", "IJCAI 2026 AI エージェントの攻撃と防御コンペ", "チーム Lemma。予選は満点、258チーム中の決勝18位。エージェントをだます側に立って、手口を作った。", `${CORP}/talks/ijcai-2026-security-challenge`],
         ["AGNTCon", "AGNTCon + MCPCon Japan 2026 登壇", "The Linux Foundation 主催。「ログから証明へ」と題して、エージェントの支払いを実行の前に確かめる話をした。", `${CORP}/talks`],
@@ -74,10 +72,8 @@ const C = ja
       ng: ["Fabric softener, multipack", "The human approved it. It's still over the cap, so no proof can be made.", "NOT SIGNED"],
       demoNote: "Built for ETHGlobal Agentic Markets. Run on a test network.", demoGo: "Watch the demo ↗",
       riskH: ["An agent holding your keys", "can't be stopped."],
-      riskP: "An agent with an uncapped API key keeps paying — when it runs away, when prompt injection tricks it, when it misreads an instruction. The incident reaches your logs only after the money is gone.",
-      pivot: "With Trust402, out-of-scope never executes in the first place.",
-      card: ["Hand your agent a card with a limit —", "not the keys."],
-      riskNote: "The more resources charge over x402, the more the paying side needs control.",
+      riskP: "Runaway loop, prompt injection, misread instruction: it keeps paying. Your logs find out after the money is gone.",
+      give: ["Don't hand over the keys.", "Delegate a limit."],
       addsH: "Attach trust to the payment.",
       addsP: "x402 settles the money. Trust402 adds provable authority, identity, and scope on top — recording who paid on behalf of whom, within what bounds, against what data.",
       adds: [["Who", "ZK identity"], ["By what authority", "role membership"], ["Up to how much", "spend limit"], ["Tamper-evident trail", "on-chain anchor"]],
@@ -93,7 +89,7 @@ const C = ja
       tryP: "Generate a real proof in the Lemma dashboard. Set the agent's limit above what you allow: no proof can be made, and it stops there.",
       tryNote: "Free. Sign in with GitHub, Google or email.",
       codeH: "Run it locally", codeP: "Walk through the demo with no wallet and no keys. Nothing is sent on-chain.",
-      recH: ["We build it, attack it,", "and talk about it."],
+      recH: ["Tested on", "the world stage."],
       rec: [
         ["18/258", "IJCAI 2026 agent attack & defense challenge", "Team Lemma. Perfect score in the qualifier, 18th of 258 teams in the final. We played the attacker and wrote the tricks.", "https://ai-safety-workshop-ijcai2026.github.io/Track1.html"],
         ["AGNTCon", "Speaker, AGNTCon + MCPCon Japan 2026", "Hosted by the Linux Foundation. “From Logs to Proofs”: checking agent payments before they run.", "https://agntconmcpconjapan26.sched.com/event/2VRYC/from-logs-to-proofs-cryptographic-compliance-for-agentic-payments-aggre-hiroyuki-lemma-oracle"],
@@ -104,6 +100,8 @@ const C = ja
       endH: ["Ready to open up", "the agent economy?"], endP: "Keys let an agent pay. Trusting it takes proof.",
     };
 
+// 鍵だけを渡したエージェントが払い続ける様子（見本）
+const PAID = [["$62", "$240", "$18", "$500", "$96"], ["$500", "$35", "$120", "$62", "$310"], ["$88", "$410", "$62", "$27", "$150"], ["$205", "$62", "$740", "$54", "$33"], ["$19", "$130", "$500", "$62", "$270"]];
 const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USDC"], ["STOP", "POST /transfer", "500 USDC"], ["OK", "GET /weather", "0.001 USDC"], ["STOP", "POST /order", "240 USDC"], ["OK", "POST /inference", "0.03 USDC"]];
 ---
 
@@ -153,14 +151,16 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
   </section>
 
   <section class="risk" id="risk">
-    <div class="wrap">
+    <div class="wrap two">
       <h2 class="xl">{C.riskH[0]}<br /><em>{C.riskH[1]}</em></h2>
       <p class="lead">{C.riskP}</p>
     </div>
-    <div class="wrap risk-end">
-      <p class="mid">{C.pivot}</p>
-      <p class="card-line">{C.card[0]}<br /><mark>{C.card[1]}</mark></p>
-      <p class="note">{C.riskNote}</p>
+    <div class="wall">
+      <span class="wall-tag">{C.sample}</span>
+      <div class="wall-rows" aria-hidden="true">
+        {PAID.map((row) => <div class="wr">{[0, 1].map(() => <span>{row.map((a) => <i><b>PAID</b>{a}</i>)}</span>)}</div>)}
+      </div>
+      <p class="give"><span>{C.give[0]}</span> <span>{C.give[1]}</span></p>
     </div>
   </section>
 
@@ -308,13 +308,17 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .demo-end a { color: var(--lime); font-weight: 700; }
 
   /* risk */
-  .risk { padding: clamp(96px, 12vw, 176px) 0 clamp(88px, 10vw, 150px); }
-  .risk .xl { margin-bottom: 36px; }
-  .risk-end { margin-top: clamp(40px, 5vw, 72px); }
-  .risk-end .mid { font-size: clamp(18px, 1.7vw, 25px); font-weight: 700; }
-  .card-line { margin: 18px 0 28px !important; font-size: clamp(28px, 4.4vw, 66px); font-weight: 700; line-height: 1.4; letter-spacing: -.03em; }
-  mark { background: var(--lime); color: var(--ink); padding: 0 .18em; }
-  .note { color: #c9cdbd; }
+  .risk { padding-top: clamp(96px, 12vw, 176px); }
+  .wall { position: relative; margin-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(28px, 4vw, 60px); overflow: hidden; }
+  .wall-tag { position: absolute; z-index: 1; left: 0; top: 0; background: #fff; color: var(--ink); font-weight: 700; font-size: 13px; padding: 4px 18px 4px clamp(20px, 4vw, 64px); }
+  .wr { display: flex; width: max-content; font: 700 clamp(64px, 11.5vw, 190px)/1.02 var(--mono); letter-spacing: -.07em; white-space: pre; animation: run 34s linear infinite; }
+  .wr:nth-child(even) { animation-direction: reverse; animation-duration: 46s; }
+  .wr:nth-child(3n) { animation-duration: 26s; }
+  .wr i { font-style: normal; margin-right: .62em; }
+  .wr b { color: #5d6350; margin-right: .2em; }
+  .give { position: absolute; z-index: 2; left: -4vw; right: -4vw; top: 50%; transform: translateY(-50%) rotate(-3deg); background: var(--lime); color: var(--ink); padding: clamp(20px, 2.6vw, 44px) calc(4vw + clamp(20px, 4vw, 64px)) !important; font-size: clamp(27px, 5.9vw, 98px); font-weight: 700; line-height: 1.2; white-space: nowrap; letter-spacing: -.045em; }
+  .give span { display: block; }
+  .give span + span { text-align: right; }
 
   /* adds */
   .adds { background: #fff; color: var(--ink); padding-top: clamp(88px, 10vw, 150px); }
@@ -398,7 +402,7 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
     .steps .n { font-size: 34vw; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tape-run { animation: none; }
+    .tape-run, .wr { animation: none; }
     .rows li, .b, .cell, .recs a { transition: none; }
   }
 </style>
