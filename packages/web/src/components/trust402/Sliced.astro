@@ -1,0 +1,25 @@
+---
+/**
+ * 横に8枚に切ってずらした文字（X の @trust402 のカバーと同じ絵）。
+ * ずれの大きさは --k（0 で元の字にそろう・1 がカバーの絵）。動かすのは Trust402Landing の script。
+ * 読み上げは親の文に任せるので、ここは aria-hidden。
+ */
+interface Props { text: string; class?: string; hot?: number }
+const { text, class: cls = "", hot = 4 } = Astro.props;
+const OFF = [0, 0.072, -0.047, 0, 0.138, -0.084, 0.028, 0];
+---
+<span class:list={["sliced", cls]} aria-hidden="true">
+  <span class="ghost">{text}</span>
+  {OFF.map((o, i) => (
+    <span class:list={["cut", { hot: i === hot }]} style={`--o:${o}em;--t:${i * 12.5}%;--b:${(7 - i) * 12.5}%`}><span>{text}</span></span>
+  ))}
+</span>
+
+<style>
+  .sliced { --k: 1; position: relative; display: inline-block; height: .78em; line-height: 1.1; letter-spacing: -.07em; white-space: nowrap; font-family: "Space Mono", ui-monospace, monospace; font-weight: 700; }
+  .ghost { visibility: hidden; display: block; height: .78em; }
+  .cut { position: absolute; inset: 0 -.3em; overflow: hidden; clip-path: inset(calc(var(--t) - .3px) 0 calc(var(--b) - .3px) 0); transform: translateX(calc(var(--o) * var(--k))); transition: transform .35s cubic-bezier(.2, .9, .2, 1); will-change: transform; }
+  .cut > span { position: absolute; left: .3em; top: -.184em; }
+  .cut.hot { color: var(--hot, #fff); }
+  @media (prefers-reduced-motion: reduce) { .cut { transition: none; } }
+</style>
