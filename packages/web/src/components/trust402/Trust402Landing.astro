@@ -6,8 +6,8 @@
  * 同日 本人：支払いを止める話だけに絞る（「Pay」と呼ばない）・実績を載せる・Lemma のダッシュボードで試してもらう。
  * 売る側（料金表・来歴）は /trust402/sell/。デモの数字は ETHGlobal Agentic Markets の実演のもの
  * （テスト用のネットワーク）。流れるログとターミナルは動きの見本（画面にも「例」と出す）。
- * 始め方の2行（.start）は 12/29 Aggre さんの要望。trust402 の demo/agent/src/payment.ts と同じ書き方。
- * パッケージは npm に未公開なので npm install は載せない。Aggre さんの例が届いたら差し替える。
+ * 始め方（.start）は 12/29 Aggre さんの要望と例。npm の @trust402/protocol は 0.0.3 以上（0.0.1 は依存の解決に不備）。
+ * 書き方は trust402 の demo/agent/src/payment.ts と同じ。
  */
 import type { Locale } from "../../i18n/translations";
 import Sliced from "./Sliced.astro";
@@ -134,7 +134,7 @@ const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USD
 
   <section class="start" id="start">
     <div class="start-t"><h2>{C.startH}</h2><p>{C.startP}</p></div>
-    <pre tabindex="0"><code><span class="hl">const proofFetch = <b>wrapFetchWithProof</b>(fetch, artifact, gate, lemma);</span><span>const payFetch   = wrapFetchWithPayment(proofFetch, x402);</span></code></pre>
+    <pre tabindex="0"><code><span class="in">npm install @trust402/protocol @x402/fetch</span><span class="hl">const proofFetch = <b>wrapFetchWithProof</b>(fetch, artifact, gate, lemma);</span><span>const payFetch   = wrapFetchWithPayment(proofFetch, x402);</span></code></pre>
     <a href={START} target="_blank" rel="noopener">{C.startGo}</a>
   </section>
 
@@ -304,6 +304,7 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .start pre { margin: clamp(20px, 2.4vw, 36px) 0 clamp(18px, 1.8vw, 28px); overflow-x: auto; font: 400 clamp(15px, 1.95vw, 32px)/1.5 var(--mono); letter-spacing: -.03em; }
   .start code { display: block; width: max-content; min-width: 100%; font: inherit; }
   .start code span { display: block; padding: .5em clamp(20px, 4vw, 64px); }
+  .start .in { background: var(--lime); font-weight: 700; }
   .start .hl { background: var(--ink); color: #fff; }
   .start .hl b { color: var(--lime); }
   .start > a { margin-left: clamp(20px, 4vw, 64px); font-weight: 700; }
