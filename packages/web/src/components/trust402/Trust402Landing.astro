@@ -6,6 +6,8 @@
  * 同日 本人：支払いを止める話だけに絞る（「Pay」と呼ばない）・実績を載せる・Lemma のダッシュボードで試してもらう。
  * 売る側（料金表・来歴）は /trust402/sell/。デモの数字は ETHGlobal Agentic Markets の実演のもの
  * （テスト用のネットワーク）。流れるログとターミナルは動きの見本（画面にも「例」と出す）。
+ * 始め方の2行（.start）は 12/29 Aggre さんの要望。trust402 の demo/agent/src/payment.ts と同じ書き方。
+ * パッケージは npm に未公開なので npm install は載せない。Aggre さんの例が届いたら差し替える。
  */
 import type { Locale } from "../../i18n/translations";
 import Sliced from "./Sliced.astro";
@@ -21,6 +23,7 @@ const ja = locale === "ja";
 const base = ja ? "/ja" : "";
 const GH = "https://github.com/lemmaoracle/trust402";
 const TRY = `https://dashboard.lemma.workers.dev/signin?lang=${ja ? "ja" : "en"}`;
+const START = `${GH}/blob/main/packages/demo/agent/src/payment.ts`;
 const CORP = "https://corp.frame00.com";
 const DEMO = "https://ethglobal.com/showcase/trust402-3rfy0";
 
@@ -29,6 +32,7 @@ const C = ja
       h1: ["鍵を預けずに、", "AI を動かす。"],
       sub: "AI エージェントの自動売買・発注・支払いに、「誰が・どの権限で・いくらまで」の証明を添える。範囲を超えるものは、署名の前に止める。",
       cta: "ダッシュボードで試す ↗", gh: "GitHub を見る ↗", bazaar: "オープンソース", sample: "動きの例",
+      startH: "いまの fetch を、包むだけ。", startP: "証明が作れなければ、支払いのリクエストは送られない。", startGo: "コードの全体を GitHub で見る ↗",
       demoH: ["人が「はい」と言っても、", "超えたら止まる。"],
       demoP: "AI エージェントが見積もりを取り、自分で署名して WETH を USDC に替える。上限は月50ドル。AI が自分で上げることはできない。",
       ok: ["WETH → USDC", "役割・宛先・期限・上限が、任せた範囲の内。証明が通り、取引が進む。", "署名した"],
@@ -67,6 +71,7 @@ const C = ja
       h1: ["Run AI without", "holding the keys."],
       sub: "Trust402 attaches proof of who, by what authority, and up to how much to every trade, order and payment your AI agent makes. Anything out of bounds stops before it's signed.",
       cta: "Try it in the dashboard ↗", gh: "View on GitHub ↗", bazaar: "Open source", sample: "Example",
+      startH: "Wrap the fetch you already have.", startP: "No proof, no payment request.", startGo: "See the full code on GitHub ↗",
       demoH: ["The human said yes.", "It still stopped."],
       demoP: "An AI agent gets a quote, signs, and swaps WETH for USDC on its own. The cap is $50 a month, and the agent can't raise it.",
       ok: ["WETH → USDC", "Role, recipient, expiry and cap all check out. The proof passes and the trade goes ahead.", "SIGNED"],
@@ -126,6 +131,12 @@ const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USD
       </div>
     </div>
   </header>
+
+  <section class="start" id="start">
+    <div class="start-t"><h2>{C.startH}</h2><p>{C.startP}</p></div>
+    <pre tabindex="0"><code><span class="hl">const proofFetch = <b>wrapFetchWithProof</b>(fetch, artifact, gate, lemma);</span><span>const payFetch   = wrapFetchWithPayment(proofFetch, x402);</span></code></pre>
+    <a href={START} target="_blank" rel="noopener">{C.startGo}</a>
+  </section>
 
   <div class="tape" role="img" aria-label={C.sample}>
     <span class="tape-tag">{C.sample}</span>
@@ -286,6 +297,18 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .band-side .std { font-family: var(--mono); font-size: 13px; }
   .std span { margin-left: 1.2em; font-family: var(--sans); font-weight: 700; }
 
+  /* start */
+  .start { background: #fff; color: var(--ink); padding: clamp(36px, 4.4vw, 68px) 0 clamp(28px, 3vw, 44px); }
+  .start-t { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding: 0 clamp(20px, 4vw, 64px); }
+  .start h2 { font-size: clamp(24px, 2.7vw, 42px); line-height: 1.35; letter-spacing: -.03em; }
+  .start pre { margin: clamp(20px, 2.4vw, 36px) 0 clamp(18px, 1.8vw, 28px); overflow-x: auto; font: 400 clamp(15px, 1.95vw, 32px)/1.5 var(--mono); letter-spacing: -.03em; }
+  .start code { display: block; width: max-content; min-width: 100%; font: inherit; }
+  .start code span { display: block; padding: .5em clamp(20px, 4vw, 64px); }
+  .start .hl { background: var(--ink); color: #fff; }
+  .start .hl b { color: var(--lime); }
+  .start > a { margin-left: clamp(20px, 4vw, 64px); font-weight: 700; }
+  .start pre:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
   /* tape */
   .tape { position: relative; overflow: hidden; border-bottom: 1px solid #34382b; font-family: var(--mono); font-size: 17px; }
   .tape-tag { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 18px 0 clamp(20px, 4vw, 64px); background: #fff; color: var(--ink); font: 700 13px var(--sans); }
@@ -417,6 +440,8 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
     .rows .mono { grid-column: 2; text-align: left; padding-bottom: 8px; }
     .mega { flex: none; font-size: 57vw; padding: 84px 0 40px; }
     .hero { min-height: 0; }
+    .start code { width: auto; }
+    .start code span { white-space: pre-line; }
     .std span { display: block; margin: 2px 0 0; }
   }
   @media (max-width: 480px) {
