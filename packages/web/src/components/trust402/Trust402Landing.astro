@@ -37,7 +37,6 @@ const C = ja
       riskH: ["鍵を渡したエージェントは、", "止められない。"],
       riskP: "暴走しても、だまされても、指示を読み違えても、売り、買い、契約し続ける。気づくのは、終わったあと。",
       give: ["渡すのは、鍵ではなく、", "誰が・何を・いくらまで。"],
-      ask: ["誰が？", "どの権限で？", "いくらまで？"],
       addsH: "取引に、証明を添える。",
       addsP: "x402 がお金を決済する。Trust402 はその上に、証明可能な権限・身元・範囲を足す — 誰が誰の代わりに、どの範囲で、どのデータに対して支払ったかを記録する。",
       adds: [["誰が", "ZK 身元"], ["どの権限で", "ロール所属"], ["いくらまで", "支払い上限"], ["改ざん検知可能な証跡", "オンチェーン記録"]],
@@ -77,7 +76,6 @@ const C = ja
       riskH: ["An agent holding your keys", "can't be stopped."],
       riskP: "Runaway loop, prompt injection, misread instruction: it keeps buying, selling and signing. You find out afterwards.",
       give: ["Don't hand over the keys.", "Delegate who, what, how much."],
-      ask: ["WHO?", "BY WHAT AUTHORITY?", "UP TO HOW MUCH?"],
       addsH: "Attach proof to the trade.",
       addsP: "x402 settles the money. Trust402 adds provable authority, identity, and scope on top — recording who paid on behalf of whom, within what bounds, against what data.",
       adds: [["Who", "ZK identity"], ["By what authority", "role membership"], ["Up to how much", "spend limit"], ["Tamper-evident trail", "on-chain anchor"]],
@@ -106,7 +104,9 @@ const C = ja
       endH: ["Ready to open up", "the agent economy?"], endP: "Keys let an agent pay. Trusting it takes proof.",
     };
 
-// 鍵だけを渡したエージェントが、売買・発注・契約を続ける様子（見本）。動作の横で「誰が？」を問い、帯が答える
+// 鍵だけを渡したエージェントが、売買・発注・契約を続ける様子（見本）。帯の「誰が・何を・いくらまで」と同じ言葉はくり返さず、
+// 誰の・どの権限でもないまま進んでいる状態だけを、1つおきに添える
+const STATE = ["BY UNKNOWN", "NO ROLE", "NOT APPROVED"];
 const ACTS = [["SELL 120 ETH", "SIGN CONTRACT", "BUY 50,000 USDC"], ["ORDER 3,000 UNITS", "SWAP WETH → USDC", "RENEW LICENSE"], ["BUY 40 BTC", "SIGN NDA", "SELL 9,000 SHARES"], ["TRANSFER $80,000", "ACCEPT TERMS", "ORDER 12 GPUS"], ["SIGN CONTRACT", "SELL 700 SOL", "BUY 2,400 UNITS"]];
 // 金額だけでなく、役割・宛先・期限で止まる例も混ぜる（見本）
 const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USDC", ja ? "上限を超えた" : "over limit"], ["OK", "ORDER /parts", "42 USDC"], ["STOP", "ORDER /parts", ja ? "その役割に権限が無い" : "role not allowed"], ["OK", "GET /market-data", "0.01 USDC"], ["STOP", "PAY 0x91…c4", ja ? "宛先が違う" : "wrong recipient"], ["STOP", "SWAP USDC → WETH", ja ? "期限切れ" : "expired"]];
@@ -165,7 +165,7 @@ const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USD
     <div class="wall">
       <span class="wall-tag">{C.sample}</span>
       <div class="wall-rows" aria-hidden="true">
-        {ACTS.map((row, n) => <div class="wr">{[0, 1].map(() => <span>{row.map((a, i) => <i>{a}<b>{C.ask[(n + i) % 3]}</b></i>)}</span>)}</div>)}
+        {ACTS.map((row, n) => <div class="wr">{[0, 1].map(() => <span>{row.map((a, i) => <i>{a}{(n + i) % 2 === 0 && <b>{STATE[(n + i / 2) % 3 | 0]}</b>}</i>)}</span>)}</div>)}
       </div>
       <p class="give"><span>{C.give[0]}</span> <span>{C.give[1]}</span></p>
     </div>
@@ -178,7 +178,7 @@ const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USD
     </div>
     <ol class="rows">
       {C.adds.map(([a, b]) => <li><span class="plus" aria-hidden="true">+</span><strong>{a}</strong><span class="mono">{b}</span></li>)}
-      <li class="sum"><span class="plus" aria-hidden="true">=</span><strong>{C.sum[0]}</strong><span class="mono">{C.sum[1]}</span></li>
+      <li class="sum"><span class="plus" aria-hidden="true">=</span><strong>{C.sum[0]}</strong><span class="mono">{C.sum[1].split(" · ").map((w) => <span class="nw">{w}</span>)}</span></li>
     </ol>
   </section>
 
@@ -340,6 +340,7 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .rows li:hover { background: var(--lime); padding-left: clamp(36px, 7vw, 120px); }
   .rows .plus { font-family: var(--mono); font-weight: 700; }
   .rows .mono { font: 400 clamp(13px, 1.2vw, 17px)/1.5 var(--mono), "Noto Sans JP"; letter-spacing: 0; text-align: right; max-width: 26ch; }
+  .nw { display: block; white-space: nowrap; }
   .rows .sum { background: var(--ink); color: var(--lime); }
   .rows .sum:hover { background: var(--ink); }
 
