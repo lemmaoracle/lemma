@@ -6,8 +6,11 @@
  * 同日 本人：支払いを止める話だけに絞る（「Pay」と呼ばない）・実績を載せる・Lemma のダッシュボードで試してもらう。
  * 売る側（料金表・来歴）は /trust402/sell/。デモの数字は ETHGlobal Agentic Markets の実演のもの
  * （テスト用のネットワーク）。流れるログとターミナルは動きの見本（画面にも「例」と出す）。
- * 始め方（.start）は 12/29 Aggre さんの要望と例。npm の @trust402/protocol は 0.0.3 以上（0.0.1 は依存の解決に不備）。
+ * 始め方（.start）は 12/29 Aggre さんの要望と例。npm の @trust402/protocol は 0.0.4 以上（0.0.3 までは npm audit に警告が出る）。
  * 書き方は trust402 の demo/agent/src/payment.ts と同じ。
+ * 12/30 Aggre さん側の確認で、実装と違う所を直した：記録に残るのは通した取引の証明だけ（止めたものは残らない）・
+ * 上限は1回50ドル＋1日の合計50ドル・x402 の2行は役割と上限の設定を見るもので、実際の金額は attemptedSpend を渡したとき・
+ * 「どのデータに対して」は証明に入っていない。「鍵を預けずに」などの見出しは、ページの表現として残す。
  */
 import type { Locale } from "../../i18n/translations";
 import Sliced from "./Sliced.astro";
@@ -23,7 +26,7 @@ const ja = locale === "ja";
 const base = ja ? "/ja" : "";
 const GH = "https://github.com/lemmaoracle/trust402";
 const TRY = `https://dashboard.lemma.workers.dev/signin?lang=${ja ? "ja" : "en"}`;
-const START = `${GH}/blob/main/packages/demo/agent/src/payment.ts`;
+const START = `${GH}/blob/main/docs/quickstart.md`;
 const CORP = "https://corp.frame00.com";
 const DEMO = "https://ethglobal.com/showcase/trust402-3rfy0";
 
@@ -32,26 +35,26 @@ const C = ja
       h1: ["鍵を預けずに、", "AI を動かす。"],
       sub: "AI エージェントの自動売買・発注・支払いに、「誰が・どの権限で・いくらまで」の証明を添える。範囲を超えるものは、署名の前に止める。",
       cta: "ダッシュボードで試す ↗", gh: "GitHub を見る ↗", bazaar: "オープンソース", sample: "動きの例",
-      startH: "いまの fetch を、包むだけ。", startP: "証明が作れなければ、支払いのリクエストは送られない。", startGo: "コードの全体を GitHub で見る ↗",
+      startH: "いまの fetch を、包むだけ。", startP: "証明が作れなければ、支払いのリクエストは送られない。", startNote: "この2行が確かめるのは、役割と上限の設定。実際に払う金額も縛るには、attemptedSpend を渡す。", startGo: "始め方の全体を GitHub で見る ↗",
       demoH: ["人が「はい」と言っても、", "超えたら止まる。"],
-      demoP: "AI エージェントが見積もりを取り、自分で署名して WETH を USDC に替える。上限は月50ドル。AI が自分で上げることはできない。",
+      demoP: "AI エージェントが見積もりを取り、自分で署名して WETH を USDC に替える。上限は1回50ドル、1日の合計も50ドル。AI が自分で上げることはできない。",
       ok: ["WETH → USDC", "役割・宛先・期限・上限が、任せた範囲の内。証明が通り、取引が進む。", "署名した"],
       ng: ["WETH → USDC", "人が「はい」と答えた。それでも上限を超えるので、証明が作れない。", "署名しない"],
-      demoNote: "ETHGlobal Agentic Markets に出したデモ（題材は日用品の買い足し）。テスト用のネットワークで動かしたもの。", demoGo: "デモの動画を見る ↗",
+      demoNote: "ETHGlobal Agentic Markets に出したデモ（題材は日用品の買い足し）。上の2行とは別の、通貨の交換用のゲートを、テスト用のネットワークで動かしたもの。", demoGo: "デモの動画を見る ↗",
       riskH: ["鍵を渡したエージェントは、", "止められない。"],
       riskP: "暴走しても、だまされても、指示を読み違えても、売り、買い、契約し続ける。気づくのは、終わったあと。",
       give: ["渡すのは、鍵ではなく、", "誰が・何を・いくらまで。"],
       addsH: "取引に、証明を添える。",
-      addsP: "x402 がお金を決済する。Trust402 はその上に、証明可能な権限・身元・範囲を足す — 誰が誰の代わりに、どの範囲で、どのデータに対して支払ったかを記録する。",
+      addsP: "x402 がお金を決済する。Trust402 はその上に、証明可能な権限・身元・範囲を足す — 誰が・どの権限で・いくらまでかを証明し、記録する。",
       adds: [["誰が", "ZK 身元"], ["どの権限で", "ロール所属"], ["いくらまで", "支払い上限"], ["改ざん検知可能な証跡", "オンチェーン記録"]],
       sum: ["検証済みの取引", "証明が無ければ通さない · 監査証跡 · 独立検証可能"],
       scopeH: ["範囲外は、", "そもそも実行されない。"],
       scopeP: "エージェントは委譲した権限の中だけで動く。範囲外なら、呼び出しが送られる前に停止する — 手書きのガードレールは不要。",
-      scope: [["送られる前に止まる。", "証明の検証に失敗した呼び出しは、送信前に停止する（フェイルクローズド）。", "fail-closed"], ["権限はコードでなく宣言する。", "ロール・上限・範囲を証明として宣言 — コードに認可分岐を書かない。", "scope: payments:autonomous"], ["停止はすべて証跡に残る。", "許可も停止も、独立検証可能な監査証跡に記録される。", "監査証跡 · 検証可能"]],
-      howH: ["既存の x402 フローに、", "ミドルウェア1枚。"],
+      scope: [["送られる前に止まる。", "証明が作れない呼び出しは、送信前に停止する（フェイルクローズド）。", "fail-closed"], ["権限はコードでなく宣言する。", "ロール・上限・範囲を証明として宣言 — コードに認可分岐を書かない。", "scope: payments:autonomous"], ["通した取引は証跡に残る。", "通した取引の証明を、独立検証可能な監査証跡に記録する。", "監査証跡 · 検証可能"]],
+      howH: ["既存の x402 フローに、", "fetch を包む1行。"],
       howP: "標準はそのまま。Trust402 は ZK 検証レイヤーとして間に入る。",
-      how: [["委譲証明を提示", "エージェントが、委譲された権限を提示する。"], ["Trust402 が ZK で検証", "身元・ロール・上限を暗号学的に検証。"], ["x402 で決済", "通った要求は、無改変の標準の上で決済される。"], ["オンチェーン記録", "許可も停止も記録され、改ざん検知可能。"]],
-      howNote: "4ステップ · ミドルウェア1行で完了", ghGo: "GitHub で見る ↗",
+      how: [["委譲証明を提示", "エージェントが、委譲された権限を提示する。"], ["Trust402 が ZK で検証", "身元・ロール・上限を暗号学的に検証。"], ["x402 で決済", "通った要求は、無改変の標準の上で決済される。"], ["オンチェーン記録", "通した取引の証明を記録。改ざんは検知可能。"]],
+      howNote: "4ステップ · fetch を包む1行", ghGo: "GitHub で見る ↗",
       tryH: ["上限を変えて、", "止まるところを見る。"],
       tryP: "Lemma のダッシュボードで、証明を実際に作れます。エージェントの上限を、許す範囲より大きくしてみてください。証明が作れず、そこで止まります。",
       tryNote: "無料。GitHub・Google・メールのどれかでサインイン。",
@@ -71,26 +74,26 @@ const C = ja
       h1: ["Run AI without", "holding the keys."],
       sub: "Trust402 attaches proof of who, by what authority, and up to how much to every trade, order and payment your AI agent makes. Anything out of bounds stops before it's signed.",
       cta: "Try it in the dashboard ↗", gh: "View on GitHub ↗", bazaar: "Open source", sample: "Example",
-      startH: "Wrap the fetch you already have.", startP: "No proof, no payment request.", startGo: "See the full code on GitHub ↗",
+      startH: "Wrap the fetch you already have.", startP: "No proof, no payment request.", startNote: "These two lines check the role and the spend limit. To bind the actual amount too, pass attemptedSpend.", startGo: "Read the full quickstart on GitHub ↗",
       demoH: ["The human said yes.", "It still stopped."],
-      demoP: "An AI agent gets a quote, signs, and swaps WETH for USDC on its own. The cap is $50 a month, and the agent can't raise it.",
+      demoP: "An AI agent gets a quote, signs, and swaps WETH for USDC on its own. The cap is $50 per trade and $50 a day, and the agent can't raise it.",
       ok: ["WETH → USDC", "Role, recipient, expiry and cap all check out. The proof passes and the trade goes ahead.", "SIGNED"],
       ng: ["WETH → USDC", "The human approved it. It's still over the cap, so no proof can be made.", "NOT SIGNED"],
-      demoNote: "Built for ETHGlobal Agentic Markets, where the agent restocks household goods. Run on a test network.", demoGo: "Watch the demo ↗",
+      demoNote: "Built for ETHGlobal Agentic Markets, where the agent restocks household goods. It uses the swap gate, not the two lines above. Run on a test network.", demoGo: "Watch the demo ↗",
       riskH: ["An agent holding your keys", "can't be stopped."],
       riskP: "Runaway loop, prompt injection, misread instruction: it keeps buying, selling and signing. You find out afterwards.",
       give: ["Don't hand over the keys.", "Delegate who, what, how much."],
       addsH: "Attach proof to the trade.",
-      addsP: "x402 settles the money. Trust402 adds provable authority, identity, and scope on top — recording who paid on behalf of whom, within what bounds, against what data.",
+      addsP: "x402 settles the money. Trust402 adds provable authority, identity, and scope on top — proving and recording who, by what authority, and up to how much.",
       adds: [["Who", "ZK identity"], ["By what authority", "role membership"], ["Up to how much", "spend limit"], ["Tamper-evident trail", "on-chain anchor"]],
       sum: ["A verified trade", "fail-closed · audit trail · independently verifiable"],
       scopeH: ["Out of scope,", "it never runs."],
       scopeP: "Your agent runs only within the authority you delegate. Out of scope, it stops before the call is sent — no hand-rolled guardrails.",
-      scope: [["Stopped before it's sent.", "Calls that fail proof verification stop before they're sent (fail-closed).", "fail-closed"], ["Authority is declared, not coded.", "Declare role, limits and scope as a proof — no authorization branches in your code.", "scope: payments:autonomous"], ["Every stop leaves a trail.", "Every allow and every stop lands in an independently verifiable audit trail.", "audit trail · verifiable"]],
-      howH: ["One middleware, over your existing x402 flow."],
+      scope: [["Stopped before it's sent.", "Calls that can't produce a proof stop before they're sent (fail-closed).", "fail-closed"], ["Authority is declared, not coded.", "Declare role, limits and scope as a proof — no authorization branches in your code.", "scope: payments:autonomous"], ["What passes leaves a trail.", "The proof behind each allowed call goes into an independently verifiable audit trail.", "audit trail · verifiable"]],
+      howH: ["One line around fetch, in your existing x402 flow."],
       howP: "The standard stays intact. Trust402 sits as a ZK verification layer.",
-      how: [["Present delegation proof", "The agent presents the authority you delegated."], ["Trust402 verifies via ZK", "Identity, role and limits checked cryptographically."], ["Settle on x402", "Cleared requests settle over the untouched standard."], ["On-chain anchor", "Every allow and stop is anchored, tamper-evident."]],
-      howNote: "4-step flow · one middleware line", ghGo: "View on GitHub ↗",
+      how: [["Present delegation proof", "The agent presents the authority you delegated."], ["Trust402 verifies via ZK", "Identity, role and limits checked cryptographically."], ["Settle on x402", "Cleared requests settle over the untouched standard."], ["On-chain anchor", "The proof for each cleared request is anchored, tamper-evident."]],
+      howNote: "4 steps · one line around fetch", ghGo: "View on GitHub ↗",
       tryH: ["Change the limit.", "Watch it stop."],
       tryP: "Generate a real proof in the Lemma dashboard. Set the agent's limit above what you allow: no proof can be made, and it stops there.",
       tryNote: "Free. Sign in with GitHub, Google or email.",
@@ -135,6 +138,7 @@ const TAPE = [["OK", "SWAP WETH → USDC", "$8.10"], ["STOP", "SWAP WETH → USD
   <section class="start" id="start">
     <div class="start-t"><h2>{C.startH}</h2><p>{C.startP}</p></div>
     <pre tabindex="0"><code><span class="in">npm install @trust402/protocol @x402/fetch</span><span class="hl">const proofFetch = <b>wrapFetchWithProof</b>(fetch, artifact, gate, lemma);</span><span>const payFetch   = wrapFetchWithPayment(proofFetch, x402);</span></code></pre>
+    <p class="start-n">{C.startNote}</p>
     <a href={START} target="_blank" rel="noopener">{C.startGo}</a>
   </section>
 
@@ -307,6 +311,7 @@ cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
   .start .in { background: var(--lime); font-weight: 700; }
   .start .hl { background: var(--ink); color: #fff; }
   .start .hl b { color: var(--lime); }
+  .start-n { margin: 0 clamp(20px, 4vw, 64px) 14px !important; font-size: 16px; max-width: 46em; }
   .start > a { margin-left: clamp(20px, 4vw, 64px); font-weight: 700; }
   .start pre:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 
