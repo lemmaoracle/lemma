@@ -9,7 +9,9 @@
 # 効かせる。キャッシュはベストエフォートなので、消失 + 同日再実行の組み合わせのみ
 # 重複 listing の可能性がある。
 #
-# シークレット: LEMMA_API_KEY が未設定のあいだは pipeline / listing とも失敗する
+# シークレット: pipeline は Lemma API 用の LEMMA_API_KEY、listing は Trust402 API 用の
+# TRUST402_API_KEY が必要（スクリプトはどちらも環境変数 LEMMA_API_KEY で読むが、
+# 叩く API が異なる）。未設定のあいだは pipeline / listing とも失敗する
 # （本番送信を黙ってスキップしない）。workflow_dispatch の dry_run で安全に検証できる。
 name: Forex proof pipeline + Trust402 listing
 
@@ -85,7 +87,7 @@ jobs:
 
       - name: List forex/composite on Trust402
         env:
-          LEMMA_API_KEY: ${{ secrets.LEMMA_API_KEY }}
+          LEMMA_API_KEY: ${{ secrets.TRUST402_API_KEY }}
           TRUST402_PRICE_USDC: "10000"
           TRUST402_ENV: production
         run: |
