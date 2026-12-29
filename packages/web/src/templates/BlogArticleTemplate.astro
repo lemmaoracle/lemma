@@ -106,9 +106,9 @@ const bodyRaw = post.body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_m, attrs: st
   (_m, href: string, label: string) =>
     `<p class="blog-ask-p"><a class="blog-ask" href="${href}" target="_blank" rel="noopener"${href.includes("dashboard.lemma") ? ' data-blog-ev="blog_body_dashboard"' : ""}>${label}</a></p>`,
 ).replace(
-  /* 頭の「この記事の結論」（Key points）と箇条書きは、淡いライムの箱にまとめる（2026-12-24・本人
+  /* 頭の「TL;DR」（前の呼び方は「この記事の結論」・Key points）と箇条書きは、淡いライムの箱にまとめる（2026-12-24・本人
      「結論や見出しをもう少し強調・ドキュメントくらいの色味」）。本文の頭にあるときだけ。 */
-  /^\s*<p><strong>(この記事の結論|Key points)<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/,
+  /^\s*<p><strong>(この記事の結論|Key points|TL;DR)<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/,
   (_m, label: string, items: string) => `<aside class="blog-key"><b>${label}</b><ol>${items}</ol></aside>`,
 ).replace(
   /* 「そろえる条件」の一覧：原稿で `- [x] **条件。** 補足` と書いた箇条書きは、白い箱にライムの
