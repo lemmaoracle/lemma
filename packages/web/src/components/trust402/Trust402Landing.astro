@@ -2,12 +2,12 @@
 /**
  * Trust402 のページ（/trust402/・/ja/trust402/）の本文。X の @trust402 のリンク先。
  * 2026-12-29 本人：「デザインシステムを気にせずに、派手に」「X のカバー画像の系統もいい」。
- * 墨・ライム・白の3色と、切り刻んだ 402 だけで見せる。文は前の版のまま（節も減らしていない）。
- * ログの行は動きの見本で、実際の取引ではない（画面にも「例」と出す）。
+ * 墨・ライム・白の3色と、切り刻んだ 402 だけで見せる。
+ * 同日 本人：支払いを止める話だけに絞る（「Pay」と呼ばない）・実績を載せる・Lemma のダッシュボードで試してもらう。
+ * 売る側（料金表・来歴）は /trust402/sell/。デモの数字は ETHGlobal Agentic Markets の実演のもの
+ * （テスト用のネットワーク）。流れるログとターミナルは動きの見本（画面にも「例」と出す）。
  */
 import type { Locale } from "../../i18n/translations";
-import { T402_PRICING } from "../../data/trust402Pricing";
-import Trust402Tiers from "./Trust402Tiers.astro";
 import Sliced from "./Sliced.astro";
 import "@fontsource/space-mono/latin-400.css";
 import "@fontsource/space-mono/latin-700.css";
@@ -20,24 +20,29 @@ const { locale } = Astro.props;
 const ja = locale === "ja";
 const base = ja ? "/ja" : "";
 const GH = "https://github.com/lemmaoracle/trust402";
-const WAIT = "https://tally.so/r/kd0bZR";
+const TRY = `https://dashboard.lemma.workers.dev/signin?lang=${ja ? "ja" : "en"}`;
+const CORP = "https://corp.frame00.com";
+const DEMO = "https://ethglobal.com/showcase/trust402-3rfy0";
 
 const C = ja
   ? {
       h1: ["鍵を預けずに、", "AI を動かす。"],
-      sub: "x402 が、支払う。Trust402 は「誰が・どの権限で・いくらまで」を証明として添え、範囲外の支払いは送信前に止める。",
-      cta: "しくみを見る ↓", gh: "GitHub を見る ↗", bazaar: "x402 Bazaar から発見可能", sample: "動きの例",
-      pay: ["支払いに、権限の証明を。", "エージェントの支払いに、呼び出し単位の委譲権限を。誰が・どの権限で・いくらまでを ZK 証明として添える。範囲外は実行されない。", "このページで見る ↓"],
-      sell: ["データをエージェントに、証明付きで販売。", "公開するものに暗号学的な来歴を添付。エージェントが本物だと検証し、x402 で支払う。売り続けられる — Lemma はツールであって、店ではない。", "Trust402 · Sell を見る →"],
+      sub: "AI エージェントの支払いと取引に、「誰が・どの権限で・いくらまで」の証明を添える。範囲を超えるものは、署名の前に止める。",
+      cta: "ダッシュボードで試す ↗", gh: "GitHub を見る ↗", bazaar: "オープンソース", sample: "動きの例",
+      demoH: ["人が「はい」と言っても、", "超えたら止まる。"],
+      demoP: "日用品の買い足しを AI に任せるデモ。上限は月50ドル。AI が自分で上げることはできない。",
+      ok: ["洗剤", "上限の内。証明が通り、署名して取引が進む。", "署名した"],
+      ng: ["柔軟剤のまとめ買い", "人が「はい」と答えた。それでも上限を超えるので、証明が作れない。", "署名しない"],
+      demoNote: "ETHGlobal Agentic Markets に出したデモ。テスト用のネットワークで動かしたもの。", demoGo: "デモの動画を見る ↗",
       riskH: ["鍵を渡したエージェントは、", "止められない。"],
       riskP: "上限のない API キーを持ったエージェントは、暴走しても、プロンプトインジェクションで騙されても、指示を誤解しても — 支払い続けます。事故が証跡に残るのは、お金が消えたあとです。",
-      pivot: "Trust402 では、範囲外はそもそも実行されない。", blocked: "ブロック",
+      pivot: "Trust402 では、範囲外はそもそも実行されない。",
       card: ["エージェントに渡すのは、鍵ではなく、", "限度額つきのカード。"],
       riskNote: "x402 で課金されるリソースが増えるほど、必要になるのは支払う側の統制です。",
       addsH: "支払いに信頼を添える。",
       addsP: "x402 がお金を決済する。Trust402 はその上に、証明可能な権限・身元・範囲を足す — 誰が誰の代わりに、どの範囲で、どのデータに対して支払ったかを記録する。",
       adds: [["誰が", "ZK 身元"], ["どの権限で", "ロール所属"], ["いくらまで", "支払い上限"], ["改ざん検知可能な証跡", "オンチェーン記録"]],
-      sum: ["信頼検証済みの支払い", "フェイルクローズド · 監査証跡 · 独立検証可能"],
+      sum: ["信頼検証済みの支払い", "証明が無ければ通さない · 監査証跡 · 独立検証可能"],
       scopeH: ["範囲外は、", "そもそも実行されない。"],
       scopeP: "エージェントは委譲した権限の中だけで動く。範囲外なら、呼び出しが送られる前に停止する — 手書きのガードレールは不要。",
       scope: [["送られる前に止まる。", "証明の検証に失敗した呼び出しは、送信前に停止する（フェイルクローズド）。", "fail-closed"], ["権限はコードでなく宣言する。", "ロール・上限・範囲を証明として宣言 — コードに認可分岐を書かない。", "scope: payments:autonomous"], ["停止はすべて証跡に残る。", "許可も停止も、独立検証可能な監査証跡に記録される。", "監査証跡 · 検証可能"]],
@@ -45,22 +50,32 @@ const C = ja
       howP: "標準はそのまま。Trust402 は ZK 検証レイヤーとして間に入る。",
       how: [["委譲証明を提示", "エージェントが、委譲された権限を提示する。"], ["Trust402 が ZK で検証", "身元・ロール・上限を暗号学的に検証。"], ["x402 で決済", "通った要求は、無改変の標準の上で決済される。"], ["オンチェーン記録", "許可も停止も記録され、改ざん検知可能。"]],
       howNote: "4ステップ · ミドルウェア1行で完了", ghGo: "GitHub で見る ↗",
-      provH: ["本物であることを、", "どう証明するか。"],
-      provP: "来歴の証明は、Lemma の中核技術 — 生成された偽物をあとから検出するのではなく、公開される瞬間に、本物であることを刻みます。公開するものには、この 3 つが添えられます。",
-      prov: [["誰が作ったか", "あなたが発行者だと示す署名 — 開示する部分は選べます。", "BBS+ over BLS12-381"], ["改ざんされていない", "1 バイトでも変わると壊れる指紋。", "Poseidon over BN254"], ["どのバージョンか", "エージェントが、あなたの意図した版を正確に引用できるように。", ""]],
-      provNote: "データは複製される。来歴は刻まれる。", provGo: "来歴証明 — Lemma の仕組みを見る →",
-      wait: "ウェイトリストに登録 ↗",
+      tryH: ["上限を変えて、", "止まるところを見る。"],
+      tryP: "Lemma のダッシュボードで、証明を実際に作れます。エージェントの上限を、許す範囲より大きくしてみてください。証明が作れず、そこで止まります。",
+      tryNote: "無料。GitHub・Google・メールのどれかでサインイン。",
+      codeH: "手元で動かす", codeP: "デモの流れを、ウォレットも鍵も無しでたどれます（取引は送りません）。",
+      recH: ["作って、攻めて、", "人前で話す。"],
+      rec: [
+        ["18/258", "IJCAI 2026 AI エージェントの攻撃と防御コンペ", "チーム Lemma。予選は満点、258チーム中の決勝18位。エージェントをだます側に立って、手口を作った。", `${CORP}/talks/ijcai-2026-security-challenge`],
+        ["AGNTCon", "AGNTCon + MCPCon Japan 2026 登壇", "The Linux Foundation 主催。「ログから証明へ」と題して、エージェントの支払いを実行の前に確かめる話をした。", `${CORP}/talks`],
+        ["ETHGlobal", "Agentic Markets に出場", "取引の署名の前に、証明で確かめる版を作った。上の洗剤のデモ。", `${CORP}/talks/ethglobal-agentic-markets`],
+        ["ETHGlobal", "Open Agents に出場", "Trust402 の最初の版。0.01ドルの支払いは通り、500ドルは止まる。", `${CORP}/talks/ethglobal-open-agents`],
+      ],
+      sell: "データをエージェントに売りたい方は、Trust402 Sell へ →",
       endH: ["エージェント経済を切り開く準備は、", "できていますか。"], endP: "鍵があれば、エージェントは支払えます。任せるには、証明が要ります。",
     }
   : {
       h1: ["Run AI without", "holding the keys."],
-      sub: "x402 pays. Trust402 attaches who, by what authority, and up to how much — as proof — and stops out-of-scope payments before they're sent.",
-      cta: "See how it works ↓", gh: "View on GitHub ↗", bazaar: "Discoverable in the x402 Bazaar", sample: "Example",
-      pay: ["Proof of authority, on every payment.", "Per-call delegated authority for agent payments. Attach who, by what authority, and up to what amount — as ZK proofs. Out of scope, it never runs.", "On this page ↓"],
-      sell: ["Sell your data to agents, provably yours.", "Attach cryptographic provenance to what you publish. Agents verify it's authentic, then pay over x402. You keep selling it — Lemma is the tool, not the store.", "See Trust402 · Sell →"],
+      sub: "Trust402 attaches proof of who, by what authority, and up to how much to every payment and trade your AI agent makes. Anything over the limit stops before it's signed.",
+      cta: "Try it in the dashboard ↗", gh: "View on GitHub ↗", bazaar: "Open source", sample: "Example",
+      demoH: ["The human said yes.", "It still stopped."],
+      demoP: "A demo that hands household restocking to an AI agent. The cap is $50 a month, and the agent can't raise it.",
+      ok: ["Detergent", "Within the cap. The proof passes, the trade is signed and goes ahead.", "SIGNED"],
+      ng: ["Fabric softener, multipack", "The human approved it. It's still over the cap, so no proof can be made.", "NOT SIGNED"],
+      demoNote: "Built for ETHGlobal Agentic Markets. Run on a test network.", demoGo: "Watch the demo ↗",
       riskH: ["An agent holding your keys", "can't be stopped."],
       riskP: "An agent with an uncapped API key keeps paying — when it runs away, when prompt injection tricks it, when it misreads an instruction. The incident reaches your logs only after the money is gone.",
-      pivot: "With Trust402, out-of-scope never executes in the first place.", blocked: "BLOCKED",
+      pivot: "With Trust402, out-of-scope never executes in the first place.",
       card: ["Hand your agent a card with a limit —", "not the keys."],
       riskNote: "The more resources charge over x402, the more the paying side needs control.",
       addsH: "Attach trust to the payment.",
@@ -74,11 +89,18 @@ const C = ja
       howP: "The standard stays intact. Trust402 sits as a ZK verification layer.",
       how: [["Present delegation proof", "The agent presents the authority you delegated."], ["Trust402 verifies via ZK", "Identity, role and limits checked cryptographically."], ["Settle on x402", "Cleared requests settle over the untouched standard."], ["On-chain anchor", "Every allow and stop is anchored, tamper-evident."]],
       howNote: "4-step flow · one middleware line", ghGo: "View on GitHub ↗",
-      provH: ["How we prove a file", "is really yours."],
-      provP: "Provenance is Lemma's core craft — not detecting fakes after the fact, but carving in authenticity the moment something is published. Three things get attached to whatever you publish.",
-      prov: [["Who made it", "A signature proving you're the publisher — reveal only the parts you want.", "BBS+ over BLS12-381"], ["Not changed", "A fingerprint that breaks if even one byte is altered.", "Poseidon over BN254"], ["Which version", "So an agent always cites the exact version you meant.", ""]],
-      provNote: "Data is copied. Provenance is carved.", provGo: "Verifiable Origin — how Lemma does it →",
-      wait: "Join the waitlist ↗",
+      tryH: ["Change the limit.", "Watch it stop."],
+      tryP: "Generate a real proof in the Lemma dashboard. Set the agent's limit above what you allow: no proof can be made, and it stops there.",
+      tryNote: "Free. Sign in with GitHub, Google or email.",
+      codeH: "Run it locally", codeP: "Walk through the demo with no wallet and no keys. Nothing is sent on-chain.",
+      recH: ["We build it, attack it,", "and talk about it."],
+      rec: [
+        ["18/258", "IJCAI 2026 agent attack & defense challenge", "Team Lemma. Perfect score in the qualifier, 18th of 258 teams in the final. We played the attacker and wrote the tricks.", "https://ai-safety-workshop-ijcai2026.github.io/Track1.html"],
+        ["AGNTCon", "Speaker, AGNTCon + MCPCon Japan 2026", "Hosted by the Linux Foundation. “From Logs to Proofs”: checking agent payments before they run.", "https://agntconmcpconjapan26.sched.com/event/2VRYC/from-logs-to-proofs-cryptographic-compliance-for-agentic-payments-aggre-hiroyuki-lemma-oracle"],
+        ["ETHGlobal", "Agentic Markets", "Added the check before a trade is signed. That's the detergent demo above.", `${CORP}/en/talks/ethglobal-agentic-markets`],
+        ["ETHGlobal", "Open Agents", "The first Trust402. A $0.01 payment goes through, a $500 one stops.", "https://ethglobal.com/showcase/trust402-g33f4"],
+      ],
+      sell: "Want to sell data to agents? See Trust402 Sell →",
       endH: ["Ready to open up", "the agent economy?"], endP: "Keys let an agent pay. Trusting it takes proof.",
     };
 
@@ -94,7 +116,7 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
       <div class="band-side">
         <p>{C.sub}</p>
         <div class="row">
-          <a class="b b-ink" href="#how">{C.cta}</a>
+          <a class="b b-ink" href={TRY} target="_blank" rel="noopener">{C.cta}</a>
           <a class="b b-line" href={GH} target="_blank" rel="noopener">{C.gh}</a>
         </div>
         <p class="std">x402 / MCP / A2A<span>{C.bazaar}</span></p>
@@ -113,25 +135,27 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
     </div>
   </div>
 
-  <section class="doors">
-    <a class="door door-pay" href="#adds" data-slice-hover>
-      <span class="door-word"><Sliced text="PAY" /></span>
-      <span class="door-body"><h2>{C.pay[0]}</h2><span class="p">{C.pay[1]}</span><span class="go">{C.pay[2]}</span></span>
-    </a>
-    <a class="door door-sell" href={`${base}/trust402/sell/`} data-slice-hover>
-      <span class="door-word"><Sliced text="SELL" /></span>
-      <span class="door-body"><h2>{C.sell[0]}</h2><span class="p">{C.sell[1]}</span><span class="go">{C.sell[2]}</span></span>
-    </a>
+  <section class="demo" id="demo">
+    <div class="wrap two"><h2 class="xl"><span class="nb">{C.demoH[0]}</span><br /><em>{C.demoH[1]}</em></h2><p class="lead">{C.demoP}</p></div>
+    <div class="duel">
+      <div class="side pass">
+        <span class="num">$8</span>
+        <strong class="tagline">{C.ok[2]}</strong>
+        <h3>{C.ok[0]}</h3><p>{C.ok[1]}</p>
+      </div>
+      <div class="side halt" data-slice-gain=".4" data-slice-stage data-slice-view>
+        <span class="num"><Sliced text="$62" hot={3} /></span>
+        <strong class="tagline">{C.ng[2]}</strong>
+        <h3>{C.ng[0]}</h3><p>{C.ng[1]}</p>
+      </div>
+    </div>
+    <div class="wrap demo-end"><span>{C.demoNote}</span><a href={DEMO} target="_blank" rel="noopener">{C.demoGo}</a></div>
   </section>
 
   <section class="risk" id="risk">
     <div class="wrap">
       <h2 class="xl">{C.riskH[0]}<br /><em>{C.riskH[1]}</em></h2>
       <p class="lead">{C.riskP}</p>
-    </div>
-    <div class="shot" data-slice-stage data-slice-view>
-      <Sliced text="$500" hot={3} />
-      <strong class="stamp">{C.blocked}</strong>
     </div>
     <div class="wrap risk-end">
       <p class="mid">{C.pivot}</p>
@@ -180,23 +204,24 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
     </div>
   </section>
 
-  <section class="prov" id="provenance">
-    <div class="wrap">
-      <div class="two"><h2 class="xl">{C.provH[0]}<br /><em>{C.provH[1]}</em></h2><p class="lead">{C.provP}</p></div>
-      <div class="trio">
-        {C.prov.map(([h, p, c]) => <div class="cell"><h3>{h}</h3><p>{p}</p>{c && <code>{c}</code>}</div>)}
-      </div>
-      <p class="prov-end"><strong>{C.provNote}</strong><a href={`${base}/pillars/#provenance`}>{C.provGo}</a></p>
-    </div>
+  <section class="rec" id="record">
+    <div class="wrap"><h2 class="xl">{C.recH[0]}<br /><em>{C.recH[1]}</em></h2></div>
+    <ul class="recs">
+      {C.rec.map(([big, h, p, u]) => <li><a href={u} target="_blank" rel="noopener"><span class="big">{big}</span><span class="rb"><strong>{h}</strong><span>{p}</span></span><span class="ar" aria-hidden="true">↗</span></a></li>)}
+    </ul>
   </section>
 
-  <section class="price" id="pricing">
-    <div class="wrap">
-      <div class="two"><h2 class="xl">{T402_PRICING.h2[locale]}</h2><p class="lead">{T402_PRICING.sub[locale]}</p></div>
-      <p class="chips">{T402_PRICING.chips.map((c) => <span>{c.text[locale]}</span>)}</p>
-      <Trust402Tiers locale={locale} />
-      <p class="foot">{T402_PRICING.footnote[locale]}</p>
-      <a class="b b-lime" href={WAIT} target="_blank" rel="noopener">{C.wait}</a>
+  <section class="try" id="try">
+    <div class="wrap two">
+      <div><h2 class="xl">{C.tryH[0]}<br />{C.tryH[1]}</h2></div>
+      <div><p class="lead">{C.tryP}</p><div class="row"><a class="b b-ink" href={TRY} target="_blank" rel="noopener">{C.cta}</a></div><p class="small">{C.tryNote}</p></div>
+    </div>
+    <div class="wrap local">
+      <div><h3>{C.codeH}</h3><p>{C.codeP}</p></div>
+      <pre class="term"><code>git clone https://github.com/lemmaoracle/trust402
+cd trust402 &amp;&amp; pnpm install
+pnpm --filter "@trust402/demo-agent^..." build
+cd packages/demo/agent &amp;&amp; <b>pnpm scenario --dry</b></code></pre>
     </div>
   </section>
 
@@ -206,17 +231,13 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
       <h2 class="xl">{C.endH[0]}<br />{C.endH[1]}</h2>
       <p class="lead">{C.endP}</p>
       <div class="row">
-        <a class="b b-ink" href={WAIT} target="_blank" rel="noopener">{C.wait}</a>
-        <a class="b b-line" href={`${base}/trust402/sell/`}>{C.sell[2]}</a>
+        <a class="b b-ink" href={TRY} target="_blank" rel="noopener">{C.cta}</a>
+        <a class="b b-line" href={GH} target="_blank" rel="noopener">{C.gh}</a>
       </div>
+      <p class="to-sell"><a href={`${base}/trust402/sell/`}>{C.sell}</a></p>
     </div>
   </section>
 
-  <nav class="sw" aria-label="Trust402">
-    <a class="on" href={`${base}/trust402/`} aria-current="page">Pay</a>
-    <a href={`${base}/trust402/sell/`}>Sell</a>
-    <a href="https://trust402.lemma.workers.dev">Dashboard</a>
-  </nav>
 </main>
 
 <style is:global>
@@ -269,27 +290,25 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
   .tk.stop b { color: inherit; display: inline-block; text-decoration: none; }
   @keyframes run { to { transform: translateX(-50%); } }
 
-  /* doors */
-  .doors { display: grid; grid-template-columns: 1fr 1fr; }
-  .door { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 560px; padding: clamp(32px, 4vw, 64px) clamp(20px, 4vw, 64px); text-decoration: none; overflow: hidden; }
-  .door-pay { color: #fff; --hot: var(--lime); }
-  .door-sell { background: #fff; color: var(--ink) !important; --hot: #6f9900; }
-  .door-word { font-size: clamp(110px, 17vw, 270px); }
-  .door-sell .door-word { font-size: clamp(90px, 13.6vw, 216px); }
-  .door-word :global(.sliced) { --k: .0; }
-  .door:hover .door-word :global(.sliced), .door:focus-visible .door-word :global(.sliced) { --k: 1.5; }
-  .door-body { display: block; max-width: 31em; }
-  .door h2 { font-size: clamp(24px, 2.3vw, 34px); line-height: 1.35; letter-spacing: -.02em; }
-  .door .p { display: block; margin: 14px 0 22px; }
-  .door .go { font-weight: 700; border-bottom: 3px solid var(--lime); padding-bottom: 3px; }
+  /* demo */
+  .demo { padding-top: clamp(88px, 10vw, 150px); }
+  @media (min-width: 901px) { .nb { white-space: nowrap; } }
+  .duel { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(48px, 6vw, 88px); }
+  .side { padding: clamp(28px, 4vw, 64px) clamp(20px, 4vw, 64px) clamp(36px, 4vw, 64px); overflow: hidden; }
+  .pass { background: var(--lime); color: var(--ink); }
+  .halt { background: #fff; color: var(--ink); --hot: #6f9900; }
+  .num { display: flex; font-size: clamp(150px, 23vw, 380px); font-weight: 700; line-height: 1; letter-spacing: -.06em; }
+  .tagline { display: inline-block; margin: 14px 0 22px; padding: .1em .4em .14em; background: var(--ink); color: var(--lime); font-size: clamp(24px, 3.2vw, 50px); line-height: 1.3; letter-spacing: -.02em; }
+  .halt .tagline { color: #fff; transform: rotate(-3deg); }
+  .side h3 { font-size: clamp(21px, 1.9vw, 28px); line-height: 1.4; }
+  .side p { max-width: 30em; margin-top: 6px; }
+  .demo-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; padding-top: 22px; }
+  .demo-end a { color: var(--lime); font-weight: 700; }
 
   /* risk */
   .risk { padding: clamp(96px, 12vw, 176px) 0 clamp(88px, 10vw, 150px); }
   .risk .xl { margin-bottom: 36px; }
-  .shot { position: relative; display: flex; justify-content: center; margin: clamp(48px, 6vw, 88px) 0; font-size: min(41vw, 620px); color: #fff; --hot: var(--lime); }
-  .stamp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-7deg); padding: .1em .42em .14em; background: var(--lime); color: var(--ink); font-size: clamp(34px, 8.4vw, 132px); line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
-  .js .shot .stamp { opacity: 0; scale: 1.7; transition: opacity .12s .55s, scale .28s .55s cubic-bezier(.2, 1.3, .4, 1); }
-  .js .shot.seen .stamp { opacity: 1; scale: 1; }
+  .risk-end { margin-top: clamp(40px, 5vw, 72px); }
   .risk-end .mid { font-size: clamp(18px, 1.7vw, 25px); font-weight: 700; }
   .card-line { margin: 18px 0 28px !important; font-size: clamp(28px, 4.4vw, 66px); font-weight: 700; line-height: 1.4; letter-spacing: -.03em; }
   mark { background: var(--lime); color: var(--ink); padding: 0 .18em; }
@@ -328,37 +347,40 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
   .how-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; margin-top: 28px !important; font-weight: 700; }
   .how-end code { font-family: var(--mono); margin-left: .6em; }
 
-  .prov { padding: clamp(96px, 11vw, 168px) 0; }
-  .prov-end { display: flex; flex-wrap: wrap; gap: 10px 32px; justify-content: space-between; margin-top: 30px !important; }
-  .prov-end a { color: var(--lime); font-weight: 700; }
+  /* record */
+  .rec { padding: clamp(96px, 11vw, 168px) 0 0; }
+  .recs { list-style: none; margin: clamp(48px, 6vw, 80px) 0 0; padding: 0; }
+  .recs a { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 16px clamp(24px, 4vw, 64px); align-items: center; padding: clamp(18px, 2vw, 30px) clamp(20px, 4vw, 64px); border-top: 2px solid #fff; text-decoration: none; transition: background .18s, color .18s; }
+  .recs a:is(:hover, :focus-visible) { background: var(--lime); color: var(--ink); }
+  .big { font-size: clamp(56px, 10vw, 164px); font-weight: 700; line-height: 1; letter-spacing: -.065em; white-space: nowrap; }
+  .recs li:first-child .big { color: var(--lime); }
+  .recs li:first-child a:is(:hover, :focus-visible) .big { color: inherit; }
+  .rb strong { display: block; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.4; margin-bottom: 4px; }
+  .ar { font-size: 30px; }
 
-  .price { background: #fff; color: var(--ink); padding: clamp(96px, 11vw, 160px) 0; }
-  .price .xl { font-size: clamp(28px, 3.9vw, 58px); }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 36px 0 34px !important; }
-  .chips span { background: var(--lime); font-weight: 700; padding: 5px 14px; }
-  .t4 .price :global(.t402-tiers .tier) { border-radius: 0; border: 2px solid var(--ink); }
-  .t4 .price :global(.t402-tiers .tier.featured) { background: var(--lime); border: 2px solid var(--ink); }
-  .t4 .price :global(.t402-tiers .tier.featured :is(.tpos, .tmeter, .tlist, .tpay, .tprice small)) { color: var(--ink); }
-  .t4 .price :global(.t402-tiers .tier.featured .tlist li::before) { color: var(--ink); }
-  .t4 .price :global(.t402-tiers .tier .tbadge) { background: var(--ink); color: var(--lime); border-radius: 0; }
-  .t4 .price :global(.t402-tiers .tier.inst) { background: var(--ink); }
-  .foot { font-size: 14px; max-width: 62em; margin: 26px 0 30px !important; }
+  /* try */
+  .try { background: #fff; color: var(--ink); padding: clamp(96px, 11vw, 160px) 0; }
+  .try .row { margin: 26px 0 12px; }
+  .small { font-size: 15px; }
+  .local { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px clamp(32px, 5vw, 80px); align-items: center; margin-top: clamp(56px, 7vw, 104px); }
+  .local h3 { font-size: clamp(21px, 1.9vw, 28px); margin-bottom: 6px; }
+  .local .term { margin: 0; min-width: 0; font-size: clamp(13px, 1.15vw, 16px); white-space: pre; }
+  .local code { font: inherit; }
 
-  .end { background: var(--lime); color: var(--ink); overflow: hidden; padding-bottom: 150px; --hot: #fff; }
+  .end { background: var(--lime); color: var(--ink); overflow: hidden; padding-bottom: 110px; --hot: #fff; }
   .end-mega { display: flex; justify-content: center; font-size: 62vw; margin-bottom: clamp(40px, 5vw, 72px); height: .5em; align-items: flex-end; overflow: hidden; }
   .end .lead { margin: 22px 0 30px; font-weight: 500; }
 
-  .sw { position: fixed; z-index: 40; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; background: var(--ink); border: 2px solid #fff; font: 700 14px var(--mono); }
-  .js .sw { transition: opacity .2s, translate .2s; }
-  .js:not(.past) .sw { opacity: 0; translate: 0 20px; pointer-events: none; visibility: hidden; }
-  .sw a { padding: 12px 20px; text-decoration: none; }
-  .sw a:hover { background: #fff; color: var(--ink); }
-  .sw a.on { background: var(--lime); color: var(--ink); }
+  .to-sell { margin-top: 34px !important; font-weight: 700; }
 
   @media (max-width: 900px) {
     .two, .band { grid-template-columns: 1fr; align-items: start; }
-    .doors, .trio { grid-template-columns: 1fr; }
-    .door { min-height: 0; }
+    .duel, .trio, .local { grid-template-columns: 1fr; }
+    .num { font-size: 47vw; }
+    .recs a { grid-template-columns: 1fr auto; }
+    .big { font-size: 17vw; }
+    .rb { grid-column: 1 / -1; }
+    .ar { grid-row: 1; grid-column: 2; }
     .cell { min-height: 0; }
     .cell + .cell { border-left: 0; border-top: 2px solid currentColor; }
     .steps { grid-template-columns: 1fr 1fr; gap: 44px 20px; }
@@ -375,8 +397,7 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
   }
   @media (prefers-reduced-motion: reduce) {
     .tape-run { animation: none; }
-    .js .shot .stamp { opacity: 1; scale: 1; transition: none; }
-    .rows li, .b, .cell { transition: none; }
+    .rows li, .b, .cell, .recs a { transition: none; }
   }
 </style>
 
@@ -385,9 +406,6 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
   const root = document.querySelector<HTMLElement>(".t4");
   if (root) {
     root.classList.add("js");
-    // 下の切り替えは、最初の画面を過ぎてから出す（見出しに重ねない）
-    const hero = root.querySelector(".hero");
-    if (hero) new IntersectionObserver(([e]) => root.classList.toggle("past", !e.isIntersecting)).observe(hero);
     const views = root.querySelectorAll("[data-slice-view]");
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }), { threshold: 0.45 });
     views.forEach((v) => io.observe(v));
@@ -401,7 +419,7 @@ const TAPE = [["OK", "GET /data", "0.01 USDC"], ["OK", "GET /prices", "0.002 USD
           const r = el.getBoundingClientRect();
           if (r.bottom < 0 || r.top > vh) return;
           const y = el.hasAttribute("data-slice-view") ? Math.abs(r.top + r.height / 2 - vh / 2) / vh : Math.max(0, -r.top) / vh;
-          s.style.setProperty("--k", ((px - 0.25) * 4 + y * 5).toFixed(3));
+          s.style.setProperty("--k", (((px - 0.25) * 4 + y * 5) * Number(el.dataset.sliceGain ?? 1)).toFixed(3));
         });
       };
       const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };

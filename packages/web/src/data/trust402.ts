@@ -186,7 +186,7 @@ export interface Trust402Content {
       readonly eyebrow: Localized;
       readonly h2: Localized;
       readonly items: ReadonlyArray<Faq>;
-      /** "Go deeper" link at the section tail (→ /trust402/#provenance).
+      /** "Go deeper" link at the section tail (→ /pillars/).
        *  Deliberately here, not in the why-real section — a page exit
        *  belongs after the questions are answered, not mid-funnel. */
       readonly techLink: Localized;
@@ -479,7 +479,7 @@ export const T402: Trust402Content = {
         en: "Pay ↔ Sell — Trust402 puts proof on both sides of the payment. One plan and one monthly allowance cover both.",
         ja: "Pay ↔ Sell — Trust402 は支払いの両側に証明を添えます。1 つのプラン、1 つの月間枠が両方をカバー。",
       },
-      link: { en: "See Trust402 · Pay", ja: "Trust402 · Pay を見る" },
+      link: { en: "See Trust402", ja: "Trust402 を見る" },
     },
 
     pricing: {
