@@ -51,6 +51,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build workspace packages
+        run: pnpm --filter @lemmaoracle/feeds... build
+
       - name: Run forex proof pipeline
         env:
           LEMMA_API_KEY: ${{ secrets.LEMMA_API_KEY }}
@@ -77,6 +80,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm --filter @lemmaoracle/feeds... build
 
       - name: Restore forex archives (idempotency guard)
         uses: actions/cache@v4
