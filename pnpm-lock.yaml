@@ -730,8 +730,8 @@ importers:
         specifier: ^0.30.1
         version: 0.30.1
       snarkjs:
-        specifier: ^0.7.5
-        version: 0.7.6
+        specifier: ^0.8.1
+        version: 0.8.1
     devDependencies:
       '@types/ramda':
         specifier: ^0.30.0
@@ -2243,6 +2243,9 @@ packages:
 
   '@iden3/binfileutils@0.0.12':
     resolution: {integrity: sha512-naAmzuDufRIcoNfQ1d99d7hGHufLA3wZSibtr4dMe6ZeiOPV1KwOZWTJ1YVz4HbaWlpDuzVU72dS4ATQS4PXBQ==}
+
+  '@iden3/binfileutils@0.0.13':
+    resolution: {integrity: sha512-LZVHx2i5hkmbXjc5GYiM2F4AE9Mz4L+9VE8GjobR3DRwMBJiD//luST433w7aW5piZJDv/L/2Ij4dvpDDZ+34A==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3952,6 +3955,10 @@ packages:
     resolution: {integrity: sha512-I6MMLkn+anzNdCUp9hMRyui1HaNEUCco50lxbvNS4+EyXg8lN3nJ48PjPWtbH8UVS9CuMoaKE9U2V3l29DaRQw==}
     engines: {node: '>= 8.0.0'}
 
+  bfj@9.1.5:
+    resolution: {integrity: sha512-aDa238XCsay4Ga2ztk4ZBxLRRKoKAF7Li/hEWScg/urAlWQVteBn2OBJT6SGyLfUcF2vB9N6dpSJg/jchtPeAw==}
+    engines: {node: '>= 18.0.0'}
+
   blake3-wasm@2.1.5:
     resolution: {integrity: sha512-F1+K8EbfOZE49dtoPtmxUQrpXaBIl3ICvasLh+nJta0xkz+9kF/7uet9fLnwKqhDrmj6g+6K3Tw9yQPUg2ka5g==}
 
@@ -4100,6 +4107,10 @@ packages:
 
   circom_runtime@0.1.28:
     resolution: {integrity: sha512-ACagpQ7zBRLKDl5xRZ4KpmYIcZDUjOiNRuxvXLqhnnlLSVY1Dbvh73TI853nqoR0oEbihtWmMSjgc5f+pXf/jQ==}
+    hasBin: true
+
+  circom_runtime@0.1.29:
+    resolution: {integrity: sha512-zS5qmLBlMxWBdEq/oM9J6uGuMCsvMIN73E9GM73H8P2Xm6MC8apR4cLQ5wEek3it0SvWI3d5e9tZK2ODiHJQKg==}
     hasBin: true
 
   circomlib@2.0.5:
@@ -4669,6 +4680,9 @@ packages:
   fastfile@0.0.20:
     resolution: {integrity: sha512-r5ZDbgImvVWCP0lA/cGNgQcZqR+aYdFx3u+CtJqUE510pBUVGMn4ulL/iRTI4tACTYsNJ736uzFxEBXesPAktA==}
 
+  fastfile@0.0.21:
+    resolution: {integrity: sha512-IeajcmZa+QHoyyFkjxZUXLR5R8LKIxRqWObEOeZIJ0w0Eq2Mf6i0VnHKU7nLD1+9WlONRMF4m9VfAd+h4frW1Q==}
+
   fastq@1.20.3:
     resolution: {integrity: sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==}
 
@@ -4686,6 +4700,9 @@ packages:
 
   ffjavascript@0.3.1:
     resolution: {integrity: sha512-4PbK1WYodQtuF47D4pRI5KUg3Q392vuP5WjE1THSnceHdXwU3ijaoS0OqxTzLknCtz4Z2TtABzkBdBdMn3B/Aw==}
+
+  ffjavascript@0.4.0:
+    resolution: {integrity: sha512-b3/9h2MkQEfhu4U/zcHQJBcm824QSMbSyZcA5XlxzzQ9SFlQaf/g8q32VIHa4lwCZ7L0CYC62JXXxoTSua/8qw==}
 
   fflate@0.7.5:
     resolution: {integrity: sha512-QieYf//cis6ywHNi5qW1+PXPQ4bC+XVJAtS4AXIML8P76GroEiOxm/oQtn1f02UkJY1+KsXMJcC+R2v/Eg4G3g==}
@@ -6036,6 +6053,9 @@ packages:
   r1csfile@0.0.48:
     resolution: {integrity: sha512-kHRkKUJNaor31l05f2+RFzvcH5XSa7OfEfd/l4hzjte6NL6fjRkSMfZ4BjySW9wmfdwPOtq3mXurzPvPGEf5Tw==}
 
+  r1csfile@0.0.49:
+    resolution: {integrity: sha512-+x//VlOIWMa/zLln8EvV2NnuLDAhUD6+WdWd50H0qwwg1iZpnKOZHXBhjDvzzizl9h92xdn4g5PnNF308rizwA==}
+
   radix3@1.1.2:
     resolution: {integrity: sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==}
 
@@ -6381,6 +6401,10 @@ packages:
 
   snarkjs@0.7.6:
     resolution: {integrity: sha512-4uH1xA5JzVU5jaaWS2fXej3+RC6L5Erhr6INTJtUA27du4Elbh4VXCeeRjB4QiwL6N6y7SNKePw5prTxyEf4Zg==}
+    hasBin: true
+
+  snarkjs@0.8.1:
+    resolution: {integrity: sha512-59WJDChE/jjMox7yCQT66uk0OtH9klHakomNtjSNxcR3Xurkpvu/E7dja1Z3kxuxishtrr/qw0wak99JS8TP5w==}
     hasBin: true
 
   source-map-js@1.3.0:
@@ -7032,8 +7056,14 @@ packages:
   wasmbuilder@0.0.16:
     resolution: {integrity: sha512-Qx3lEFqaVvp1cEYW7Bfi+ebRJrOiwz2Ieu7ZG2l7YyeSJIok/reEQCQCuicj/Y32ITIJuGIM9xZQppGx5LrQdA==}
 
+  wasmbuilder@0.0.17:
+    resolution: {integrity: sha512-aXcMnmzk0zQm9++DYCC+VWUhfyZTBcNFut/wMQPbSJ8OEJN8mvwbT1KWH+ZdQsdh5WFoHp2P+X4rzF5e7dXjqQ==}
+
   wasmcurves@0.2.2:
     resolution: {integrity: sha512-JRY908NkmKjFl4ytnTu5ED6AwPD+8VJ9oc94kdq7h5bIwbj0L4TDJ69mG+2aLs2SoCmGfqIesMWTEJjtYsoQXQ==}
+
+  wasmcurves@0.3.0:
+    resolution: {integrity: sha512-NBgkoUUHkak4IybK+9UYhbdPJfY0vGKzQNF1TLIOy2+JJrogxoolHaKcI1vzrbDg+fo7wi9iWFSHcjTHu1A2eA==}
 
   web-namespaces@2.0.1:
     resolution: {integrity: sha512-bKr1DkiNa2krS7qxNtdrtHAmzuYGFQLiQ13TsorsdT6ULTkPLKuu5+GsFpDlg6JFjUTwX2DyhMPG2be8uPrqsQ==}
@@ -7044,6 +7074,9 @@ packages:
 
   web-worker@1.2.0:
     resolution: {integrity: sha512-PgF341avzqyx60neE9DD+XS26MMNMoUQRz9NOZwW32nPQrF6p77f1htcnjBSEV8BGMKZ16choqUG4hyI0Hx7mA==}
+
+  web-worker@1.5.0:
+    resolution: {integrity: sha512-RiMReJrTAiA+mBjGONMnjVDP2u3p9R1vkcGz6gDIrOMT3oGuYwX2WRMYI9ipkphSuE5XKEhydbhNEJh4NY9mlw==}
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
@@ -8089,6 +8122,11 @@ snapshots:
     dependencies:
       fastfile: 0.0.20
       ffjavascript: 0.3.1
+
+  '@iden3/binfileutils@0.0.13':
+    dependencies:
+      fastfile: 0.0.21
+      ffjavascript: 0.4.0
 
   '@img/colour@1.1.0': {}
 
@@ -9854,6 +9892,12 @@ snapshots:
       jsonpath: 1.3.0
       tryer: 1.0.1
 
+  bfj@9.1.5:
+    dependencies:
+      check-types: 11.2.3
+      hoopy: 0.1.4
+      tryer: 1.0.1
+
   blake3-wasm@2.1.5: {}
 
   bluebird@3.7.2: {}
@@ -10006,6 +10050,10 @@ snapshots:
   circom_runtime@0.1.28:
     dependencies:
       ffjavascript: 0.3.1
+
+  circom_runtime@0.1.29:
+    dependencies:
+      ffjavascript: 0.4.0
 
   circomlib@2.0.5: {}
 
@@ -10672,6 +10720,8 @@ snapshots:
 
   fastfile@0.0.20: {}
 
+  fastfile@0.0.21: {}
+
   fastq@1.20.3:
     dependencies:
       reusify: 1.1.0
@@ -10691,6 +10741,12 @@ snapshots:
       wasmbuilder: 0.0.16
       wasmcurves: 0.2.2
       web-worker: 1.2.0
+
+  ffjavascript@0.4.0:
+    dependencies:
+      wasmbuilder: 0.0.17
+      wasmcurves: 0.3.0
+      web-worker: 1.5.0
 
   fflate@0.7.5: {}
 
@@ -12185,6 +12241,13 @@ snapshots:
       fastfile: 0.0.20
       ffjavascript: 0.3.0
 
+  r1csfile@0.0.49:
+    dependencies:
+      '@iden3/bigarray': 0.0.2
+      '@iden3/binfileutils': 0.0.13
+      fastfile: 0.0.21
+      ffjavascript: 0.4.0
+
   radix3@1.1.2: {}
 
   ramda@0.30.1: {}
@@ -12793,6 +12856,18 @@ snapshots:
       ffjavascript: 0.3.1
       logplease: 1.2.15
       r1csfile: 0.0.48
+
+  snarkjs@0.8.1:
+    dependencies:
+      '@iden3/binfileutils': 0.0.13
+      '@noble/hashes': 1.8.2
+      bfj: 9.1.5
+      circom_runtime: 0.1.29
+      ejs: 3.1.10
+      fastfile: 0.0.21
+      ffjavascript: 0.4.0
+      logplease: 1.2.15
+      r1csfile: 0.0.49
 
   source-map-js@1.3.0: {}
 
@@ -13514,15 +13589,23 @@ snapshots:
 
   wasmbuilder@0.0.16: {}
 
+  wasmbuilder@0.0.17: {}
+
   wasmcurves@0.2.2:
     dependencies:
       wasmbuilder: 0.0.16
+
+  wasmcurves@0.3.0:
+    dependencies:
+      wasmbuilder: 0.0.17
 
   web-namespaces@2.0.1: {}
 
   web-streams-polyfill@4.0.0-beta.3: {}
 
   web-worker@1.2.0: {}
+
+  web-worker@1.5.0: {}
 
   webidl-conversions@3.0.1: {}
 
