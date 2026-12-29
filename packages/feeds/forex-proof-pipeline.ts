@@ -65,4 +65,4 @@ console.log(`\n── Composite: forex/composite (forex-average-v1) ──`);
 const resultC = await runAverageProofPipeline(forexComposite, averageConfig);
 
 const totalFail = resultA.proofsFail + resultB.proofsFail + resultC.proofsFail;
-if (totalFail > 0) process.exit(1);
+process.exit(totalFail > 0 ? 1 : 0);

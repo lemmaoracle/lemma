@@ -55,7 +55,7 @@ const axes = isJa ? [
     num: "04 · 検証可能 AI", name: "AI の入出力を、見せずに検証する。",
     hideLabel: "見せない", hideText: "AIの入力と出力", proveText: "正しく動いたこと",
     desc: "AI が受け取った入力、生成した出力、実行した動作を、内容を開示せず独立検証。プロンプト改竄も、出力 integrity も、同じ層で検知。",
-    chips: [{ l: "AI 監査ログ証明", h: ucHref }, { l: "コンプライアンス報告", h: ucHref }, { l: "他のユースケース →", h: ucHref }],
+    chips: [{ l: "AI 監査ログ証明", h: ucHref }, { l: "コンプライアンス報告", h: ucHref }, { l: "AI エージェントから MCP で使う", h: `${base}/docs/mcp/` }, { l: "他のユースケース →", h: ucHref }],
     pillarLabel: "検証可能 AI 詳細 →", pillarHref: pillar("verifiable-ai"),
   },
 ] : [
@@ -88,7 +88,7 @@ const axes = isJa ? [
     num: "04 · Verifiable AI", name: "Verify AI I/O without exposing content.",
     hideLabel: "HIDE", hideText: "AI I/O content", proveText: "Operational integrity / compliance",
     desc: "Independently verify AI inputs, outputs, and behavior—without revealing content. Detect prompt tampering and output integrity at the same layer.",
-    chips: [{ l: "AI audit log proof", h: ucHref }, { l: "Compliance reporting", h: ucHref }, { l: "More use cases →", h: ucHref }],
+    chips: [{ l: "AI audit log proof", h: ucHref }, { l: "Compliance reporting", h: ucHref }, { l: "Use from AI agents via MCP", h: `${base}/docs/mcp/` }, { l: "More use cases →", h: ucHref }],
     pillarLabel: "Verifiable AI →", pillarHref: pillar("verifiable-ai"),
   },
 ];

@@ -1,0 +1,102 @@
+# 毎日9:20 JST（00:20 UTC）に Forex Proof Pipeline を実行し、成功後に当日の
+# forex/composite スナップショットを Trust402（production）へ出品する。
+#
+#   job pipeline — 3フィード(frankfurter / er-api / composite)の文書登録 + 証明送信
+#   job listing  — pipeline 成功後に Trust402 listing + URL leaf 証明送信
+#
+# 冪等性: packages/feeds/.archives（envelope + listing receipt）は GitHub Actions
+# キャッシュに保存し、同日の再実行時には restore して already-listed 判定を
+# 効かせる。キャッシュはベストエフォートなので、消失 + 同日再実行の組み合わせのみ
+# 重複 listing の可能性がある。
+#
+# シークレット: pipeline は Lemma API 用の LEMMA_API_KEY、listing は Trust402 API 用の
+# TRUST402_API_KEY が必要（スクリプトはどちらも環境変数 LEMMA_API_KEY で読むが、
+# 叩く API が異なる）。未設定のあいだは pipeline / listing とも失敗する
+# （本番送信を黙ってスキップしない）。workflow_dispatch の dry_run で安全に検証できる。
+name: Forex proof pipeline + Trust402 listing
+
+on:
+  schedule:
+    - cron: "20 0 * * *" # 09:20 JST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "DRY_RUN=1（fetch のみ・送信/出品をスキップ）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # キャッシュ保存に必要（.archives）
+
+env:
+  DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm --filter @lemmaoracle/feeds... build
+
+      - name: Run forex proof pipeline
+        env:
+          LEMMA_API_KEY: ${{ secrets.LEMMA_API_KEY }}
+        run: |
+          set -eo pipefail
+          pnpm --filter @lemmaoracle/feeds exec tsx forex-proof-pipeline.ts \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  listing:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        run: pnpm --filter @lemmaoracle/feeds... build
+
+      - name: Restore forex archives (idempotency guard)
+        uses: actions/cache@v4
+        with:
+          path: packages/feeds/.archives
+          key: forex-archives-${{ github.run_id }}
+          restore-keys: forex-archives-
+
+      - name: List forex/composite on Trust402
+        env:
+          LEMMA_API_KEY: ${{ secrets.TRUST402_API_KEY }}
+          TRUST402_PRICE_USDC: "10000"
+          TRUST402_ENV: production
+        run: |
+          set -eo pipefail
+          pnpm --filter @lemmaoracle/feeds exec tsx scripts/list-forex-composite-trust402.ts \
+            | tee -a "$GITHUB_STEP_SUMMARY"
