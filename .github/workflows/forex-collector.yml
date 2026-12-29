@@ -1,0 +1,37 @@
+# 毎日9:10 JST（00:10 UTC）に forex/frankfurter フィードを収集する。
+# CLI は JSON サマリー（feed / status / root / leafCount / depth / source / fetchedAt）
+# を stdout に出力するので、そのまま job summary に載せる。失敗時は exit 1 で step を落とす。
+name: Forex collector (frankfurter)
+
+on:
+  schedule:
+    - cron: "10 0 * * *" # 09:10 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run forex/frankfurter collector
+        run: |
+          set -eo pipefail
+          pnpm --filter @lemmaoracle/feeds exec tsx src/cli.ts forex/frankfurter \
+            | tee -a "$GITHUB_STEP_SUMMARY"
