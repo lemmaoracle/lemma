@@ -16,6 +16,7 @@
  *   - See outputs/bazaar-listings/handoff-2026-05-20-register-on-first-settle.md
  *     §1.2 for the primary-source derivation.
  */
+import { raise } from "@lemmaoracle/sdk";
 import type { RouteConfig as BaseRouteConfig } from "@x402/core/server";
 
 export interface LemmaRouteConfig extends BaseRouteConfig {
@@ -112,12 +113,8 @@ export const isLemmaRouteConfig = (
   "bazaarInputSchemaRef" in config ||
   "bazaarOutputSchemaRef" in config;
 
-/** Fail helper: sync validation barrier — throw is the only call-site abort. */
-const failConfigured = (message: string): never => {
-  // imperative: sync validation barrier must throw — no functional alternative
-  // eslint-disable-next-line functional/no-throw-statements
-  throw new Error(message);
-};
+/** Fail helper: sync validation barrier — delegates to the SDK's shared `raise` boundary. */
+const failConfigured = (message: string): never => raise(message);
 
 /**
  * Runtime validation for v0.2's "discoverable implies metadata" contract.
