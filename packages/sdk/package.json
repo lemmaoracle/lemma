@@ -74,7 +74,7 @@
   },
   "dependencies": {
     "@docknetwork/crypto-wasm": "^0.35.0",
-    "@lemmaoracle/spec": "^0.1.1",
+    "@lemmaoracle/spec": "workspace:*",
     "@noble/ciphers": "^1.2.0",
     "@noble/curves": "^1.8.0",
     "@noble/hashes": "^1.7.0",
