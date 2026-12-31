@@ -23,12 +23,11 @@
  *
  * The conversion is expressed functionally: immutable byte arrays are
  * built with spread / `Array.from`, chunked with `slice`, and folded
- * with `reduce` — no loops, no `let`, no in-place writes. The single
- * imperative boundary is the `raise` helper: sync API validation must
- * abort the call site, and its `eslint-disable` is narrowly scoped to
- * that one helper (same convention as `packages/seal/src/bits.ts` and
- * `packages/sdk/src/crypto.ts`).
+ * with `reduce` — no loops, no `let`, no in-place writes. Sync API
+ * validation delegates to the SDK's shared `raise` boundary.
  */
+
+import { raise } from "@lemmaoracle/sdk";
 
 /** BN254 field prime (alt_bn128 curve order). */
 export const BN254_PRIME = BigInt(
@@ -37,13 +36,6 @@ export const BN254_PRIME = BigInt(
 
 /** Chunk size in bytes: 31 bytes = 248 bits < 254-bit field prime. */
 export const CHUNK_SIZE = 31;
-
-/** Raise a validation error — used at API boundaries. */
-const raise = (message: string): never => {
-  // imperative: pre-condition validation — no functional alternative for call-site abort
-  // eslint-disable-next-line functional/no-throw-statements
-  throw new Error(message);
-};
 
 /**
  * Abort (raise) when `condition` holds, otherwise fall through.
