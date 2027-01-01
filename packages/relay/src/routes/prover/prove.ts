@@ -77,7 +77,7 @@ const JOB_TTL_MS = 60 * 60 * 1000;
  */
 const jobs: Map<string, Job> = new Map();
 
-/* eslint-disable functional/immutable-data -- in-memory Map cache mutation, inherently imperative */
+/* eslint-disable functional/immutable-data -- TODO(fp-cleanup): in-memory Map job store mutation, inherently imperative */
 /** Insert a fresh job. */
 const insertJob = (id: string): void => {
   const _inserted = jobs.set(id, { id, status: "pending", createdAt: Date.now() });

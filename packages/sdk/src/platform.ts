@@ -38,7 +38,7 @@ const assignHostProperty = (
   value: unknown,
 ): unknown => {
   // imperative: polyfill injection into a host object — no functional alternative
-  // eslint-disable-next-line functional/immutable-data
+  // eslint-disable-next-line functional/immutable-data -- TODO(fp-cleanup): host-object polyfill injection requires a property write
   const _assigned = ((target as Record<string, unknown>)[key] = value);
   return value;
 };

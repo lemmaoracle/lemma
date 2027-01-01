@@ -228,7 +228,7 @@ const createLemmaExtension = (config: ResolvedLemmaConfig) => {
  *
  * imperative: extends upstream OOP SDK class — no functional alternative
  */
-/* eslint-disable functional/no-classes, functional/no-class-inheritance, functional/no-this-expressions */
+/* eslint-disable functional/no-classes, functional/no-class-inheritance, functional/no-this-expressions -- TODO(fp-cleanup): subclasses upstream @x402/core class; no functional alternative without changing public API */
 class LemmaResourceServer extends BaseResourceServer {
   constructor(
     facilitatorClient?: FacilitatorClient | FacilitatorClient[],

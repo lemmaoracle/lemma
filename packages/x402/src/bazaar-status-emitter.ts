@@ -53,7 +53,7 @@ const createNoopEmitter = (_opts?: undefined): BazaarStatusEmitter => ({
  * Lazy singleton. Reads env at first call so tests can override before init.
  */
 // imperative: lazy singleton with mutable cache — no functional alternative
-// eslint-disable-next-line functional/no-let
+// eslint-disable-next-line functional/no-let -- TODO(fp-cleanup): lazy singleton cache requires module-level mutable state
 let cached: BazaarStatusEmitter | undefined;
 
 /**

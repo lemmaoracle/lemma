@@ -80,7 +80,7 @@ const serializeNumber = (n: number): string =>
   !Number.isFinite(n)
     ? (() => {
         // Sync canonicalize API cannot return Promise.reject; invalid JSON numbers are a hard error.
-        // eslint-disable-next-line functional/no-throw-statements -- sync validation boundary
+        // eslint-disable-next-line functional/no-throw-statements -- TODO(fp-cleanup): sync canonicalize must throw on non-finite numbers; package is dependency-free
         throw new Error(`canonical-sort: non-finite number: ${String(n)}`);
       })()
     : Object.is(n, -0)

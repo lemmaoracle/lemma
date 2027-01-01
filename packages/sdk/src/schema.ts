@@ -126,7 +126,7 @@ export const define = async <Raw, Norm>(schemaMeta: SchemaMeta): Promise<SchemaD
                       };
                       // imperative: schema registry mutation — no functional alternative
                       // Bind the registry write so it is not a bare expression statement.
-                      // eslint-disable-next-line functional/immutable-data -- schema registry mutation
+                      // eslint-disable-next-line functional/immutable-data -- TODO(fp-cleanup): module-level schema registry must be mutated by async define()
                       const _registered = (registry[schemaMeta.id] = schemaDef as SchemaDef<unknown, unknown>);
                       return schemaDef;
                     })()

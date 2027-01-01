@@ -21,6 +21,7 @@
  * without the circuit build.
  */
 import { createHash } from "node:crypto";
+import { raise } from "@lemmaoracle/sdk";
 import { poseidon1, poseidon2, poseidon3, poseidon4 } from "poseidon-lite";
 import {
   EMPTY_OLD_ACCOUNT,
@@ -168,11 +169,7 @@ export interface ProverBuildResult {
   };
 }
 
-const fail = (message: string): never => {
-  // imperative: sync pre-condition validation must abort the call site — no functional alternative
-  // eslint-disable-next-line functional/no-throw-statements
-  throw new Error(message);
-};
+const fail = (message: string): never => raise(message);
 
 /** Abort unless `condition` holds; the boolean result keeps call sites expression-shaped. */
 const check = (condition: boolean, message: string): boolean => (condition ? true : fail(message));
