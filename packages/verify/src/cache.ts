@@ -51,7 +51,7 @@ export const createCachingFetcher = (
 
   const write = (cid: string, bytes: Uint8Array): Promise<void> => {
     // imperative: Map cache mutation — no functional alternative
-    // eslint-disable-next-line functional/immutable-data
+    // eslint-disable-next-line functional/immutable-data -- TODO(fp-cleanup): in-memory Map cache mutation, inherently imperative
     const _cached = memory.set(cid, bytes);
     const dir = config.cacheDir;
     return dir === undefined

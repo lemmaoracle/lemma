@@ -106,7 +106,7 @@ const createParserInstance = (_placeholder?: undefined) => {
   // 1. The parser instance must be shared across calls
   // 2. WASM/transformers initialization should happen only once
   // 3. The closure encapsulates mutation, exposing only pure-ish functions
-  // eslint-disable-next-line functional/no-let -- closure-scoped mutable state for singleton
+  // eslint-disable-next-line functional/no-let -- TODO(fp-cleanup): closure-scoped singleton generator state requires mutable binding
   let state: ParserState = createInitialState();
 
   // Memoised once: the ES module registry makes repeat dynamic imports

@@ -10,6 +10,6 @@
 
 export const raise = (message: string): never => {
   // imperative: sync pre-condition validation must abort the call site — no functional alternative
-  // eslint-disable-next-line functional/no-throw-statements
+  // eslint-disable-next-line functional/no-throw-statements -- TODO(fp-cleanup): single sync validation throw boundary; no functional alternative without changing public API
   throw new Error(message);
 };
